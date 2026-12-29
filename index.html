@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>밀캠 (MillCAM) v0.6.13 — 페이스 Z 자동 연동 · 센터드릴 90° 원뿔 · 용어 정리 · 전체화면 · VIEWMAKE</title>
+<title>밀캠 (MillCAM) v0.6.14 — 자동 저장 대용량(IDB) · 작업 저장/불러오기(.json) · 방향 토글 · 정삭 1단 1패스 · VIEWMAKE</title>
 <style>
   :root {
     --bg: #0f1216;
@@ -1399,13 +1399,91 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
 .face-g54-warn { grid-column: 1 / -1; padding: 6px 9px; border-radius: 8px; border: 1.5px solid #ffb020; background: linear-gradient(180deg, #3a2a08, #271c05); color: #ffe9b8; font-size: 11.5px; font-weight: 700; line-height: 1.35; }
 .face-g54-warn b { color: #ffd166; }
 .op-focus .face-g54-warn { font-size: 12px; padding: 5px 9px; }
+
+/* ===== v0.6.14 : 자동 저장 상태 칩 · 작업 .json 저장/불러오기 · 방향 토글(정방향/역방향) · 다음 윤곽 확인 바 · 구멍 찍기/복사 구분 ===== */
+.save-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 9px; border-radius: 999px; border: 1px solid #2b6f55; background: #0f2a20; color: #8ff5c8; font-size: 10px; font-weight: 900; white-space: nowrap; }
+.save-chip.ok { border-color: #2b6f55; background: #0f2a20; color: #8ff5c8; }
+.save-chip.work { border-color: #6b5a1c; background: #2a230c; color: #ffe27a; }
+.save-chip.err { border-color: #b33a3a; background: #3a1414; color: #ffb3b3; animation: saveChipBlink 1.1s ease-in-out infinite; }
+.save-chip.part { border-color: #8a6a12; background: #2f2408; color: #ffd166; }
+@keyframes saveChipBlink { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+.hdr-save-btn { border-color: #2f7fd6 !important; background: #12304f !important; color: #d7ecff !important; }
+.hdr-save-btn:hover { background: #18426e !important; }
+.ws-save-info { font-size: 10.5px; font-weight: 800; color: #9fb3c8; padding: 2px 4px; line-height: 1.35; }
+.data-ws-actions { margin-top: 4px; }
+.data-ws-actions .btn { flex: 1 1 auto; }
+.dirway-toggle { flex: 0 0 auto; }
+.dirway-toggle button { font-size: 12px; padding: 0 10px; min-height: 32px; font-weight: 900; }
+.dirway-toggle button[data-cdirway="cw"].active, .dirway-toggle button[data-pdirway="climb"].active { background: linear-gradient(180deg, #47f0b4, #1fc78e); color: #04231a; border-color: #7dffd0; }
+.dirway-toggle button[data-cdirway="ccw"].active, .dirway-toggle button[data-pdirway="conv"].active { background: linear-gradient(180deg, #ffb86b, #ff8f2e); color: #2a1400; border-color: #ffd9a8; }
+.dirway-toggle button:not(.active) { background: #141c26; color: #b9c9da; }
+.op-focus .dirway-toggle { flex: 0 0 auto; }
+.op-focus .dirway-toggle button { min-height: 38px !important; font-size: 12.5px !important; padding: 0 9px !important; white-space: nowrap; }
+.op-focus .op-fields .field.chain-side-field .chain-side-row { flex-wrap: nowrap; }
+.op-focus .op-fields .field.se-row { flex-wrap: nowrap; }
+.op-focus .pocket-dir-se-row .sebtn { flex: 1 1 0; min-width: 0; }
+.op-focus .pocket-dir-se-row .dirway-toggle { flex: 0 0 auto; }
+.next-sel-bar { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 2px; padding: 7px 9px; border-radius: 9px; border: 2px solid #35e0ff; background: linear-gradient(180deg, #0d2b3a, #0a1c27); color: #c9f6ff; font-size: 11px; font-weight: 800; line-height: 1.4; }
+.next-sel-bar.hidden { display: none !important; }
+.next-sel-bar .nsb-title { font-size: 12.5px; font-weight: 900; color: #7fe9ff; }
+.next-sel-bar .nsb-info { font-size: 11.5px; font-weight: 900; color: #fff4c9; }
+.next-sel-bar .nsb-info b { color: #ffe27a; }
+.next-sel-bar .nsb-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.next-sel-bar .nsb-btns .btn { flex: 1 1 auto; min-height: 34px; font-size: 12px; font-weight: 900; }
+.next-sel-bar.need-pick { border-color: #ffe27a; background: linear-gradient(180deg, #332a08, #221c06); color: #ffe9b8; }
+.next-sel-bar.need-pick .nsb-title { color: #ffe27a; }
+.op-focus-bars .next-sel-bar { margin: 0; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 8px; }
+.op-focus-bars .next-sel-bar .nsb-title { font-size: 12px; }
+.op-focus-bars .next-sel-bar .nsb-info { font-size: 11.5px; }
+.op-focus-bars .next-sel-bar .nsb-btns { margin-left: auto; }
+.op-focus-bars .next-sel-bar .nsb-btns .btn { flex: 0 0 auto; min-height: 30px; font-size: 11.5px; padding: 0 10px; }
+.op-focus-sel-badge { display: inline-flex; align-items: center; gap: 4px; max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 11px; border-radius: 999px; border: 2px solid #35e0ff; background: #0b2a3a; color: #bdf3ff; font-size: 12.5px; font-weight: 900; }
+.op-focus-sel-badge.inner { border-color: #ff5ccf; background: #35102c; color: #ffc9f1; }
+.op-focus-sel-badge.outer { border-color: #ff9f43; background: #33200a; color: #ffe0b8; }
+.op-focus-sel-badge.none { border-color: #ffe27a; background: #332a08; color: #ffe9b8; }
+.op-focus-sel-badge[hidden] { display: none !important; }
+.hole-actions .pick-hole-btn { border: 2px solid #35e0ff !important; background: linear-gradient(180deg, #0f3b52, #0a2536) !important; color: #c9f6ff !important; font-weight: 900 !important; flex: 1 1 46% !important; }
+.hole-actions .pick-hole-btn:hover { border-color: #8ff0ff !important; background: linear-gradient(180deg, #15506e, #0d3348) !important; }
+.hole-actions .pick-hole-btn.active { background: linear-gradient(180deg, #19d3ff, #0a8fc4) !important; color: #04141c !important; border-color: #c4f6ff !important; box-shadow: 0 0 0 2px rgba(53,224,255,.45); }
+.hole-actions .copy-holes-btn { border: 1.5px dashed #6b7f96 !important; background: #1a2430 !important; color: #b8c8da !important; flex: 1 1 40% !important; }
+.hole-actions .copy-holes-btn:hover { border-color: #a9c0d8 !important; color: #e3eefb !important; }
+.hole-color-legend .hcl.pc-note { flex: 1 1 100%; color: #9fb3c8; font-weight: 700; }
+.hole-color-legend .hcl.pc-note .hp { color: #6fe6ff; font-weight: 900; }
+.hole-color-legend .hcl.pc-note .hc { color: #c2d0df; font-weight: 900; }
+.oqe-dir-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 3px 2px 1px; }
+.oqe-dir-lbl { font-size: 11px; font-weight: 900; color: #9fd4ff; }
+.oqe-dir-row .dirway-toggle { flex: 1 1 auto; }
+.oqe-dir-row .dirway-toggle button { flex: 1 1 0; min-height: 30px; }
+@media (max-width: 980px) {
+  .save-chip, #btnWsSaveJson, #btnWsLoadJson { display: none !important; }
+}
+/* ===== v0.6.14 : 면치 집중 모드에서도 [🎯 3D 면 선택] 버튼 열기 (같은 줄에 — 노스크롤 유지) ===== */
+.ch-pick3d-field { margin-top: 5px; }
+.op-focus .op-fields .field.ch-mode-field { flex-wrap: nowrap; gap: 6px; align-items: center; }
+.op-focus .op-fields .field.ch-mode-field > label { flex: 0 0 auto; margin: 0 4px 0 0; white-space: nowrap; }
+.op-focus .ch-mode-row { flex: 1 1 auto; min-width: 0; }
+.op-focus .op-fields .field.ch-pick3d-field { display: flex !important; flex: 0 0 auto; margin: 0; min-height: 0 !important; }
+.op-focus .ch-pick3d-btn { width: auto !important; min-height: 38px !important; font-size: 13px !important; padding: 0 10px !important; white-space: nowrap; }
+/* v0.6.14 : 일반(비집중) 사이드바 밀도를 v0.6.13과 동일하게 — 방향 토글 1줄에 들어가게 */
+.op-fields .dirway-toggle button, .op-fields .chain-side-toggle button { font-size: 11px; padding: 0 7px; min-height: 30px; }
+.op-fields .dirway-toggle, .op-fields .chain-side-toggle { flex: 0 0 auto; }
+.chain-side-row { gap: 5px; }
+.op-focus .op-fields .dirway-toggle button { font-size: 12.5px !important; padding: 0 9px !important; min-height: 38px !important; }
+.op-focus .op-fields .chain-side-toggle button { font-size: 13.5px; padding: 0 12px; min-height: 38px; }
+.op-fields .field.chain-side-field { display: block; }
+.op-fields .field.chain-side-field > label { display: block; margin-bottom: 3px; }
+.op-focus .hole-actions .pick-hole-btn, .op-focus .hole-actions .copy-holes-btn { flex: 1 1 auto !important; }
+.op-fields .field.chain-side-field { padding-top: 2px; padding-bottom: 2px; }
+.op-fields .field.chain-side-field > label { margin-bottom: 1px; }
+.op-fields .field.chain-side-field .chain-side-row { gap: 3px 5px; }
+.op-fields .field.chain-side-field .chain-side-note { line-height: 1.1; }
 </style>
 </head>
 <body>
 
 <header class="app-hdr">
   <div class="hdr-brand">
-    <h1>밀캠 <span class="h1-en">MillCAM</span> <span class="ver-badge">v0.6.13</span> <span class="free-badge">무료 공개 · VIEWMAKE</span></h1>
+    <h1>밀캠 <span class="h1-en">MillCAM</span> <span class="ver-badge">v0.6.14</span> <span class="free-badge">무료 공개 · VIEWMAKE</span></h1>
     <div class="hdr-msg" id="bannerText">샘플을 누르거나 DXF 파일을 끌어다 놓으세요 — 원소재를 넣고 원점에 붙이면 바로 가공 경로를 뽑습니다</div>
     <div class="lic-tag" id="licenseTag">© 2026 VIEWMAKE · 개인/현장 무료 사용 허용 · 무단 재배포 및 상업적 도용 금지</div>
   </div>
@@ -1416,6 +1494,10 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     <span class="run-dir stop" id="coolChip">M08 절삭유</span>
   </div>
   <div class="hdr-actions">
+    <span class="save-chip" id="saveStateChip" role="status" title="자동 저장 상태 — IndexedDB(무손실·대용량) + localStorage(빠른 복원)">💾 자동 저장</span>
+    <button class="hdr-btn hdr-save-btn" id="btnWsSaveJson" type="button" title="현재 도면·원소재·원점·공구·전체 공정을 .json 파일로 저장합니다 (다른 PC·브라우저에서도 1클릭 복원)">💾 작업 저장</button>
+    <button class="hdr-btn" id="btnWsLoadJson" type="button" title="[💾 작업 저장]으로 받은 .json 파일을 불러와 도면·공구·전체 공정을 그대로 복원합니다">📂 불러오기</button>
+    <input type="file" id="wsJsonInput" accept=".json,application/json" style="display:none;">
     <button class="hdr-btn hdr-fs-btn" id="btnFullscreen" type="button" title="브라우저 탭·주소창까지 숨기는 진짜 전체화면 (다시 누르면 창 모드 · Esc 로도 나오기)">⛶ 전체화면</button>
     <label class="hdr-chk" title="왼쪽 파란 [▲ 위 / ▼ 아래 / ↓ 끝] 스크롤 버튼을 다시 보이게 합니다 (기본 숨김 · 마우스 휠이 되는 분은 그대로 두세요)"><input type="checkbox" id="chkFloatArrows"><span>↕ 스크롤</span></label>
     <button class="hdr-btn" id="btnToolModalHdr" type="button">🧰 공구</button>
@@ -1710,6 +1792,15 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         <span class="od-title" id="opDoneTitle">✓ 공정 완료</span>
         <span class="od-note">완료됨 — 다음 공정 탭을 선택하세요. 같은 공정을 하나 더 넣으려면 [＋ 새 공정 추가 (같은 공정 하나 더)]를 한 번 더 누릅니다.</span>
       </div>
+      <!-- v0.6.14 : 완료 직후 다음 공정에서 가공할 윤곽(S.sel)을 묻고 확인하는 안내 바 -->
+      <div class="next-sel-bar hidden" id="nextSelBar" role="status" aria-live="polite">
+        <div class="nsb-title" id="nextSelTitle">다음 공정 — 가공할 윤곽을 도면에서 클릭하세요</div>
+        <div class="nsb-info" id="nextSelInfo">—</div>
+        <div class="nsb-btns">
+          <button class="btn blue sm" id="btnNextSelSame" type="button" title="지금 선택된 윤곽을 그대로 다음 공정에 씁니다">↻ 방금 윤곽 계속</button>
+          <button class="btn sm" id="btnNextSelOther" type="button" title="선택을 비우고 2D 도면에서 다른 윤곽을 클릭하게 합니다">🎯 다른 윤곽 클릭</button>
+        </div>
+      </div>
 
       <div class="safe-row" id="safeRow" title="초기점 안전 높이 Z50 · 구멍 접근 R5 — 급송(G00) XY 이동은 항상 안전 높이 위에서만 일어납니다. 접힌 패널에 숨기지 않고 항상 보이게 둡니다">
         <label for="safeR">🦺 이동 안전 높이 R (mm)</label>
@@ -1851,8 +1942,12 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       <div class="op-fields" id="fldContour">
         <div class="opf-head">① 외곽 윤곽 <b>Contour</b> <span class="mini-tag">소재 바깥 안전 진입/퇴출 자동</span></div>
         <div class="field span2 chain-side-field">
-          <label>체인 방향 · 깎는 쪽 <span class="mini-tag">2D 화살표로 표시</span></label>
+          <label>가공 방향 · 깎는 쪽 <span class="mini-tag">2D 화살표로 표시</span></label>
           <div class="chain-side-row">
+            <div class="seg-toggle dirway-toggle" id="cDirToggle" role="group" aria-label="외곽 가공 방향 — 시계 CW / 반시계 CCW">
+              <button type="button" data-cdirway="cw" class="active" id="btnCDirCW" title="시계 방향 CW (G02) — 정방향 · 외곽 하향(Climb)">↻ 시계 CW</button>
+              <button type="button" data-cdirway="ccw" id="btnCDirCCW" title="반시계 방향 CCW (G03) — 역방향 · 외곽 상향(Conv.)">↺ 반시계 CCW</button>
+            </div>
             <div class="seg-toggle chain-side-toggle" id="chainSideToggle" role="group" aria-label="깎는 쪽 외경/내경">
               <button type="button" data-chain-side="auto" class="active" id="chainSideAuto">자동</button>
               <button type="button" data-chain-side="outer" id="chainSideOuter">외경(바깥)</button>
@@ -1943,7 +2038,11 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         </div>
         <div class="pat-note" id="patCardNote">지그재그 X — 가로 줄 왕복 (줄 사이 링크 최소)</div>
         </div>
-        <div class="field span2 se-row">
+        <div class="field span2 se-row pocket-dir-se-row">
+          <div class="seg-toggle dirway-toggle" id="pDirToggle" role="group" aria-label="포켓 가공 방향 — 정방향/역방향">
+            <button type="button" data-pdirway="climb" class="active" id="btnPDirFwd" title="정방향 — 하향(Climb) 절삭">↻ 정방향 (하향)</button>
+            <button type="button" data-pdirway="conv" id="btnPDirRev" title="역방향 — 상향(Conv.) 절삭">↺ 역방향 (상향)</button>
+          </div>
           <button type="button" class="btn sm sebtn" id="btnPocketPickS" data-sepick="S">🎯 시작점 S 찍기</button>
           <button type="button" class="btn sm sebtn" id="btnPocketPickE" data-sepick="E">🎯 끝점 E 찍기</button>
           <span class="se-note" id="seNotePocket">S — · E —</span>
@@ -1999,9 +2098,9 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         </div>
         <div class="field span2 hole-color-legend"><span class="hcl"><i class="dot picked"></i>찍은 구멍</span><span class="hcl"><i class="dot unpicked"></i>안 찍은 구멍</span><span class="hcl note">2D 화면에서 초록 링·번호 = 찍음 / 회색 점선 = 안 찍음</span></div>
         <div class="field span2 hole-actions">
-          <button class="btn blue sm" id="btnDrillPickHole" data-holepick="drill" type="button">🎯 구멍 위치 찍기</button>
+          <button class="btn blue sm pick-hole-btn" id="btnDrillPickHole" data-holepick="drill" type="button" title="도면(2D)에서 구멍 위치를 직접 클릭해 새로 찍습니다 — 새 구멍을 찍을 때">🎯 도면에서 구멍 찍기</button>
           <button class="btn sm" id="btnDrillAutoCenters" data-holeauto="drill" type="button">◎ 원 중심 자동 불러오기</button>
-          <button class="btn sm" id="btnCopyHoles_drill" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로)">📥 기존 센터/드릴 구멍 복사</button>
+          <button class="btn sm copy-holes-btn" id="btnCopyHoles_drill" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)">📥 이전 공정 구멍 복사</button>
           <button class="btn sm" id="btnDrillClearHoles" data-holeclear="drill" type="button">🗑 선택 비우기</button>
         </div>
         <div class="hole-list-box span2" data-holelist="drill"></div>
@@ -2030,9 +2129,9 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         </div>
         <div class="field span2 hole-color-legend"><span class="hcl"><i class="dot picked"></i>찍은 구멍</span><span class="hcl"><i class="dot unpicked"></i>안 찍은 구멍</span><span class="hcl note">2D 화면에서 초록 링·번호 = 찍음 / 회색 점선 = 안 찍음</span></div>
         <div class="field span2 hole-actions">
-          <button class="btn blue sm" id="btnTapPickHole" data-holepick="tap" type="button">🎯 구멍 위치 찍기</button>
+          <button class="btn blue sm pick-hole-btn" id="btnTapPickHole" data-holepick="tap" type="button" title="도면(2D)에서 구멍 위치를 직접 클릭해 새로 찍습니다 — 새 구멍을 찍을 때">🎯 도면에서 구멍 찍기</button>
           <button class="btn sm" id="btnTapAutoCenters" data-holeauto="tap" type="button">◎ 원 중심 자동 불러오기</button>
-          <button class="btn sm" id="btnCopyHoles_tap" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로)">📥 기존 센터/드릴 구멍 복사</button>
+          <button class="btn sm copy-holes-btn" id="btnCopyHoles_tap" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)">📥 이전 공정 구멍 복사</button>
           <button class="btn sm" id="btnTapClearHoles" data-holeclear="tap" type="button">🗑 선택 비우기</button>
         </div>
         <div class="hole-list-box span2" data-holelist="tap"></div>
@@ -2063,9 +2162,9 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         </div>
         <div class="field span2 hole-color-legend"><span class="hcl"><i class="dot picked"></i>찍은 구멍</span><span class="hcl"><i class="dot unpicked"></i>안 찍은 구멍</span><span class="hcl note">2D 화면에서 초록 링·번호 = 찍음 / 회색 점선 = 안 찍음</span></div>
         <div class="field span2 hole-actions">
-          <button class="btn blue sm" id="btnCenterPickHole" data-holepick="center" type="button">🎯 구멍 위치 찍기</button>
+          <button class="btn blue sm pick-hole-btn" id="btnCenterPickHole" data-holepick="center" type="button" title="도면(2D)에서 구멍 위치를 직접 클릭해 새로 찍습니다 — 새 구멍을 찍을 때">🎯 도면에서 구멍 찍기</button>
           <button class="btn sm" id="btnCenterAutoCenters" data-holeauto="center" type="button">◎ 원 중심 자동 불러오기</button>
-          <button class="btn sm" id="btnCopyHoles_center" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로)">📥 기존 센터/드릴 구멍 복사</button>
+          <button class="btn sm copy-holes-btn" id="btnCopyHoles_center" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)">📥 이전 공정 구멍 복사</button>
           <button class="btn sm" id="btnCenterClearHoles" data-holeclear="center" type="button">🗑 선택 비우기</button>
         </div>
         <div class="hole-list-box span2" data-holelist="center"></div>
@@ -2080,7 +2179,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       <div class="op-fields" id="fldChamfer" hidden>
         <div class="opf-head">⑨ 면치 <b>외경 · 내경 · 홀 3버튼</b> <span class="mini-tag">기본 C1.0 · 45°(90°)</span></div>
         <div class="field span2 ch-mode-field">
-          <label>면치 종류 — 큰 버튼 1클릭</label>
+          <label>면치 종류 — 큰 버튼 1클릭 <span class="mini-tag">v0.6.14 3D 면 선택 열림</span></label>
           <div class="ch-mode-row" id="chModeRow" role="group" aria-label="면치 종류">
             <button type="button" class="ch-mode-btn active" data-chmode="outer" id="btnChmOuter">
               <svg viewBox="0 0 54 40" aria-hidden="true"><polygon points="8,6 30,6 30,34 8,34" fill="#26313f" stroke="#5b7088" stroke-width="1.4"/><path d="M30 6 L22 6 L30 14 Z" fill="#ffb347"/><path d="M36 3 L30 26 L24 3" fill="rgba(255,183,74,.25)" stroke="#ffb347" stroke-width="1.5"/></svg>
@@ -2092,9 +2191,9 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
               <svg viewBox="0 0 54 40" aria-hidden="true"><rect x="6" y="8" width="42" height="26" fill="#26313f" stroke="#5b7088" stroke-width="1.4"/><rect x="20" y="10" width="14" height="24" fill="#0b1016"/><path d="M27 4 L18 10 L27 26 Z M27 4 L36 10 L27 26 Z" fill="rgba(255,183,74,.3)" stroke="#ffb347" stroke-width="1.5"/></svg>
               <span>홀 면치<small>작은 구멍 입구 · Ø별 일괄</small></span></button>
           </div>
-        </div>
-        <div class="field span2 no-lbl ch-pick3d-field">
-          <button type="button" class="btn blue wide-btn ch-pick3d-btn" id="btnChamferPick3D" title="3D 입체 화면에서 모따기할 윗모서리(외곽 · 내경 · 구멍 입구)를 클릭하면 면치 종류와 선택 윤곽이 자동으로 잡히고 C 값에 맞춰 깊이 Z·XY 옵셋이 자동 계산됩니다">🎯 3D 면 선택 — 입체에서 윗모서리 클릭</button>
+          <div class="ch-pick3d-field">
+            <button type="button" class="btn blue wide-btn ch-pick3d-btn" id="btnChamferPick3D" title="3D 입체 화면에서 모따기할 윗모서리(외곽 · 내경 · 구멍 입구)를 클릭하면 면치 종류와 선택 윤곽이 자동으로 잡히고 C 값에 맞춰 깊이 Z·XY 옵셋이 자동 계산됩니다">🎯 3D 면 선택 — 입체에서 윗모서리 클릭</button>
+          </div>
         </div>
         <div class="field"><label for="chStart" title="재료 윗면(Top of Stock) 높이 — 보통 0. 급속 이동으로 내려와 멈추는 높이는 맨 위 주황색 [이동 안전 높이 R](기본 5mm)입니다.">깎기 시작 높이 (재료 윗면·보통 0)</label><input type="number" id="chStart" value="0" min="-50" max="50" step="0.5"></div>
         <div class="field"><label for="chAngle">공구 각도 (포함각)</label>
@@ -2160,9 +2259,9 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         <div id="chHoleBox" class="span2 ch-hole-box" hidden>
           <div class="hch-head">🕳 홀 면치 <span class="mini-tag">구멍 입구 · Ø별 자동 선별 일괄 G82</span></div>
           <div class="field span2 hole-actions">
-            <button class="btn blue sm" id="btnChamferPickHole" data-holepick="chamfer" type="button">🎯 구멍 위치 찍기</button>
+            <button class="btn blue sm pick-hole-btn" id="btnChamferPickHole" data-holepick="chamfer" type="button" title="도면(2D)에서 구멍 위치를 직접 클릭해 새로 찍습니다 — 새 구멍을 찍을 때">🎯 도면에서 구멍 찍기</button>
             <button class="btn sm" id="btnChamferAutoCenters" data-holeauto="chamfer" type="button">◎ 원 중심 자동 불러오기</button>
-            <button class="btn sm" id="btnCopyHolesChamfer" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 불러옵니다 (원래 공정은 그대로)">📥 기존 센터/드릴 구멍 불러오기</button>
+            <button class="btn sm copy-holes-btn" id="btnCopyHolesChamfer" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 불러옵니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)">📥 이전 공정 구멍 복사</button>
             <button class="btn sm" id="btnChamferClearHoles" data-holeclear="chamfer" type="button">🗑 선택 비우기</button>
           </div>
           <div class="hole-list-box" data-holelist="chamfer"></div>
@@ -2249,9 +2348,9 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         </div>
         <div class="field span2 hole-color-legend"><span class="hcl"><i class="dot picked"></i>찍은 구멍</span><span class="hcl"><i class="dot unpicked"></i>안 찍은 구멍</span><span class="hcl note">2D 화면에서 초록 링·번호 = 찍음 / 회색 점선 = 안 찍음</span></div>
         <div class="field span2 hole-actions">
-          <button class="btn blue sm" id="btnThreadPickHole" data-holepick="thread" type="button">🎯 구멍 위치 찍기</button>
+          <button class="btn blue sm pick-hole-btn" id="btnThreadPickHole" data-holepick="thread" type="button" title="도면(2D)에서 구멍 위치를 직접 클릭해 새로 찍습니다 — 새 구멍을 찍을 때">🎯 도면에서 구멍 찍기</button>
           <button class="btn sm" id="btnThreadAutoCenters" data-holeauto="thread" type="button">◎ 원 중심 자동 불러오기</button>
-          <button class="btn sm" id="btnCopyHoles_thread" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로)">📥 기존 센터/드릴 구멍 복사</button>
+          <button class="btn sm copy-holes-btn" id="btnCopyHoles_thread" data-holecopy="1" type="button" title="이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)">📥 이전 공정 구멍 복사</button>
           <button class="btn sm" id="btnThreadClearHoles" data-holeclear="thread" type="button">🗑 선택 비우기</button>
         </div>
         <div class="hole-list-box span2" data-holelist="thread"></div>
@@ -2359,6 +2458,10 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
           <span class="sel-hist-count" id="selHistCount"></span>
           <button class="sel-btn sel-undo" id="btnSelUndo" type="button" title="방금 한 선택을 한 단계 되돌립니다 (Ctrl+Z · Backspace)">↩ 뒤돌아가기</button>
           <button class="sel-btn sel-reset" id="btnSelReset" type="button" title="선택한 윤곽·구멍·찍기 모드를 한 번에 모두 비웁니다">선택 초기화</button>
+          <div class="seg-toggle dirway-toggle selbar-dirway hidden" id="selBarDirToggle" role="group" aria-label="체인 가공 방향 — 클릭 1번에 시계/반시계 반대로">
+            <button type="button" data-cdirway="cw" id="btnSelDirCW" title="시계 방향 CW (G02) — 지금 경로·화살표·G코드를 즉시 시계로 뒤집습니다">↻ 시계 CW</button>
+            <button type="button" data-cdirway="ccw" id="btnSelDirCCW" title="반시계 방향 CCW (G03) — 지금 경로·화살표·G코드를 즉시 반시계로 뒤집습니다">↺ 반시계 CCW</button>
+          </div>
         </div>
         <div class="canvas-legend" id="legendCam">
           <span><i style="background:#cfdae8"></i>도면</span>
@@ -2431,6 +2534,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
           <span class="op-focus-sub" id="opFocusSub">지금 고른 이 공정 설정만 큼직하게 — 다른 패널은 숨김</span>
         </div>
         <div class="op-focus-head-actions">
+          <span class="op-focus-sel-badge" id="opFocusSelBadge" title="지금 선택된 윤곽 · 깎는 쪽(외경/내경)">—</span>
           <button class="btn draw-edit-big" id="btnGoDrawEditFocus" type="button" title="도면 수정 화면으로 즉시 이동합니다">📐 도면 수정</button>
           <button class="btn sm" id="btnFocusCloseX" type="button" title="저장하지 않고 처음 화면(공정 트리 + 2D/3D)으로 돌아갑니다">✕ 닫기 (Esc)</button>
         </div>
@@ -2475,6 +2579,12 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         <button class="btn primary" id="btnDownload" type="button">⬇ .nc 다운로드</button>
         <button class="btn blue" id="btnPrint" type="button">🖨 인쇄·PDF 보고서</button>
       </div>
+      <!-- v0.6.14 : 작업 전체(도면·원소재·원점·공구·공정) .json 저장 / 불러오기 -->
+      <div class="data-actions data-ws-actions">
+        <button class="btn blue" id="btnWsSaveJsonData" type="button" title="현재 도면·원소재·원점·공구·전체 공정을 .json 파일로 저장합니다">💾 작업 저장 (.json)</button>
+        <button class="btn" id="btnWsLoadJsonData" type="button" title="저장한 .json 파일을 불러와 도면·공구·전체 공정을 그대로 복원합니다">📂 작업 불러오기</button>
+      </div>
+      <div class="ws-save-info" id="wsSaveInfo">—</div>
       <div class="modal-note">※ 본 G코드는 참고용 1차 확인 자료입니다. 실제 가공 전 원점·공구장·드라이런/싱글 블록 확인 필수 — VIEWMAKE<br>📱 휴대폰에서는 코드 창을 <b>길게 눌러 전체 선택 → 복사</b>하세요 (복사 버튼이 막혀도 코드 선택은 항상 가능합니다).</div>
     </aside>
     <div class="data-right-col">
@@ -2688,13 +2798,13 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
 <div class="modal-overlay" id="helpModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-label="밀캠 사용법">
     <div class="modal-head">
-      <h2>밀캠 (MillCAM) v0.6.13 — 페이스 Z 자동 연동 · 센터드릴 90° 원뿔 · 용어 정리 · 전체화면 · VIEWMAKE</h2>
+      <h2>밀캠 (MillCAM) v0.6.14 — 자동 저장 대용량(IDB) · 작업 저장/불러오기(.json) · 방향 토글 · 정삭 1단 1패스 · VIEWMAKE</h2>
       <button class="modal-close" id="btnCloseHelp" type="button">✕ 닫기</button>
     </div>
     <div class="help-step"><b>1</b><div><b>📐 도면 수정 탭</b> — DXF를 끌어다 놓거나 샘플 1~6을 누릅니다. 아래 <b>🧱 재료(원소재) 넣기</b>에서 <b>[사각 블록]</b>·<b>[원형 환봉]</b>을 고르고 가로·세로·외경·높이를 넣거나 <b>[+1mm·+2mm·+5mm 여유]</b>로 도면에서 자동으로 채웁니다. <b>[🎯 재료 중심에 도면 자동 맞추기]</b>로 재료 가운데에 도면을 앉힙니다.
       <small>재료를 넣는 즉시 2D 도면과 3D 입체에 그 크기 그대로 쇳덩어리로 그려지고, 외곽 가공의 안전 진입 기준도 이 재료 바깥이 됩니다. 원점·정리·그리기 도구도 이 탭 왼쪽에 있습니다. <b>v0.6.4</b>: <b>[📄 새 도면 (빈 바탕)]</b>으로 빈 종이에서 바로 그리고, <b>[⊥ 직교 (F8)]</b>(또는 그리는 중 Shift)으로 수평·수직 90° 고정, 선은 방향을 잡고 <b>길이(mm) 입력 + Enter</b>, 원은 중심 클릭 후 <b>지름 Ø 입력 + Enter</b>(드래그 크기 조절도 됨), <b>[⇥ 간격 OFFSET]</b>·<b>[✂ 자르기 TRIM]</b>, <b>[◎ 배열 (PCD/격자)]</b>로 원형·격자 구멍을 한 번에 배치합니다. <b>v0.6.5</b>: 그리기에서 마우스를 <b>가공 원점(0,0)·소재 중심·끝점·중간점(MID)·원 중심</b>에 가까이 가면 <b>초록 OSNAP 표시</b>(원·네모·삼각)가 뜨고, 프롬프트에 <b>0,0</b>(절대 좌표) · <b>@50,0</b>(상대 좌표) + Enter 로 첫 점·다음 점을 좌표로 정확히 찍습니다. <b>v0.6.7</b>: <b>[⊥ 직교 (F8)]</b>가 기본 ON(선에만 적용 — 사각은 두 모서리 그대로), <b>[⇥ 간격 OFFSET]</b> 도 위 입력 바에서 숫자+Enter 로 간격을 받고 왼쪽 OFFSET 거리와 실시간 동기, <b>[▭ 사각]</b> 은 <b>W × H 두 칸 + Enter</b>(또는 <b>100,80</b> + Enter)로 원점(0,0)에서 1초 만에 정확한 사각을 만듭니다. <b>v0.6.8</b>: 공정 트리에 <b>외경/내경</b> · <b>황삭/중삭/정삭</b> 이름표와 색 배지가 붙고(예: <b>1. T02 외경 황삭 Ø10</b> · <b>3. T02 외경 정삭 Ø10</b> · <b>4. T02 내경 정삭 Ø10</b>), 완료된 공정은 <b>완료·숨김</b> 배지로 표시합니다. <b>[✓ 이 공정 완료]</b> 후 위 공정 탭으로 새 공정을 만들면 <b>항상 맨 아래 새 번호</b>로 순서대로 쌓이고(앞 공정 덮어쓰기 없음), 외경/내경이나 황삭/정삭이 다른 윤곽은 서로 덮어쓰지 않습니다. <b>깎기 시작 높이</b>는 <b>(재료 윗면·보통 0)</b>으로 표기 — 급속 이동이 내려와 멈추는 높이는 맨 위 주황색 <b>이동 안전 높이 R(기본 5mm)</b>입니다. <b>v0.6.9</b>: 오른쪽 <b>⚡ 빠른 편집</b> 카드는 머리글의 <b>▸/▾</b> 버튼으로 <b>접기/펼치기</b>가 되고(처음엔 접힘, 접힌 상태는 기억), 접으면 <b>공정 트리</b>가 세로로 넓게 보입니다. <b>[9 모따기]</b>는 큰 입력칸(<b>③ 면치 C · ② 깊이 Z · ① 옵셋 거리</b>)과 깔끔해진 실시간 단면도 + <b>[⤢ 단면도 크게 보기]</b> 큰 창으로 나뉘어 글씨·치수선이 겹치지 않습니다. <b>[🎯 3D 면 선택]</b>을 누르고 3D 입체에서 모따기할 <b>윗모서리(외곽 / 내경 / 구멍 입구)</b>를 클릭하면 면치 종류와 선택 윤곽이 자동으로 잡히고 <b>C 값에 맞춰 깊이 Z·XY 옵셋</b>이 자동 계산됩니다(Esc 취소). <b>v0.6.10</b>: <b>[⚙️ 가공]</b> 캔버스 위 <b>[↩ 뒤돌아가기]</b>·<b>[선택 초기화]</b> 로 잘못 클릭한 체인·구멍·면치 선택을 한 단계씩 되돌립니다(<b>Ctrl+Z · Backspace · Esc</b>, 2D 빈 바탕 클릭 = 체인 해제). <b>[9 모따기]</b>의 <b>내경 면치</b>에서 키홈이 붙은 윤곽을 고르면 <b>[전체 윤곽 (키홈 포함) | 원형(Ø)만 (키홈 제외)]</b> 버튼이 뜨고, <b>원형(Ø)만</b>은 도면을 새로 그리지 않고 주 원호(ARC)만 따라 깔끔한 원형 면치를 만듭니다. <b>홀 면치</b>는 <b>[◎ 원 중심 자동 불러오기]</b>가 도면의 모든 원(Ø 무관)을 불러오고, 선택된 구멍은 <b>2D 초록 링·번호</b>로 항상 보입니다. 오른쪽 <b>공정 트리</b>와 왼쪽 설정 창에는 휠 없이 누르는 <b>[▲ 위]·[▼ 아래]·[⤓ 끝/처음]</b> 스크롤 버튼, 굵은 고대비 스크롤바, 공정 트리 <b>[↑ 최신 위로 | ↓ 1→N 순서]</b> 표시 토글(실제 가공 순서는 1→N 그대로)과 <b>[완료 접기 | 전체]</b> 토글, 크게 보이는 <b>총 N개 공정</b> 배지가 있습니다. <b>[📄 데이터]</b> 탭 G코드 위에는 같은 공정이 두 번 이상 들어가면 <b>⚠ 중복 공정 의심 N건</b> 빨간 경고가 뜹니다. <b>v0.6.11</b>: <b>[📄 데이터]</b> 탭 G코드 위 <b>[전체 공정 출력 | 마무리(완료)된 공정만]</b> 토글로 <b>[✓ 이 공정 완료]</b> 로 마무리한 공정만 G코드로 출력합니다(미완료 0개면 안내 + <b>[전체 공정으로 보기]</b>). <b>(MATERIAL … / OPS N)</b> 주석의 N 은 실제 출력된 공정 수와 일치하고, <b>[↻ 최신 G코드 새로고침]</b>으로 언제든 최신 소재·프로그램 번호·워크좌표·절삭유로 다시 만듭니다. 소재(S45C→AL6061 등)·프로그램 번호·워크좌표·절삭유를 바꾸면 G코드가 <b>즉시 갱신</b>됩니다. <b>v0.6.12</b>: <b>[📐 도면 수정]</b> 탭이 <b>전문 2D CAD 도구함</b>으로 새 단장했습니다 — <b>그리기</b>(선 LINE · 원 CIRCLE Ø · 사각 RECT · <b>호 ARC</b>) · <b>수정</b>(간격 OFFSET · 자르기 TRIM · <b>연장 EXTEND</b> · <b>필렛 FILLET R</b> · <b>모따기 CHAMFER C</b> · <b>이동 MOVE</b> · <b>복사 COPY</b> · <b>대칭 MIRROR</b> · <b>회전 ROTATE</b> · 지우기 ERASE) · <b>배열</b>(원형 PCD · 격자) · <b>치수</b>(거리 · 두 선 사이 각도 · 원 Ø/R)가 섹션별로 묶여 있고, 모든 도구가 <b>상단 입력 바(#drawPrompt)</b> 하나로 숫자·좌표를 입력합니다(한글 IME 안전 · Enter 확정 · F8 직교 · OSNAP · Ctrl+Z). <b>[⚙️ 가공]</b> 상단의 큰 <b>[📐 도면 수정]</b> 버튼으로 바로 도면 수정으로 가고, 도면 수정 화면 하단의 큰 <b>[✓ 수정 완료 → 가공으로 넘어가기]</b> 버튼으로 바로 가공으로 돌아옵니다(공정 트리·상태 보존). 도면을 고친 뒤 기존 공정이 있으면 가공 화면에 <b>⚠ 도면 변경됨 — 경로 다시 계산</b> 배지가 뜨고 <b>[↻ 경로 다시 계산]</b> 한 번으로 바뀐 도면에 맞춰 모든 경로를 다시 계산합니다. <b>[⚙️ 가공]</b>에서 공정 번호 탭을 누르거나 공정 트리에서 공정을 클릭하면 <b>공정 집중 모드</b>가 열립니다 — 다른 패널은 숨고 <b>그 공정 설정만 큰 글씨 · 가로 2~3열 · 한 화면 노스크롤</b>로 보이고, 아래 큰 <b>[✓ 확정]</b>을 누르면 경로를 만들고 처음 화면(공정 트리 + 2D/3D 시뮬)으로 깔끔하게 돌아갑니다(<b>[✕ 취소 / 닫기]</b> · Esc = 저장 없이 닫기).</small></div></div>
     <div class="help-step"><b>2</b><div><b>⚙️ 가공 탭</b> — 위쪽 <b>번호 칩(0~9)</b>으로 공정을 고르고 <b>[🧰 공구 설정]</b>·<b>[🔄 공구 변경]</b>으로 공구를 정합니다. 강도(황삭/중삭/정삭) 칩·단 내림 칩·방향·진입 방식·깊이를 정한 뒤 <b>[⚙ 경로 생성]</b>.
-      <small>오른쪽 <b>공정 트리</b>에서 공정을 클릭하면 그 공정의 설정이 왼쪽에 불러와지고, <b>[↻ 이 공정 수정 반영]</b>으로 제자리 수정합니다. 👁 표시 · ▲▼ 순서 · ▶ 그 공정만 재생 · × 삭제. <b>[전체 재생 | 선택 공정만]</b>과 재생 중 큰 <b>실시간 공정 배지</b>로 지금 어떤 공정을 깎는지 바로 보입니다. <b>[↺ 기본값 리셋]</b>은 현재 공정을 안전 기본값으로 되돌립니다. 2D 의 S/E 마커는 끌어서 소재 밖 먼 곳으로도 옮길 수 있고, 4 센터·5 드릴·6 탭·7 스레드의 <b>[🎯 구멍 위치 찍기]</b>는 원 중심에 정확히 스냅하며, <b>[수동형]</b>은 찍은 구멍만 그대로·<b>[자동형]</b>은 같은 지름 원을 한 번에 고릅니다(초록 링·번호 = 찍음, 회색 점선 = 안 찍음). <b>[6 탭]</b>의 <b>센터→밑구멍 드릴→탭 한 묶음</b> 체크로 같은 구멍 좌표 3공정을 한 번에 만들고, 공정 트리 <b>[🧰 공구별 묶기]</b>로 공구 교체를 최소화하며, <b>[1 외곽] 겹침 거리(오버랩)</b>로 시작·끝 이음 자국을 없앱니다. <b>v0.6.3</b>: <b>[⚙ 경로 생성]</b>은 같은 공정이 있으면 중복으로 쌓지 않고 최신 설정으로 갱신하고, 정말 별도 패스는 <b>[＋ 새 공정 추가]</b>로 만듭니다. 공정 트리에서 공정을 클릭하면 <b>⚡ 빠른 편집 카드</b>(총 가공 깊이·한 번에 먹이는 양(깊이 ap)·한 번에 옆으로 깎는 폭(ae)·공구·RPM·F → <b>[↻ 바로 반영]</b>)가 열리고, <b>[✓ 이 공정 완료]</b>를 누르면 확정 저장·완료 경로 자동 숨김·자동 저장(localStorage)까지 한 번에 됩니다. 2D 구멍 찍기는 원이 끊긴 <b>원호(ARC)</b>도 중심 십자선 ⊕ 으로 스냅하고, <b>[🔍 선택 공정 확대]</b>로 선택 공정만 꽉 차게 확대하며 3D는 우클릭/Shift 드래그 패닝·두 손가락 핀치를 지원합니다. 맨 위 <b>이동 안전 높이 R·초기점 안전 높이 Z</b>는 접히지 않게 항상 보이고(기본 R5·Z50), <b>[9 모따기]</b>는 90° 챔퍼 정석(Z=윗면−(C+여유), XY ±(여유+팁/2))과 실시간 단면 SVG·<b>🕳 구멍 입구 면치 자동 생성</b>을 제공합니다. <b>v0.6.4</b>: 공정 트리에는 <b>1·2·3… 공정 목록만</b> 깔끔하게 두고, <b>생성된 공정 요약·[🧰 공구별 묶기]·공구 사용 칩</b>은 <b>[데이터]</b> 탭 아래 공간으로 옮겼습니다. 구멍 찍기는 작은 원(Ø4.2 등)이 큰 원·원호에 가려지지 않으며, <b>Ctrl+클릭</b>으로 서로 다른 지름의 구멍을 지우지 않고 하나씩 더하거나 뺄 수 있습니다. 소재 두께보다 깊으면 빨간 충돌 경고 대신 <b>ℹ️ 관통 가공</b> 안내 배지로 알려 줍니다. <b>v0.6.5</b>: <b>[1 외곽]</b> 선택 윤곽에 굵은 <b>체인 화살표</b>(초록 진행 방향 CW/CCW + 주황/마젠타 깎는 쪽 안쪽·바깥쪽)를 그리고 <b>[자동 | 외경(바깥) | 내경(안쪽)]</b>으로 방향·보정을 1클릭 강제합니다(외경 하향 CW/G02 · 내경 하향 CCW/G03). <b>[9 면치]</b>는 <b>[외경 면치]·[내경 면치]·[홀 면치]</b> 큰 버튼 3개로 나뉘고, 기본 <b>C1.0</b> · <b>① 옵셋 → ② 깊이 Z → ③ 면치 C</b> 양방향 계산 · <b>60/90/120°</b> · 좌우 반전 45° 단면도 · 빨간 간섭 경고 + <b>[🛡 안전 값으로 자동 맞춤]</b>, <b>[홀 면치]</b>는 구멍 단면도 <b>Z↔C</b>(90° Z=−(R+C)) · <b>Ø별 자동 선별</b> 일괄 G82 · 큰 구멍 <b>[→ 내경 면치로 전환]</b>을 제공합니다. <b>[0 페이스]</b>는 <b>지그재그 · 한 방향(단방향) · 외곽→안쪽 나선</b> 패턴과 X가로/Y세로 · 시작 방향(위→아래/아래→위 · 좌→우/우→좌)을 고르며 실시간 미리보기로 보여 줍니다. <b>v0.6.6</b>: <b>[0 페이스]</b>는 원형 환봉이면 <b>원형 나선 · 동심원(G02/G03)</b>으로 둥근 경계만 따라 빈 허공 없이 깎습니다. <b>[1 외곽] 다단 방식</b>은 <b>① 매 단 들어서 진입(R 복귀·리드 인/아웃)</b> vs <b>② 연속 나선(램프)</b>(안 들고 한 바퀴 돌며 다음 단까지 매끈하게 하강 — 시간 절약·진입 자국 없음)을 고릅니다. <b>[공구 변경]</b> 창은 공정에 맞는 공구만 보여 주는 <b>[추천 공구만 | 전체 보기]</b> 토글 + <b>일반 드릴 Ø1~13(대응 탭 규격 병기)</b> · <b>티드릴/U-드릴 Ø14~50</b> 빠른 규격 + <b>Ø 직접 입력(6.5 등)</b>을 제공합니다. <b>[✓ 이 공정 완료]</b> 뒤에는 완료 배너가 뜨고 같은 설정으로 <b>[＋ 새 공정 추가]</b>를 누르면 한 번 더 눌러야 추가됩니다. <b>[📄 새 도면 (빈 바탕)]</b>은 재료·바이스를 숨기고 모눈과 원점만 보여 주다가, 도면을 그리고 재료 편집·자동 맞춤·[가공으로 넘어가기]를 누르면 새 도면에 맞춰 재료·바이스를 다시 보여 줍니다. 그리기 중에는 캔버스 어디서나 키보드로 <b>0,0 → @100,0 → @0,50</b>처럼 바로 타이핑해 Enter로 잇고, 선은 <b>Esc/우클릭</b> 전까지 연속으로 이어집니다. <b>v0.6.13</b>: <b>페이스 끝 Z 자동 연동</b> — 공정 목록에 페이스 공정이 있고 끝 Z가 음수(예: 0 → -1)면, 그 다음에 만드는 외곽·포켓·보링·드릴·탭·센터드릴·장공·홈·모떠기·스레드 공정의 <b>깎기 시작 높이(기본 0)와 총 가공 깊이 끝 Z</b>에 페이스 끝 Z를 자동 반영합니다(페이스 0 → -1 + 총 가공 깊이 6 = <b>Z-1 → Z-7</b>). [⚙️ 가공] 패널의 <b>페이스 끝 Z 자동 반영</b> 배지·토글로 켜고 끌 수 있으며, 페이스 공정이 없거나 끄면 기존과 같이 Z0 기준입니다. <b>용어 정리</b>: <b>총 가공 깊이 (끝 Z)</b> · <b>한 번에 먹이는 양 (깊이 ap)</b> · <b>한 번에 옆으로 깎는 폭 (ae)</b>. <b>⚠ G54 Z 옵셋 이중 적용 주의</b> — 원자재 윗면 Z0 기준으로 프로그램이 이미 Z-여유만큼 내려가 깎으므로 컨트롤러 G54 Z를 또 내리면 두 배 깎입니다(페이스밀 설정창·G코드 헤더에 경고 표시). <b>센터드릴(스팟드릴)</b>은 90° 원뿔로 3D에 절삭됩니다(Z-2면 Ø4mm 원뿔 자국). 상단 <b>[⛶ 전체화면]</b> 버튼은 브라우저 탭·주소창까지 숨기는 진짜 전체화면(다시 누르면 [⛶ 창 모드])이고, 왼쪽 파란 <b>[▲ 위 / ▼ 아래 / ↓ 끝]</b> 스크롤 버튼은 <b>기본 숨김</b>이며 상단 <b>[↕ 스크롤]</b> 체크로 필요할 때만 다시 켭니다.</small></div></div>
+      <small>오른쪽 <b>공정 트리</b>에서 공정을 클릭하면 그 공정의 설정이 왼쪽에 불러와지고, <b>[↻ 이 공정 수정 반영]</b>으로 제자리 수정합니다. 👁 표시 · ▲▼ 순서 · ▶ 그 공정만 재생 · × 삭제. <b>[전체 재생 | 선택 공정만]</b>과 재생 중 큰 <b>실시간 공정 배지</b>로 지금 어떤 공정을 깎는지 바로 보입니다. <b>[↺ 기본값 리셋]</b>은 현재 공정을 안전 기본값으로 되돌립니다. 2D 의 S/E 마커는 끌어서 소재 밖 먼 곳으로도 옮길 수 있고, 4 센터·5 드릴·6 탭·7 스레드의 <b>[🎯 구멍 위치 찍기]</b>는 원 중심에 정확히 스냅하며, <b>[수동형]</b>은 찍은 구멍만 그대로·<b>[자동형]</b>은 같은 지름 원을 한 번에 고릅니다(초록 링·번호 = 찍음, 회색 점선 = 안 찍음). <b>[6 탭]</b>의 <b>센터→밑구멍 드릴→탭 한 묶음</b> 체크로 같은 구멍 좌표 3공정을 한 번에 만들고, 공정 트리 <b>[🧰 공구별 묶기]</b>로 공구 교체를 최소화하며, <b>[1 외곽] 겹침 거리(오버랩)</b>로 시작·끝 이음 자국을 없앱니다. <b>v0.6.3</b>: <b>[⚙ 경로 생성]</b>은 같은 공정이 있으면 중복으로 쌓지 않고 최신 설정으로 갱신하고, 정말 별도 패스는 <b>[＋ 새 공정 추가]</b>로 만듭니다. 공정 트리에서 공정을 클릭하면 <b>⚡ 빠른 편집 카드</b>(총 가공 깊이·한 번에 먹이는 양(깊이 ap)·한 번에 옆으로 깎는 폭(ae)·공구·RPM·F → <b>[↻ 바로 반영]</b>)가 열리고, <b>[✓ 이 공정 완료]</b>를 누르면 확정 저장·완료 경로 자동 숨김·자동 저장(localStorage)까지 한 번에 됩니다. 2D 구멍 찍기는 원이 끊긴 <b>원호(ARC)</b>도 중심 십자선 ⊕ 으로 스냅하고, <b>[🔍 선택 공정 확대]</b>로 선택 공정만 꽉 차게 확대하며 3D는 우클릭/Shift 드래그 패닝·두 손가락 핀치를 지원합니다. 맨 위 <b>이동 안전 높이 R·초기점 안전 높이 Z</b>는 접히지 않게 항상 보이고(기본 R5·Z50), <b>[9 모따기]</b>는 90° 챔퍼 정석(Z=윗면−(C+여유), XY ±(여유+팁/2))과 실시간 단면 SVG·<b>🕳 구멍 입구 면치 자동 생성</b>을 제공합니다. <b>v0.6.4</b>: 공정 트리에는 <b>1·2·3… 공정 목록만</b> 깔끔하게 두고, <b>생성된 공정 요약·[🧰 공구별 묶기]·공구 사용 칩</b>은 <b>[데이터]</b> 탭 아래 공간으로 옮겼습니다. 구멍 찍기는 작은 원(Ø4.2 등)이 큰 원·원호에 가려지지 않으며, <b>Ctrl+클릭</b>으로 서로 다른 지름의 구멍을 지우지 않고 하나씩 더하거나 뺄 수 있습니다. 소재 두께보다 깊으면 빨간 충돌 경고 대신 <b>ℹ️ 관통 가공</b> 안내 배지로 알려 줍니다. <b>v0.6.5</b>: <b>[1 외곽]</b> 선택 윤곽에 굵은 <b>체인 화살표</b>(초록 진행 방향 CW/CCW + 주황/마젠타 깎는 쪽 안쪽·바깥쪽)를 그리고 <b>[자동 | 외경(바깥) | 내경(안쪽)]</b>으로 방향·보정을 1클릭 강제합니다(외경 하향 CW/G02 · 내경 하향 CCW/G03). <b>[9 면치]</b>는 <b>[외경 면치]·[내경 면치]·[홀 면치]</b> 큰 버튼 3개로 나뉘고, 기본 <b>C1.0</b> · <b>① 옵셋 → ② 깊이 Z → ③ 면치 C</b> 양방향 계산 · <b>60/90/120°</b> · 좌우 반전 45° 단면도 · 빨간 간섭 경고 + <b>[🛡 안전 값으로 자동 맞춤]</b>, <b>[홀 면치]</b>는 구멍 단면도 <b>Z↔C</b>(90° Z=−(R+C)) · <b>Ø별 자동 선별</b> 일괄 G82 · 큰 구멍 <b>[→ 내경 면치로 전환]</b>을 제공합니다. <b>[0 페이스]</b>는 <b>지그재그 · 한 방향(단방향) · 외곽→안쪽 나선</b> 패턴과 X가로/Y세로 · 시작 방향(위→아래/아래→위 · 좌→우/우→좌)을 고르며 실시간 미리보기로 보여 줍니다. <b>v0.6.6</b>: <b>[0 페이스]</b>는 원형 환봉이면 <b>원형 나선 · 동심원(G02/G03)</b>으로 둥근 경계만 따라 빈 허공 없이 깎습니다. <b>[1 외곽] 다단 방식</b>은 <b>① 매 단 들어서 진입(R 복귀·리드 인/아웃)</b> vs <b>② 연속 나선(램프)</b>(안 들고 한 바퀴 돌며 다음 단까지 매끈하게 하강 — 시간 절약·진입 자국 없음)을 고릅니다. <b>[공구 변경]</b> 창은 공정에 맞는 공구만 보여 주는 <b>[추천 공구만 | 전체 보기]</b> 토글 + <b>일반 드릴 Ø1~13(대응 탭 규격 병기)</b> · <b>티드릴/U-드릴 Ø14~50</b> 빠른 규격 + <b>Ø 직접 입력(6.5 등)</b>을 제공합니다. <b>[✓ 이 공정 완료]</b> 뒤에는 완료 배너가 뜨고 같은 설정으로 <b>[＋ 새 공정 추가]</b>를 누르면 한 번 더 눌러야 추가됩니다. <b>[📄 새 도면 (빈 바탕)]</b>은 재료·바이스를 숨기고 모눈과 원점만 보여 주다가, 도면을 그리고 재료 편집·자동 맞춤·[가공으로 넘어가기]를 누르면 새 도면에 맞춰 재료·바이스를 다시 보여 줍니다. 그리기 중에는 캔버스 어디서나 키보드로 <b>0,0 → @100,0 → @0,50</b>처럼 바로 타이핑해 Enter로 잇고, 선은 <b>Esc/우클릭</b> 전까지 연속으로 이어집니다. <b>v0.6.13</b>: <b>페이스 끝 Z 자동 연동</b> — 공정 목록에 페이스 공정이 있고 끝 Z가 음수(예: 0 → -1)면, 그 다음에 만드는 외곽·포켓·보링·드릴·탭·센터드릴·장공·홈·모떠기·스레드 공정의 <b>깎기 시작 높이(기본 0)와 총 가공 깊이 끝 Z</b>에 페이스 끝 Z를 자동 반영합니다(페이스 0 → -1 + 총 가공 깊이 6 = <b>Z-1 → Z-7</b>). [⚙️ 가공] 패널의 <b>페이스 끝 Z 자동 반영</b> 배지·토글로 켜고 끌 수 있으며, 페이스 공정이 없거나 끄면 기존과 같이 Z0 기준입니다. <b>용어 정리</b>: <b>총 가공 깊이 (끝 Z)</b> · <b>한 번에 먹이는 양 (깊이 ap)</b> · <b>한 번에 옆으로 깎는 폭 (ae)</b>. <b>⚠ G54 Z 옵셋 이중 적용 주의</b> — 원자재 윗면 Z0 기준으로 프로그램이 이미 Z-여유만큼 내려가 깎으므로 컨트롤러 G54 Z를 또 내리면 두 배 깎입니다(페이스밀 설정창·G코드 헤더에 경고 표시). <b>센터드릴(스팟드릴)</b>은 90° 원뿔로 3D에 절삭됩니다(Z-2면 Ø4mm 원뿔 자국). 상단 <b>[⛶ 전체화면]</b> 버튼은 브라우저 탭·주소창까지 숨기는 진짜 전체화면(다시 누르면 [⛶ 창 모드])이고, 왼쪽 파란 <b>[▲ 위 / ▼ 아래 / ↓ 끝]</b> 스크롤 버튼은 <b>기본 숨김</b>이며 상단 <b>[↕ 스크롤]</b> 체크로 필요할 때만 다시 켭니다. <b>v0.6.14</b>: <b>자동 저장 대용량 개편</b> — 무거운 경로 좌표(moves)는 <b>IndexedDB</b>에 무손실로 병행 저장하고 localStorage에는 압축(소수 3자리) 저장해 <b>공정 30개도 절대 안 날아갑니다</b>(저장 실패는 상단 칩·토스트로 즉시 경고). 상단·[데이터] 탭에 <b>[💾 작업 저장]·[📂 불러오기]</b> (.json) 버튼으로 도면·원소재·원점·공구·전체 공정을 다른 PC에서도 1클릭 복원! <b>[1 외곽]</b>은 <b>[↻ 시계 CW (G02)] ↔ [↺ 반시계 CCW (G03)]</b> 원클릭 방향 토글(2D 화살표·시뮬·G코드 즉시 반전, 선택 바 옆·집중 모드·빠른 편집 카드에서도), <b>[2 포켓]</b>은 <b>[↻ 정방향] ↔ [↺ 역방향]</b> 토글. <b>[✓ 이 공정 완료]</b> 후에는 깎는 쪽(외경/내경)이 자동 초기화되고 <b>[다음 공정 — 가공할 윤곽 확인 바]</b>가 떠서 어디를 깎을지 확인합니다. <b>정삭 남길 살 0 · Z-15.8 · [한 번에]</b>는 무조건 <b>1단·1패스(한 바퀴)</b>로 생성(페이스 끝 Z 자동 연동 포함). <b>[9 면치]</b>는 집중 모드에서도 <b>[🎯 3D 면 선택]</b> 버튼이 보여 바로 3D 윗모서리를 클릭합니다. <b>4 센터·5 드릴·6 탭·7 스레드·8 홀 면치</b>의 <b>[🎯 도면에서 구멍 찍기]</b>(시안색)와 <b>[📥 이전 공정 구멍 복사]</b>(회색 점선)를 색·이름으로 구분했습니다.</small></div></div>
     <div class="help-step"><b>3</b><div><b>📄 데이터 탭</b> — 공정 순서 요약·공구 교체 수·경고를 확인하고 안전 확인 2개를 체크한 뒤 <b>[복사]</b>·<b>[.nc 다운로드]</b>·<b>[인쇄·PDF 보고서]</b>. 오른쪽에 화낙 G코드 원문이 크게 보이고, 그 아래 <b>생성된 공정 요약 · 공구별 사용 칩 · [🧰 공구별 묶기]</b>에서 공구 교체를 최소화할 수 있습니다. <b>v0.6.11</b>: G코드 위 <b>[전체 공정 출력 | 마무리(완료)된 공정만]</b> — <b>마무리(완료)된 공정만</b>을 고르면 <b>[✓ 이 공정 완료]</b>한 공정만 G코드에 들어갑니다(완료 0개면 안내와 <b>[전체 공정으로 보기]</b> 버튼). <b>[↻ 최신 G코드 새로고침]</b>은 소재·프로그램 번호·워크좌표·절삭유를 바꾼 뒤 언제든 원클릭으로 최신 G코드를 다시 만듭니다 — 이 값들을 바꾸면 G코드는 자동으로 즉시 갱신됩니다.</div></div>
     <div class="modal-note">※ 참고용 1차 자료입니다. 실제 가공 전 원점·공구장·드라이런/싱글 블록 확인 필수 — VIEWMAKE<br>© 2026 VIEWMAKE · 개인/현장 무료 사용 허용 · 무단 재배포 및 상업적 도용 금지</div>
     <div class="modal-foot"><button class="btn primary" id="btnCloseHelp2" type="button">알겠습니다</button></div>
@@ -6795,6 +6905,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     S.lastGenIdx = newIdx;
     S.selOp = newIdx;
     if (S.justDone) S.justDone = null;   // v0.6.6 : 새 경로가 만들어지면 완료 배너·가드 해제
+    if (S.needPickSel) { S.needPickSel = false; if (typeof updateNextSelBar === 'function') updateNextSelBar(); }   // v0.6.14 : 윤곽 확인 바 해제
     if (replaceIdx !== null) S.editOpIdx = replaceIdx;
     else if (typeof S.editOpIdx !== 'undefined') S.editOpIdx = null;
     resetPlay();
@@ -7153,7 +7264,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     var scope = (scopeArg === 'all' || scopeArg === 'done') ? scopeArg : ((typeof gcodeScopeNow === 'function') ? gcodeScopeNow() : 'all');
     var inc = (typeof gcodeScopeOps === 'function') ? gcodeScopeOps(scope) : S.ops.map(function (op, idx) { return { op: op, idx: idx }; });
     L.push('%');
-    L.push('O' + p.progNo + ' (MILLCAM V0.6.13 - VIEWMAKE)');
+    L.push('O' + p.progNo + ' (MILLCAM V0.6.14 - VIEWMAKE)');
     L.push('(DATE ' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ')');
     var dxfName = S.sampleNo ? (SAMPLE_PROG[S.sampleNo - 1] || ('SAMPLE ' + S.sampleNo)) : safeComment(S.fileName || 'USER DXF');
     L.push('(DXF ' + safeComment(dxfName) + ')');
@@ -9141,8 +9252,12 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
   function updateSelInfo() {
     var el = $('selInfo');
     if (S.op === 'chamfer' && typeof autoChamferModeFromSel === 'function') { autoChamferModeFromSel(); if (typeof applyChamferModeDom === 'function') applyChamferModeDom(); if (typeof updateChainSideUI === 'function') updateChainSideUI(); }
-    if (!S.sel) { el.textContent = '선택 윤곽 없음'; return; }
-    el.textContent = '선택 ' + n1(S.sel.w) + '×' + n1(S.sel.h) + ' mm · 둘레 ' + n1(S.sel.perim);
+    /* v0.6.14 : 완료 직후 다른 윤곽을 클릭하면 "다음 윤곽" 확인 해제 + 배지 갱신 */
+    if (S.needPickSel && S.sel && S._doneLoopKey && loopKey(S.sel) !== S._doneLoopKey) S.needPickSel = false;
+    if (typeof updateNextSelBar === 'function') updateNextSelBar();
+    if (typeof updateDirToggleUI === 'function') updateDirToggleUI();
+    if (!S.sel) { if (el) el.textContent = '선택 윤곽 없음'; return; }
+    if (el) el.textContent = '선택 ' + n1(S.sel.w) + '×' + n1(S.sel.h) + ' mm · 둘레 ' + n1(S.sel.perim);
   }
 
   /* ============================================================
@@ -10261,6 +10376,183 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       if (foundIdx >= 0) { generate({ replaceIdx: foundIdx }); return; }
     }
     if (!silent) toast('깎는 쪽: ' + (S.contourSide === 'auto' ? '자동 판별' : (S.contourSide === 'outer' ? '외경(바깥)' : '내경(안쪽)')) + ' — ' + (inner ? 'CCW(반시계)' : 'CW(시계)') + (down ? ' 하향 기본' : ' 상향 기본'));
+  }
+
+  /* ============================================================
+     v0.6.14 — 가공 방향 원클릭 토글(↻ 시계 CW ↔ ↺ 반시계 CCW) · 다음 윤곽 확인 바 · 집중 모드 윤곽 배지
+     ============================================================ */
+  function contourDirEffective() {
+    var way = $('cWay') ? $('cWay').value : 'auto';
+    if (way === 'cw' || way === 'ccw') return way;
+    var dirDown = !($('cDir') && $('cDir').value === 'up');
+    var fs = (typeof chainSideState === 'function') ? chainSideState() : 'auto';
+    var inner = (fs === 'inner') || (fs === 'auto' && S.sel && loopIsHole(S.sel));
+    var wantCW = dirDown ? !inner : inner;
+    return wantCW ? 'cw' : 'ccw';
+  }
+  function contourDirLabel(way) { return way === 'ccw' ? '↺ 반시계 CCW (G03)' : '↻ 시계 CW (G02)'; }
+  function opDirWayOf(op) {
+    if (!op) return 'cw';
+    var pv = (op.params && op.params.v) ? op.params.v : null;
+    if (op.type === 'contour') {
+      var w = pv ? pv.cWay : null;
+      if (w === 'cw' || w === 'ccw') return w;
+      var down = pv && pv.cDir ? (pv.cDir !== 'up') : true;
+      var inner = (op.sideKind === 'inner') || (!op.sideKind && !!op.isHole);
+      return (down ? !inner : inner) ? 'cw' : 'ccw';
+    }
+    if (op.type === 'pocket') return (pv && pv.pWay === 'conv') ? 'conv' : 'climb';
+    return 'cw';
+  }
+  function updateDirToggleUI() {
+    var cw = contourDirEffective();
+    var cbs = document.querySelectorAll('[data-cdirway]');
+    for (var i = 0; i < cbs.length; i++) cbs[i].classList.toggle('active', cbs[i].getAttribute('data-cdirway') === cw);
+    var pway = ($('pWay') && $('pWay').value === 'conv') ? 'conv' : 'climb';
+    var pbs = document.querySelectorAll('[data-pdirway]');
+    for (var j = 0; j < pbs.length; j++) pbs[j].classList.toggle('active', pbs[j].getAttribute('data-pdirway') === pway);
+    var sbar = $('selBarDirToggle');
+    if (sbar) sbar.classList.toggle('hidden', !(S.op === 'contour' && !!S.sel && S.activeTab === 'cam'));
+  }
+  function ensureSelForOp(op) {
+    if (S.sel || !op) return !!S.sel;
+    var lk = op.loopKeySaved || op.loopKey;
+    if (lk) { for (var li = 0; li < S.loops.length; li++) if (loopKey(S.loops[li]) === lk) { S.sel = S.loops[li]; if (typeof updateSelInfo === 'function') updateSelInfo(); return true; } }
+    return !!S.sel;
+  }
+  /* [1 외곽] 방향 토글 — #cWay 를 cw/ccw 로 직접 고정해서 화살표·시뮬·G코드(G02/G03)가 100% 반대로 뒤집힌다 */
+  function setContourDirWay(way, opts) {
+    opts = opts || {};
+    way = (way === 'ccw') ? 'ccw' : 'cw';
+    if ($('cWay')) $('cWay').value = way;
+    if ($('cDir')) $('cDir').value = (way === 'cw') ? 'down' : 'up';
+    updateDirToggleUI(); updateChainSideUI(); updateCutInfos(); if (typeof updateQuickSum === 'function') updateQuickSum(false); render();
+    var lbl = contourDirLabel(way);
+    // ① 공정 트리에서 고른 공정을 수정 중이면 → 그 번호 공정만 제자리에서 방향 반전(새 공정 추가 없음)
+    var editIdx = (S.editOpIdx !== null && S.editOpIdx !== undefined && S.ops[S.editOpIdx]) ? S.editOpIdx : null;
+    if (editIdx !== null && S.ops[editIdx].type === 'contour') {
+      ensureSelForOp(S.ops[editIdx]);
+      var r1 = generate({ replaceIdx: editIdx });
+      if (r1 && r1.rec) {
+        S.editOpIdx = editIdx; S.selOp = editIdx;
+        renderOps(); updateOpEditBar(); if (typeof renderQuickEdit === 'function') renderQuickEdit(true); updatePathToggleUI();
+        saveWorkspace();
+        toast(lbl + ' — ' + (editIdx + 1) + '번 공정을 제자리에서 방향 반전했습니다 (새 공정 추가 없음)');
+        return { ok: true, applied: true, idx: editIdx, dir: way };
+      }
+      toast('⚠ 방향 반전 경로를 만들지 못했습니다 — 윤곽 선택을 확인하세요');
+      return { ok: false, dir: way };
+    }
+    // ② 같은 윤곽의 '미완료' 외곽 공정이 있으면 새 번호로 쌓지 않고 제자리 갱신
+    if (!opts.noRegen && S.sel) {
+      var lk = loopKey(S.sel), foundIdx = -1;
+      for (var i = S.ops.length - 1; i >= 0; i--) { var o = S.ops[i]; if (o.type === 'contour' && !o.done && (o.loopKeySaved || o.loopKey || '') === lk) { foundIdx = i; break; } }
+      if (foundIdx >= 0) {
+        var r2 = generate({ replaceIdx: foundIdx });
+        if (r2 && r2.rec) { saveWorkspace(); toast(lbl + ' — ' + (foundIdx + 1) + '번 공정을 새 방향으로 다시 만들었습니다'); return { ok: true, applied: true, idx: foundIdx, dir: way }; }
+      }
+    }
+    toast(lbl + ' — ' + (way === 'cw' ? '시계(하향) ' : '반시계(상향) ') + '방향 · [⚙ 경로 생성]하면 이 방향으로 만들어집니다');
+    msgOp('외곽 진행 방향: <b>' + lbl + '</b> — 2D 화살표·시뮬·G코드가 이 방향으로 바뀝니다', '');
+    return { ok: true, dir: way };
+  }
+  /* [2 포켓] 방향 토글 — #pWay (climb 하향 / conv 상향) 원클릭 */
+  function setPocketDirWay(way) {
+    way = (way === 'conv') ? 'conv' : 'climb';
+    if ($('pWay')) $('pWay').value = way;
+    updateDirToggleUI(); updateCutInfos(); if (typeof updateQuickSum === 'function') updateQuickSum(false); render();
+    var lbl = way === 'conv' ? '↺ 역방향 (상향 · Conv.)' : '↻ 정방향 (하향 · Climb)';
+    var editIdx = (S.editOpIdx !== null && S.editOpIdx !== undefined && S.ops[S.editOpIdx]) ? S.editOpIdx : null;
+    if (editIdx !== null && S.ops[editIdx].type === 'pocket') {
+      ensureSelForOp(S.ops[editIdx]);
+      var r1 = generate({ replaceIdx: editIdx });
+      if (r1 && r1.rec) {
+        S.editOpIdx = editIdx; S.selOp = editIdx;
+        renderOps(); updateOpEditBar(); if (typeof renderQuickEdit === 'function') renderQuickEdit(true); updatePathToggleUI();
+        saveWorkspace();
+        toast(lbl + ' — ' + (editIdx + 1) + '번 포켓 공정을 제자리에서 방향 반전했습니다 (새 공정 추가 없음)');
+        return { ok: true, applied: true, idx: editIdx, way: way };
+      }
+      toast('⚠ 포켓 방향 반전 경로를 만들지 못했습니다 — 윤곽 선택을 확인하세요');
+      return { ok: false, way: way };
+    }
+    if (S.sel) {
+      var lk = loopKey(S.sel), foundIdx = -1;
+      for (var i = S.ops.length - 1; i >= 0; i--) { var o = S.ops[i]; if (o.type === 'pocket' && !o.done && (o.loopKeySaved || o.loopKey || '') === lk) { foundIdx = i; break; } }
+      if (foundIdx >= 0) {
+        var r2 = generate({ replaceIdx: foundIdx });
+        if (r2 && r2.rec) { saveWorkspace(); toast(lbl + ' — ' + (foundIdx + 1) + '번 포켓 공정을 새 방향으로 다시 만들었습니다'); return { ok: true, applied: true, idx: foundIdx, way: way }; }
+      }
+    }
+    toast(lbl + ' — [⚙ 경로 생성]하면 이 방향으로 만들어집니다');
+    return { ok: true, way: way };
+  }
+
+  function selLoopName(L) {
+    if (!L) return '';
+    return (loopIsHole(L) ? '내경 ' : '외곽 ') + n1(L.w) + '×' + n1(L.h) + 'mm';
+  }
+  function selSideWord(op) {
+    if (op === 'chamfer') { var cm = S.chamferMode || 'outer'; return cm === 'inner' ? '내경 면치(안쪽)' : (cm === 'hole' ? '홀 면치(구멍)' : '외경 면치(바깥)'); }
+    if (op === 'pocket') return '내경(안쪽) 포켓';
+    var st = (typeof chainSideState === 'function') ? chainSideState() : 'auto';
+    if (st === 'outer') return '외경(바깥) 깎기';
+    if (st === 'inner') return '내경(안쪽) 깎기';
+    return (S.sel && loopIsHole(S.sel)) ? '내경(안쪽) 자동' : '외경(바깥) 자동';
+  }
+  function updateNextSelBar() {
+    var badge = $('opFocusSelBadge');
+    var opK = (S.op === 'contour' || S.op === 'pocket' || S.op === 'chamfer') ? S.op : null;
+    if (badge) {
+      if (S.opFocusOpen && opK) {
+        badge.hidden = false;
+        badge.classList.remove('none', 'inner', 'outer');
+        if (S.sel) {
+          var inw = ((typeof chainSideState === 'function') ? chainSideState() : 'auto') === 'inner' || ((((typeof chainSideState === 'function') ? chainSideState() : 'auto') === 'auto') && loopIsHole(S.sel));
+          badge.classList.add(inw ? 'inner' : 'outer');
+          badge.textContent = '🧩 ' + selLoopName(S.sel) + ' · ' + selSideWord(opK) + (opK === 'contour' ? ' · ' + (contourDirEffective() === 'cw' ? '↻ 시계 CW' : '↺ 반시계 CCW') : '');
+        } else {
+          badge.classList.add('none');
+          badge.textContent = '🎯 2D 도면에서 가공할 윤곽을 클릭하세요';
+        }
+      } else { badge.hidden = true; }
+    }
+    var bar = $('nextSelBar');
+    if (!bar) return;
+    var show = !!opK && (!!S.needPickSel || !!S.justDone);
+    bar.classList.toggle('hidden', !show);
+    if (!show) return;
+    var hasSel = !!S.sel;
+    bar.classList.toggle('need-pick', !hasSel);
+    var t = $('nextSelTitle'), inf = $('nextSelInfo'), same = $('btnNextSelSame'), other = $('btnNextSelOther');
+    if (!hasSel) {
+      if (t) t.textContent = '🎯 다음 공정 — 가공할 윤곽선을 2D 도면에서 클릭하세요';
+      if (inf) inf.innerHTML = '선택된 윤곽이 비었습니다 — 도면의 닫힌 윤곽선(밖/안쪽)을 클릭하면 바로 여기에 이름·방향이 표시됩니다';
+      if (same) { same.disabled = true; same.textContent = '↻ 방금 윤곽 계속'; }
+    } else {
+      if (t) t.textContent = '다음 공정 — 어디를 가공할까요? 지금 선택된 윤곽을 확인하세요';
+      if (inf) inf.innerHTML = '지금 선택: <b>🧩 ' + esc(selLoopName(S.sel)) + '</b> · <b>' + esc(selSideWord(opK)) + '</b>' + (opK === 'contour' ? ' · <b>' + (contourDirEffective() === 'cw' ? '↻ 시계 CW (G02)' : '↺ 반시계 CCW (G03)') + '</b>' : '');
+      if (same) { same.disabled = false; same.textContent = '↻ 방금 윤곽 계속 (' + selLoopName(S.sel) + ')'; }
+    }
+    if (other) other.textContent = '🎯 다른 윤곽 클릭';
+  }
+  function nextSelConfirmSame() {
+    if (!S.sel) { toast('먼저 2D 도면에서 가공할 윤곽을 클릭하세요'); return false; }
+    S.needPickSel = false;
+    S.justDone = null;
+    if (typeof updateDoneBanner === 'function') updateDoneBanner();
+    updateNextSelBar(); if (typeof updateSelBar === 'function') updateSelBar(); render();
+    var opK = (S.op === 'pocket' || S.op === 'chamfer') ? S.op : 'contour';
+    toast('↻ 방금 윤곽 계속 — ' + selLoopName(S.sel) + ' · ' + selSideWord(opK) + ' · [⚙ 경로 생성]을 누르세요');
+    msgOp('↻ 방금 윤곽 계속 — 선택한 윤곽 그대로 다음 공정을 만듭니다. [⚙ 경로 생성]을 누르세요.', '');
+    return true;
+  }
+  function nextSelPickOther() {
+    S.sel = null; S._chSelKey = null;
+    S.needPickSel = true;
+    updateSelInfo(); if (typeof updateSelBar === 'function') updateSelBar(); updateChainSideUI(); updateDirToggleUI(); updateNextSelBar(); render();
+    toast('🎯 2D 도면에서 가공할 윤곽선을 클릭하세요');
+    msgOp('🎯 다음 공정 — 2D 도면에서 가공할 윤곽선을 클릭하세요', '');
   }
 
   function drawSegPath(sg, view, frac) {
@@ -12297,6 +12589,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     var fEls = $('opFocusFields'); if (fEls) fEls.scrollTop = 0;
     var body = $('opFocusBody'); if (body) body.scrollTop = 0;
     updateDirtyPathBadge();
+    if (typeof updateNextSelBar === 'function') updateNextSelBar();   /* v0.6.14 : 집중 모드 헤더 윤곽 배지 갱신 */
     return true;
   }
   function closeOpFocus(opts) {
@@ -12310,6 +12603,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     try { document.body.classList.remove('focus-mode-on'); } catch (e0) { }
     S.opFocusOpen = false; S.opFocusKey = null;
     updateDirtyPathBadge();
+    if (typeof updateNextSelBar === 'function') updateNextSelBar();   /* v0.6.14 : 집중 모드 닫으면 헤더 윤곽 배지 숨김 */
     render();
     return true;
   }
@@ -12897,6 +13191,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     S.ops = []; S.pathCache = null;
     updateDirtyPathBadge();
     updateOriginInfo(); updateStatus(); renderOps(); render();
+    saveWorkspace();
   }
 
   function applyOrigin(kind) {
@@ -12916,6 +13211,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     var names = { ll: '좌하단', lr: '우하단', ul: '좌상단', c: '중앙' };
     toast('원점을 도면 ' + names[kind] + '에 맞췄습니다 (X ' + nf(o.x, 1) + ', Y ' + nf(o.y, 1) + ')');
     setMsg('editMsg', '원점 = 도면 ' + names[kind] + ' · 화면 십자선은 고정');
+    saveWorkspace();
   }
 
   function computeAnchor() {
@@ -15531,7 +15827,22 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     h += '</select></div>';
     h += '<div class="oqe-field"><label for="qeRpm">RPM (S)</label><input type="number" id="qeRpm" step="10" min="50" max="24000" value="' + Math.round(op.rpm || 1000) + '"></div>';
     h += '<div class="oqe-field"><label for="qeFeed">이송 F (mm/min)</label><input type="number" id="qeFeed" step="10" min="1" max="20000" value="' + Math.round(op.feed || 300) + '"></div>';
-    h += '</div><div class="oqe-actions"><button type="button" class="btn blue sm" id="qeApply">↻ 바로 반영</button></div>';
+    h += '</div>';
+    /* v0.6.14 : 빠른 편집 카드에서도 방향 1클릭 반전 (그 번호 공정만 제자리에서 뒤집힘) */
+    if (op.type === 'contour') {
+      var wC = opDirWayOf(op);
+      h += '<div class="oqe-dir-row"><span class="oqe-dir-lbl">가공 방향 — 1클릭 반전</span><div class="seg-toggle dirway-toggle" id="qeDirToggle" role="group" aria-label="외곽 가공 방향 반전">';
+      h += '<button type="button" data-qedir="cw" class="' + (wC === 'cw' ? 'active' : '') + '">↻ 시계 CW (G02)</button>';
+      h += '<button type="button" data-qedir="ccw" class="' + (wC === 'ccw' ? 'active' : '') + '">↺ 반시계 CCW (G03)</button>';
+      h += '</div></div>';
+    } else if (op.type === 'pocket') {
+      var wP = opDirWayOf(op);
+      h += '<div class="oqe-dir-row"><span class="oqe-dir-lbl">가공 방향 — 1클릭 반전</span><div class="seg-toggle dirway-toggle" id="qeDirToggle" role="group" aria-label="포켓 가공 방향 반전">';
+      h += '<button type="button" data-qedir="climb" class="' + (wP === 'climb' ? 'active' : '') + '">↻ 정방향 (하향)</button>';
+      h += '<button type="button" data-qedir="conv" class="' + (wP === 'conv' ? 'active' : '') + '">↺ 역방향 (상향)</button>';
+      h += '</div></div>';
+    }
+    h += '<div class="oqe-actions"><button type="button" class="btn blue sm" id="qeApply">↻ 바로 반영</button></div>';
     h += '</div>';
     host.innerHTML = h;
     host.setAttribute('data-sig', sig);
@@ -15540,6 +15851,18 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     if ($('qeToggle')) $('qeToggle').addEventListener('click', function () { toggleQuickEditOpen(); });
     if ($('qeLeftBtn')) $('qeLeftBtn').addEventListener('click', focusLeftFullSettings);
     if ($('qeApply')) $('qeApply').addEventListener('click', applyQuickEdit);
+    var qdbs = host.querySelectorAll('[data-qedir]');
+    for (var qdi = 0; qdi < qdbs.length; qdi++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          var idxNow = S.editOpIdx;
+          if (idxNow === null || idxNow === undefined || !S.ops[idxNow]) return;
+          var w = b.getAttribute('data-qedir');
+          selectOpFromTree(idxNow, true);
+          if (S.ops[idxNow].type === 'contour') setContourDirWay(w); else setPocketDirWay(w);
+        });
+      })(qdbs[qdi]);
+    }
     var qeKeys = ['qeDepth', 'qeAp', 'qeAe', 'qeRpm', 'qeFeed', 'qeTool'];
     for (var k = 0; k < qeKeys.length; k++) {
       var el = $(qeKeys[k]);
@@ -15680,12 +16003,20 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     S.holePicks = []; S.holePicksTouched = false; S.drillSet = {}; S.drillGroupDia = null;
     S.sePick = { S: null, E: null, last: null };
     S.startShift = 0; S.holeHover = null;
+    /* v0.6.14 : [✓ 이 공정 완료] 뒤 깎는 쪽(외경/내경)·면치 쪽 선택이 남아 내경→외경 전환이 잘못 걸리던 버그 수정 */
+    S.contourSide = 'auto'; S.chainSideCh = 'auto';
+    if (typeof updateChainSideUI === 'function') updateChainSideUI();
+    if (typeof updateDirToggleUI === 'function') updateDirToggleUI();
+    /* v0.6.14 : 완료 직후 다음 공정에서 “어디를 가공할지” 묻는다 — 다음 윤곽 확인 바 */
+    S.needPickSel = true;
+    S._doneLoopKey = S.sel ? loopKey(S.sel) : null;
     S.pathCache = null; S.d3 = null; S.d3rev = (S.d3rev || 0) + 1;
     S._doneSnap = JSON.stringify(captureFormSnapshot());
     S.justDone = { idx: idx, snap: S._doneSnap, at: Date.now(), armed: 0 };   // v0.6.6 : 완료 배너 + [새 공정 추가] 1회 가드
     resetPlay();
     saveWorkspace();
     renderOps(); updateOpEditBar(); updateHoleUI(); updateStatus(); render(); updateCutInfos();
+    if (typeof updateNextSelBar === 'function') updateNextSelBar();
     renderQuickEdit(true);
     if (S.activeTab === 'data') { invalidateGcode(); refreshDataTab(); }
     toast('✓ ' + (idx + 1) + '번 공정 완료 — 확정 저장 · 완료 경로 자동 숨김 (👁 또는 [전체 보기]) · 자동 저장됨');
@@ -15693,34 +16024,232 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     return { ok: true, idx: idx, done: true, visible: op.visible };
   }
   var WS_KEY = 'millcam_v063_workspace';
-  function saveWorkspace() {
-    try {
-      if (!window.localStorage) return false;
-      if (S._restoring) return false;
-      var st = {
-        v: 'v0.6.3', savedAt: Date.now(), sampleNo: S.sampleNo || 0, fileName: S.fileName || '',
-        origin: { x: S.origin.x, y: S.origin.y },
-        stock: { on: S.stock.on, shape: S.stock.shape, w: S.stock.w, d: S.stock.d, h: S.stock.h, dia: S.stock.dia, cx: S.stock.cx, cy: S.stock.cy, margin: S.stock.margin },
-        ops: S.ops, selOp: S.selOp, editOpIdx: S.editOpIdx,
-        dxfText: (S.sampleNo ? null : (S.dxfText || null)), safeR: $('safeR') ? $('safeR').value : null, safeZ: $('safeZ') ? $('safeZ').value : null
-      };
-      var json = JSON.stringify(st);
-      if (json.length > 3800000) return false;
-      window.localStorage.setItem(WS_KEY, json);
-      S.lastSavedAt = st.savedAt;
-      return true;
-    } catch (e) { return false; }
+  /* ============================================================
+     v0.6.14 — 자동 저장 대개편 (작업이 절대 조용히 날아가지 않게)
+     · IndexedDB : S.ops 원본을 구조화 복제(무손실 · 대용량 · 사실상 무제한) 로 병행 저장
+     · localStorage : 공정 메타 + moves 압축(소수 3자리 = G코드 정밀도) — 동기 복원용.
+                      너무 커지면 메타만(slim) 저장하고 경로는 IndexedDB 에서 채운다
+     · 저장 실패는 절대 조용히 삼키지 않는다 — 토스트 + 상단 상태 칩(#saveStateChip)
+     ============================================================ */
+  var WS_IDB_NAME = 'millcam_ws_v0614';
+  var WS_IDB_STORE = 'kv';
+  var WS_LIMIT = 3500000;
+  var _wsIdbPromise = null;
+  var _wsSeq = 0, _wsSavedAt = 0, _wsRestoredAt = -1, _wsLastToastAt = 0;
+  var _wsState = { mode: 'idle', msg: '', at: 0 };
+
+  function wsNum(v) { if (v === undefined || v === null || !isFinite(v)) return 0; var r = Math.round(v * 1000) / 1000; return (r === 0) ? 0 : r; }
+  function packMoves(mv) {
+    if (!mv || !mv.length) return null;
+    var out = new Array(mv.length);
+    for (var i = 0; i < mv.length; i++) {
+      var m = mv[i];
+      var g = (m.g === 'G00') ? 0 : ((m.g === 'G01') ? 1 : ((m.g === 'G02') ? 2 : 3));
+      var a = [g, wsNum(m.x), wsNum(m.y), wsNum(m.z)];
+      if (g >= 2) { a.push(wsNum(m.i), wsNum(m.j)); }
+      a.push((m.f === undefined || m.f === null || !isFinite(m.f)) ? 0 : wsNum(m.f));
+      var ex = null;
+      if (m.lead || m.entrySE || m.exitSE || m.ramp || m.comp || m.rampLv !== undefined) {
+        ex = {};
+        if (m.lead) ex.l = (m.lead === 'out') ? 2 : 1;
+        if (m.entrySE) ex.s = 1;
+        if (m.exitSE) ex.e = 1;
+        if (m.ramp) ex.r = 1;
+        if (m.rampLv !== undefined && m.rampLv !== null) ex.v = m.rampLv;
+        if (m.comp) ex.c = m.comp;
+      }
+      a.push(ex);
+      out[i] = a;
+    }
+    return out;
   }
-  function clearWorkspace() { try { if (window.localStorage) window.localStorage.removeItem(WS_KEY); } catch (e) { } }
-  function restoreWorkspace() {
+  function unpackMoves(pk) {
+    if (!pk || !pk.length) return [];
+    var out = new Array(pk.length), GN = ['G00', 'G01', 'G02', 'G03'];
+    for (var i = 0; i < pk.length; i++) {
+      var a = pk[i], g = a[0];
+      var m = { g: GN[g] || 'G01', x: a[1], y: a[2], z: a[3] };
+      var p = 4;
+      if (g >= 2) { m.i = a[p]; m.j = a[p + 1]; p += 2; }
+      var f = a[p]; p++;
+      if (f) m.f = f;
+      var ex = a[p];
+      if (ex) {
+        if (ex.l) m.lead = (ex.l === 2) ? 'out' : 'in';
+        if (ex.s) m.entrySE = 'S';
+        if (ex.e) m.exitSE = 'E';
+        if (ex.r) m.ramp = true;
+        if (ex.v !== undefined) m.rampLv = ex.v;
+        if (ex.c) m.comp = ex.c;
+      }
+      out[i] = m;
+    }
+    return out;
+  }
+  function packOpsForLS(ops) {
+    var out = new Array(ops.length);
+    for (var i = 0; i < ops.length; i++) {
+      var op = ops[i], c = {};
+      for (var k in op) { if (k === 'moves') continue; c[k] = op[k]; }
+      c.mv = packMoves(op.moves || []);
+      out[i] = c;
+    }
+    return out;
+  }
+  function unpackOpsFromLS(ops) {
+    if (!ops) return [];
+    var out = new Array(ops.length);
+    for (var i = 0; i < ops.length; i++) {
+      var op = ops[i];
+      if (op && op.mv !== undefined) {
+        var o = {};
+        for (var k in op) { if (k === 'mv') continue; o[k] = op[k]; }
+        o.moves = unpackMoves(op.mv);
+        out[i] = o;
+      } else {
+        if (op && !op.moves) op.moves = [];
+        out[i] = op;
+      }
+    }
+    return out;
+  }
+  function wsIdbOpen() {
+    if (_wsIdbPromise) return _wsIdbPromise;
+    _wsIdbPromise = new Promise(function (resolve, reject) {
+      try {
+        if (!window.indexedDB) { reject(new Error('IndexedDB 지원 없음')); return; }
+        var rq = window.indexedDB.open(WS_IDB_NAME, 1);
+        rq.onupgradeneeded = function () { try { if (!rq.result.objectStoreNames.contains(WS_IDB_STORE)) rq.result.createObjectStore(WS_IDB_STORE); } catch (e0) { } };
+        rq.onsuccess = function () { resolve(rq.result); };
+        rq.onerror = function () { reject(rq.error || new Error('IndexedDB 열기 실패')); };
+        rq.onblocked = function () { reject(new Error('IndexedDB 차단됨')); };
+      } catch (e) { reject(e); }
+    });
+    _wsIdbPromise.catch(function () { _wsIdbPromise = null; });
+    return _wsIdbPromise;
+  }
+  function wsIdbPut(rec) {
+    return wsIdbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(WS_IDB_STORE, 'readwrite');
+          tx.objectStore(WS_IDB_STORE).put(rec, 'ws');
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error || new Error('IndexedDB 저장 실패')); };
+          tx.onabort = function () { reject(tx.error || new Error('IndexedDB 저장 중단')); };
+        } catch (e) { reject(e); }
+      });
+    });
+  }
+  function wsIdbGet() {
+    return wsIdbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(WS_IDB_STORE, 'readonly');
+          var rq = tx.objectStore(WS_IDB_STORE).get('ws');
+          rq.onsuccess = function () { resolve(rq.result || null); };
+          rq.onerror = function () { reject(rq.error || new Error('IndexedDB 읽기 실패')); };
+        } catch (e) { reject(e); }
+      });
+    });
+  }
+  function wsIdbClear() {
     try {
-      if (!window.localStorage) return false;
-      var raw = window.localStorage.getItem(WS_KEY);
-      if (!raw) return false;
-      var st = JSON.parse(raw);
-      if (!st || !st.ops || !st.ops.length) return false;
-      S._restoring = true;
-      var okLoad = false;
+      wsIdbOpen().then(function (db) {
+        try { var tx = db.transaction(WS_IDB_STORE, 'readwrite'); tx.objectStore(WS_IDB_STORE).delete('ws'); } catch (e0) { }
+      }, function () { });
+    } catch (e) { }
+  }
+  function wsClock(t) { var d = new Date(t || Date.now()); function p2(x) { return (x < 10 ? '0' : '') + x; } return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+  function wsSetState(mode, msg) {
+    _wsState.mode = mode; _wsState.msg = msg || ''; _wsState.at = Date.now();
+    var chip = $('saveStateChip');
+    if (chip) {
+      chip.classList.remove('ok', 'work', 'err', 'part');
+      chip.classList.add(mode === 'ok' ? 'ok' : (mode === 'part' ? 'part' : ((mode === 'err') ? 'err' : 'work')));
+      chip.textContent = (mode === 'ok') ? ('💾 자동 저장 ' + wsClock(_wsState.at)) : ((mode === 'part') ? '⚠ 경량 저장 · 경로는 IDB' : ((mode === 'err') ? '⚠ 저장 실패 — .json 백업' : '💾 저장 중…'));
+      chip.title = (msg || '자동 저장 상태') + ' · IndexedDB(무손실·대용량) + localStorage(빠른 복원)';
+    }
+    var info = $('wsSaveInfo');
+    if (info) info.textContent = (mode === 'ok') ? ('💾 자동 저장 ' + wsClock(_wsState.at) + ' · 공정 ' + S.ops.length + '개 · ' + (msg || '')) : ((mode === 'err' || mode === 'part') ? ('⚠ ' + (msg || '')) : '💾 저장 중…');
+  }
+  function wsReportFail(msg) {
+    wsSetState('err', msg);
+    var now = Date.now();
+    if (now - _wsLastToastAt > 4000) {
+      _wsLastToastAt = now;
+      try { toast('⚠ 자동 저장 실패 — ' + msg + ' · [💾 작업 저장]으로 .json 백업을 받아 두세요'); } catch (e) { }
+    }
+  }
+  function wsCollectBase(savedAt) {
+    return {
+      v: 'v0.6.14', savedAt: savedAt, sampleNo: S.sampleNo || 0, fileName: S.fileName || '',
+      origin: { x: S.origin.x, y: S.origin.y },
+      stock: { on: S.stock.on, shape: S.stock.shape, w: S.stock.w, d: S.stock.d, h: S.stock.h, dia: S.stock.dia, cx: S.stock.cx, cy: S.stock.cy, margin: S.stock.margin },
+      selOp: S.selOp, editOpIdx: S.editOpIdx,
+      dxfText: (S.sampleNo ? null : (S.dxfText || null)),
+      safeR: $('safeR') ? $('safeR').value : null, safeZ: $('safeZ') ? $('safeZ').value : null
+    };
+  }
+  function saveWorkspace(silent) {
+    if (S._restoring) return false;
+    var savedAt = Date.now();
+    var base = wsCollectBase(savedAt);
+    var lsState = 'none', jsonLen = 0;
+    /* ① localStorage — 압축(소수 3자리) moves 포함 → 동기 복원용. 한도 초과 시 slim(메타만) */
+    if (window.localStorage) {
+      try {
+        var st = base; st.storage = 'packed'; st.ops = packOpsForLS(S.ops);
+        var json = JSON.stringify(st);
+        if (json.length <= WS_LIMIT) {
+          window.localStorage.setItem(WS_KEY, json);
+          lsState = 'packed'; jsonLen = json.length;
+        } else {
+          var slim = [];
+          for (var i = 0; i < st.ops.length; i++) { var c = {}; for (var kk in st.ops[i]) { if (kk === 'mv') continue; c[kk] = st.ops[i][kk]; } c.mv = null; slim.push(c); }
+          var st2 = base; st2.storage = 'slim'; st2.ops = slim;
+          var json2 = JSON.stringify(st2);
+          if (json2.length > WS_LIMIT) throw new Error('저장 용량 초과 (' + Math.round(json2.length / 1024) + 'KB) — [💾 작업 저장]으로 .json 백업하세요');
+          window.localStorage.setItem(WS_KEY, json2);
+          lsState = 'slim'; jsonLen = json2.length;
+        }
+        S.lastSavedAt = savedAt; _wsSavedAt = savedAt;
+      } catch (eLs) {
+        _wsSeq++;
+        wsReportFail(eLs && eLs.message ? eLs.message : 'localStorage 저장 실패 (용량 초과)');
+        return false;
+      }
+    }
+    /* ② IndexedDB — 원본 S.ops 구조화 복제(무손실 · 대용량) 병행 저장 */
+    _wsSeq++;
+    var putSeq = _wsSeq;
+    var rec = base; rec.storage = 'idb-exact'; rec.lsState = lsState; rec.ops = S.ops;
+    try {
+      wsIdbPut(rec).then(function () {
+        if (putSeq !== _wsSeq) return;
+        if (lsState === 'packed') wsSetState('ok', 'IndexedDB + localStorage · ' + Math.round(jsonLen / 1024) + 'KB');
+        else wsSetState('part', '경로는 IndexedDB(무손실)에 저장 · 메타는 localStorage — 공정 ' + S.ops.length + '개');
+      }, function (eIdb) {
+        if (putSeq !== _wsSeq) return;
+        if (lsState === 'packed') wsSetState('ok', 'localStorage 압축 저장 · IndexedDB 사용 불가');
+        else wsReportFail('IndexedDB 저장 실패(' + (eIdb && eIdb.message ? eIdb.message : '알 수 없음') + ') — .json 백업하세요');
+      });
+    } catch (eIdb0) {
+      if (lsState !== 'packed') wsReportFail('자동 저장 실패 — .json 백업하세요');
+    }
+    if (lsState === 'none') { wsReportFail('브라우저 저장소를 쓸 수 없습니다 — [💾 작업 저장]으로 .json 백업하세요'); return false; }
+    return true;
+  }
+  function clearWorkspace() {
+    _wsSeq++;
+    try { if (window.localStorage) window.localStorage.removeItem(WS_KEY); } catch (e) { }
+    wsIdbClear();
+    _wsRestoredAt = -1; _wsSavedAt = 0;
+  }
+  function applyRestoredState(st, quiet) {
+    S._restoring = true;
+    var okLoad = false;
+    try {
       if (st.sampleNo) { loadSample(st.sampleNo); okLoad = true; }
       else if (st.dxfText) { okLoad = loadDXFText(st.dxfText, st.fileName || '복원 DXF', { place: false }); }
       if (!okLoad) { S._restoring = false; return false; }
@@ -15728,15 +16257,118 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       if (st.origin) S.origin = V(st.origin.x, st.origin.y);
       if (st.safeR && $('safeR')) $('safeR').value = st.safeR;
       if (st.safeZ && $('safeZ')) $('safeZ').value = st.safeZ;
-      S.ops = st.ops;
+      S.ops = st.ops || [];
       S.selOp = (st.selOp !== undefined && st.selOp !== null && st.selOp < S.ops.length) ? st.selOp : null;
       S.editOpIdx = null;
       S.pathCache = null; S.d3 = null; S.d3rev = (S.d3rev || 0) + 1;
       syncStockInputs(); updateStockUI();
       resetPlay(); renderOps(); updateStatus(); render(); updateCutInfos(); updateHoleUI(); updateOriginInfo();
+      if (typeof updateSelBar === 'function') updateSelBar();
+      if (typeof updateDoneBanner === 'function') updateDoneBanner();
+      if (typeof updateNextSelBar === 'function') updateNextSelBar();
+      if (typeof updateDirToggleUI === 'function') updateDirToggleUI();
       S._restoring = false;
       return true;
     } catch (e) { S._restoring = false; return false; }
+  }
+  function wsHydrateFromIdb(lsSavedAt) {
+    wsIdbGet().then(function (rec) {
+      try {
+        if (!rec || !rec.ops || !rec.ops.length) return;
+        var rs = rec.savedAt || 0;
+        if (rs + 5 < lsSavedAt) return;                       // IndexedDB 가 더 오래됨
+        if (_wsRestoredAt !== lsSavedAt) return;              // 그 사이 새로 바뀜
+        if (_wsSavedAt > lsSavedAt) return;
+        var same = (rec.ops.length === S.ops.length);
+        if (same) for (var i = 0; i < rec.ops.length; i++) if (rec.ops[i].id !== S.ops[i].id) { same = false; break; }
+        if (!same) return;
+        S._restoring = true;
+        S.ops = rec.ops;
+        if (rec.selOp !== undefined && rec.selOp !== null && rec.selOp < S.ops.length) S.selOp = rec.selOp;
+        if (rec.stock) S.stock = Object.assign({}, S.stock, rec.stock);
+        if (rec.origin) S.origin = V(rec.origin.x, rec.origin.y);
+        S._restoring = false;
+        S.pathCache = null; S.d3 = null; S.d3rev = (S.d3rev || 0) + 1;
+        renderOps(); updateStatus(); render(); updateCutInfos(); updateHoleUI();
+        if (typeof updateSelBar === 'function') updateSelBar();
+        if (typeof updateNextSelBar === 'function') updateNextSelBar();
+        if (typeof refreshDataTab === 'function' && S.activeTab === 'data') { invalidateGcode(); refreshDataTab(); }
+        wsSetState('ok', 'IndexedDB 무손실 복원');
+      } catch (e) { S._restoring = false; }
+    }, function () { });
+  }
+  function restoreWorkspace() {
+    try {
+      var st = null;
+      if (window.localStorage) {
+        var raw = window.localStorage.getItem(WS_KEY);
+        if (raw) st = JSON.parse(raw);
+      }
+      if (st && st.ops && st.ops.length) {
+        st.ops = unpackOpsFromLS(st.ops);
+        var ok = applyRestoredState(st);
+        if (!ok) { _wsRestoredAt = -1; return false; }
+        _wsRestoredAt = st.savedAt || 0;
+        wsHydrateFromIdb(st.savedAt || 0);
+        return true;
+      }
+      // localStorage 는 비었지만 IndexedDB 에 남은 작업이 있으면 조용히 복구 시도
+      _wsRestoredAt = 0;
+      wsHydrateFromIdb(0);
+      return false;
+    } catch (e) { S._restoring = false; _wsRestoredAt = -1; return false; }
+  }
+
+  /* ---------- v0.6.14 : 작업 저장(.json) / 불러오기 — 도면·원소재·원점·공구·전체 공정 ---------- */
+  function buildWorkspaceExport() {
+    var st = wsCollectBase(Date.now());
+    st.app = 'MillCAM'; st.kind = 'millcam-workspace'; st.exportedAt = new Date().toISOString();
+    st.ops = packOpsForLS(S.ops);
+    st.tools = S.tools ? JSON.parse(JSON.stringify(S.tools)) : null;
+    st.settings = {
+      matSel: $('matSel') ? $('matSel').value : null, progNo: $('progNo') ? $('progNo').value : null,
+      workOffset: $('workOffset') ? $('workOffset').value : null, coolant: $('coolant') ? $('coolant').value : null,
+      spinDir: $('spinDir') ? $('spinDir').value : null, maxRpm: $('maxRpm') ? $('maxRpm').value : null
+    };
+    return st;
+  }
+  function exportWorkspaceJSON() {
+    try {
+      var st = buildWorkspaceExport();
+      var json = JSON.stringify(st);
+      var blob = new Blob([json], { type: 'application/json' });
+      var d = new Date();
+      function p2(n) { return (n < 10 ? '0' : '') + n; }
+      var name = 'MillCAM_작업_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) { } }, 800);
+      toast('💾 작업을 저장했습니다 — ' + name + ' (' + Math.round(json.length / 1024) + ' KB · 공정 ' + S.ops.length + '개)');
+      return { name: name, size: json.length, ops: S.ops.length, json: json };
+    } catch (e) {
+      toast('⚠ 작업 저장 실패 — ' + (e && e.message ? e.message : '알 수 없는 오류'));
+      return null;
+    }
+  }
+  function importWorkspaceJSON(text, silent) {
+    try {
+      var st = JSON.parse(text);
+      if (!st || !st.ops || !Array.isArray(st.ops)) { toast('⚠ 불러오기 실패 — MillCAM 작업 저장 .json 파일이 아닙니다'); return { ok: false }; }
+      if (st.tools && st.tools.length && Array.isArray(st.tools)) S.tools = st.tools;
+      if (st.settings) { for (var k in st.settings) { var el = $(k); if (el && st.settings[k] !== null && st.settings[k] !== undefined) el.value = st.settings[k]; } }
+      var ops = unpackOpsFromLS(st.ops);
+      var ok = applyRestoredState({ sampleNo: st.sampleNo, fileName: st.fileName, dxfText: st.dxfText, origin: st.origin, stock: st.stock, ops: ops, selOp: st.selOp, safeR: st.safeR, safeZ: st.safeZ });
+      if (!ok) { toast('⚠ 불러오기 실패 — 도면(샘플·DXF) 정보가 없습니다'); return { ok: false }; }
+      _wsRestoredAt = -1;
+      saveWorkspace();
+      if (!silent) toast('📂 작업을 불러왔습니다 — 공정 ' + S.ops.length + '개 (완료 ' + S.ops.filter(function (o) { return o.done; }).length + '개)');
+      return { ok: true, ops: S.ops.length };
+    } catch (e) {
+      toast('⚠ 불러오기 실패 — ' + (e && e.message ? e.message : '파일을 읽을 수 없습니다'));
+      return { ok: false };
+    }
   }
 
   function updateViewToggleLabels() {
@@ -15834,12 +16466,14 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     }
     S.d3 = null; syncStockInputs(); updateStockUI(); updateCutInfos(); render();
     toast(S.stock.shape === 'round' ? '원형 환봉 ' + 'Ø' + n1(S.stock.dia) + ' × H' + n1(S.stock.h) : '사각 블록 ' + n1(S.stock.w) + '×' + n1(S.stock.d) + '×H' + n1(S.stock.h));
+    saveWorkspace();
   }
   function stockMarginFromPart(m) {
     if (!partBBoxGeom()) { toast('먼저 도면을 불러오세요'); return; }
     resetStockForPart(m, true);
     render();
     toast('도면 외곽 기준 +' + n1(m) + 'mm 여유로 재료를 채웠습니다 (' + (S.stock.shape === 'round' ? 'Ø' + n1(S.stock.dia) : n1(S.stock.w) + '×' + n1(S.stock.d)) + '×H' + n1(S.stock.h) + ')');
+    saveWorkspace();
   }
   function centerStockOnPart() {
     var b = partBBoxGeom(); if (!b) { toast('먼저 도면을 불러오세요'); return; }
@@ -15854,6 +16488,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     S.stock.cx = +((b.minX + b.maxX) / 2).toFixed(3); S.stock.cy = +((b.minY + b.maxY) / 2).toFixed(3);
     S.stock.on = true; S.d3 = null; syncStockInputs(); updateStockUI(); render();
     toast('재료 중심을 도면 중심에 맞췄습니다 (X ' + n1(S.stock.cx) + ', Y ' + n1(S.stock.cy) + ')');
+    saveWorkspace();
   }
   function onStockInput() {
     var st = S.stock;
@@ -15870,6 +16505,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     if (fin(h) && h > 0) st.h = h;
     st.on = true; S.d3 = null;
     updateStockUI(); updateCutInfos(); render();
+    saveWorkspace();
   }
 
   /* ---------- v0.3 : 강한 강 선행 홀 추천 배지 (강제 안 함) ---------- */
@@ -16145,6 +16781,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         /* v0.6.11 : 소재·공구·회전·RPM·F 변경 → G코드 캐시 즉시 무효화 · 데이터 탭이면 바로 재빌드 */
         invalidateGcode();
         if (S.activeTab === 'data') refreshDataTab();
+        saveWorkspace();
       });
     });
     /* v0.6.11 : 프로그램 번호 O · 워크좌표 — 바꾸면 G코드 즉시 무효화(+ 데이터 탭이면 즉시 갱신) */
@@ -16398,6 +17035,45 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     window.addEventListener('resize', function () { resizeCanvas(); render(); });
     window.addEventListener('orientationchange', function () { setTimeout(function () { resizeCanvas(); render(); }, 220); });
     bindQuickChips();
+
+    /* ===== v0.6.14 : 방향 토글(↻ 시계 CW ↔ ↺ 반시계 CCW / 포켓 정방향↔역방향) · 다음 윤곽 확인 바 · .json 작업 저장/불러오기 · 깊이↔ap 자동 동기 ===== */
+    var cdirs = document.querySelectorAll('[data-cdirway]');
+    for (var cdi = 0; cdi < cdirs.length; cdi++) { (function (b) { b.addEventListener('click', function () { setContourDirWay(b.getAttribute('data-cdirway')); }); })(cdirs[cdi]); }
+    var pdirs = document.querySelectorAll('[data-pdirway]');
+    for (var pdi = 0; pdi < pdirs.length; pdi++) { (function (b) { b.addEventListener('click', function () { setPocketDirWay(b.getAttribute('data-pdirway')); }); })(pdirs[pdi]); }
+    if ($('cWay')) $('cWay').addEventListener('change', function () { updateDirToggleUI(); });
+    if ($('pWay')) $('pWay').addEventListener('change', function () { updateDirToggleUI(); });
+    if ($('btnNextSelSame')) $('btnNextSelSame').addEventListener('click', nextSelConfirmSame);
+    if ($('btnNextSelOther')) $('btnNextSelOther').addEventListener('click', nextSelPickOther);
+    /* 깊이를 바꿈과 동시에 '한 번에'(ap = 총 깊이)가 깨지지 않게 — 직전에 ap == 총 깊이였으면 새 깊이로 같이 따라간다 */
+    [['cDepth', 'cAp'], ['pDepth', 'pAp'], ['faDepth', 'faAp'], ['slDepth', 'slAp'], ['grDepth', 'grAp']].forEach(function (pair) {
+      var dEl = $(pair[0]), aEl = $(pair[1]);
+      if (!dEl || !aEl) return;
+      dEl.addEventListener('focus', function () { dEl._apPrevD = Math.abs(parseFloat(dEl.value)); });
+      dEl.addEventListener('input', function () {
+        var nv = Math.abs(parseFloat(dEl.value));
+        if (!fin(nv)) return;
+        var prev = fin(dEl._apPrevD) ? dEl._apPrevD : null;
+        var apv = parseFloat(aEl.value);
+        if (prev !== null && prev > 1e-6 && fin(apv) && Math.abs(apv - prev) < 1e-6 && Math.abs(nv - prev) > 1e-9) {
+          aEl.value = nv;
+          syncQuickStepChips(nv, nv);
+        }
+        dEl._apPrevD = nv;
+      });
+      aEl.addEventListener('focus', function () { aEl._apPrevD = null; dEl._apPrevD = Math.abs(parseFloat(dEl.value)); });
+    });
+    /* [💾 작업 저장(.json)] · [📂 불러오기] — 상단 바 + 데이터 탭 */
+    ['btnWsSaveJson', 'btnWsSaveJsonData'].forEach(function (id) { if ($(id)) $(id).addEventListener('click', function () { exportWorkspaceJSON(); }); });
+    ['btnWsLoadJson', 'btnWsLoadJsonData'].forEach(function (id) { if ($(id)) $(id).addEventListener('click', function () { if ($('wsJsonInput')) $('wsJsonInput').click(); else toast('파일 선택기를 열 수 없습니다'); }); });
+    if ($('wsJsonInput')) $('wsJsonInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () { importWorkspaceJSON(String(rd.result || '')); };
+      rd.onerror = function () { toast('⚠ 파일을 읽지 못했습니다'); };
+      rd.readAsText(f);
+    });
   }
 
   /* v0.6.2 — 구멍 찍기 방식 [수동형 | 자동형] 전환 */
@@ -16704,7 +17380,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     var now = new Date();
     var dt = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     var sb = stockBounds();
-    var h = '<h1>밀캠 (MillCAM) v0.6.13 작업 보고서 — VIEWMAKE</h1>';
+    var h = '<h1>밀캠 (MillCAM) v0.6.14 작업 보고서 — VIEWMAKE</h1>';
     h += '<p>작성 ' + dt + ' · 도면 ' + esc(S.fileName || ('샘플' + (S.sampleNo || 1))) + ' · 소재 ' + esc($('matSel') ? $('matSel').value : '') + ' · 원소재 ' + (sb ? (sb.shape === 'round' ? ('원형 환봉 Ø' + n1(sb.r * 2) + '×H' + n1(sb.h)) : ('사각 ' + n1(sb.x1 - sb.x0) + '×' + n1(sb.y1 - sb.y0) + '×H' + n1(sb.h))) : '—') + ' · 원점 X' + nf(S.origin.x, 2) + ' Y' + nf(S.origin.y, 2) + '</p>';
     h += '<p>G코드 출력 범위: ' + (scR === 'done' ? ('<b>마무리(완료)된 공정만</b> — ' + incR.length + '개 출력 / 전체 ' + S.ops.length + '개') : ('전체 공정 ' + S.ops.length + '개')) + '</p>';
     h += '<table><tr><th>#</th><th>공구</th><th>공정</th><th>내용</th><th>이동</th></tr>';
@@ -16832,7 +17508,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       else { var chC0 = fvId('chC', 1), chEz0 = fvId('chExtraZ', 1), chTd0 = fvId('chTipDia', 0), chAng0 = fvId('chAngle', 90); var chK0 = Math.tan(chAng0 * Math.PI / 360); start = fvId('chStart', 0); end = start - (chC0 + chEz0) / chK0; ap = (chC0 + chEz0) / chK0; ae = dia; }
       span = Math.max(0, start - end);
       n = Math.max(1, Math.ceil(span / Math.max(0.05, Math.abs(ap)) - 1e-9));
-      if (op !== 'chamfer') parts.push('총 가공 깊이 <b>' + n1(span) + 'mm</b> (' + n1(start) + ' → ' + n1(end) + ') ÷ ap ' + n1(ap) + ' = <b>' + n + '패스</b>');
+      if (op !== 'chamfer') parts.push('총 가공 깊이 <b>' + n1(span) + 'mm</b> (' + n1(start) + ' → ' + n1(end) + ') ÷ ap ' + n1(ap) + ' = <b>' + n + (op === 'contour' ? '단' : '패스') + '</b>');
       if (op === 'pocket') {
         parts.push('ae(옆날) <b>' + n1(ae) + 'mm</b> (' + Math.round(fvId('pStep', 60)) + '% of Ø' + n1(dia) + ')');
         var allow = fvId('pAllow', 0);
@@ -16841,9 +17517,13 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
         if (S.contourSide === 'outer' || S.contourSide === 'inner') parts.push('깎는 쪽 <b>' + (S.contourSide === 'outer' ? '외경(바깥)' : '내경(안쪽)') + ' (수동 고정)</b>');
         var stk = fvId('cStock', 0);
         var np = stk > 1e-6 ? Math.max(1, Math.ceil(stk / Math.max(0.05, ae) - 1e-9)) : 1;
-        parts.push('측면 여유 <b>' + n1(stk) + 'mm</b> ÷ ae ' + n1(ae) + ' = <b>' + np + '회 측면 패스</b>');
-        parts.push('다단 방식 <b>' + (($('cMulti') && $('cMulti').value === 'ramp') ? '② 연속 나선(램프)' : '① 매 단 들어서 진입') + '</b>');
+        parts.push('측면 여유 <b>' + n1(stk) + 'mm</b>÷ae ' + n1(ae) + '=<b>' + np + '회</b>');
+        parts.push('다단 <b>' + (($('cMulti') && $('cMulti').value === 'ramp') ? '② 연속 나선(램프)' : '① 매 단 들어서 진입') + '</b>');
         var alw = fvId('cAllow', 0); if (alw > 0) parts.push('황삭 여유 <b>' + n1(alw) + '</b>mm' + ($('cSplit').checked ? ' (황삭만)' : ' + 정삭'));
+        /* v0.6.14 : 최종 몇 단 × 몇 패스(몇 바퀴)인지 한눈에 — 정삭 1단 1패스 확인용 */
+        var cSideN = np + ((alw > 0.001 && !($('cSplit') && $('cSplit').checked)) ? 1 : 0);
+        var cTotN = n * cSideN;
+        parts.push('→ 총 <b>' + cTotN + '바퀴</b>' + (cTotN === 1 ? ' ✅' : ' ⚠') + (cSideN > 1 ? ' (' + cSideN + '패스)' : ''));
       } else if (op === 'chamfer') {
         var chC1 = fvId('chC', 1), chEz1 = fvId('chExtraZ', 1), chTd1 = fvId('chTipDia', 0), chAng1 = fvId('chAngle', 90);
         var chK1 = Math.tan(chAng1 * Math.PI / 360);
@@ -16922,6 +17602,8 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     if (op === 'chamfer') { updateChamferOut(); }
     if (op === 'face') renderFacePreview();
     if (op === 'contour' || op === 'chamfer') updateChainSideUI();
+    if (typeof updateDirToggleUI === 'function') updateDirToggleUI();
+    if (typeof updateNextSelBar === 'function') updateNextSelBar();
   }
 
   /* ============================================================
@@ -17413,7 +18095,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     var hhint = document.querySelectorAll('.hole-mode-hint');
     for (var hqi = 0; hqi < hhint.length; hqi++) hhint[hqi].textContent = htype === 'manual' ? '수동형 — 내가 찍은 구멍만 그대로 경로 생성 (자동 추가·교체 없음)' : '자동형 — 원을 누르면 같은 지름 구멍을 한 번에 모두 선택 (다시 누르면 빼기)';
     var hleg = document.querySelectorAll('.hole-color-legend');
-    for (var hql = 0; hql < hleg.length; hql++) hleg[hql].innerHTML = '<span class="hcl"><i class="dot picked"></i>찍은 구멍 <b>' + list.length + '</b></span><span class="hcl"><i class="dot unpicked"></i>안 찍은 구멍</span>' + (pickCount && pickCount !== list.length ? '<span class="hcl">(목록 ' + pickCount + '개 위치)</span>' : '');
+    for (var hql = 0; hql < hleg.length; hql++) hleg[hql].innerHTML = '<span class="hcl"><i class="dot picked"></i>찍은 구멍 <b>' + list.length + '</b></span><span class="hcl"><i class="dot unpicked"></i>안 찍은 구멍</span>' + (pickCount && pickCount !== list.length ? '<span class="hcl">(목록 ' + pickCount + '개 위치)</span>' : '') + '<span class="hcl pc-note">🎯 <span class="hp">도면에서 구멍 찍기</span>(시안색 큰 버튼) = 도면을 클릭해 새 구멍 · 📥 <span class="hc">이전 공정 구멍 복사</span>(회색 점선 버튼) = 앞서 만든 센터/드릴 좌표를 그대로</span>';
     if ($('holeBanner')) {
       $('holeBanner').classList.toggle('hidden', !S.holeMode);
       if (S.holeMode) $('holeBanner').textContent = '🎯 2D 화면에서 구멍 위치를 클릭 — 🟢 초록 링·번호 = 이미 찍은 구멍 · ⚪ 회색 점선 = 아직 안 찍은 구멍 · 원/원호(ARC)에 가까이 누르면 중심에 스냅 · 다시 누르면 빼기 (Esc 취소) · ' + (htype === 'auto' ? '자동형' : '수동형') + ' · 다 찍으면 공정 설정을 다시 열어 [✓ 확정]';
@@ -17642,6 +18324,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     updateTapDrillHint(); updateThreadDrillHint();
     if (!silent) toast('T' + pad2(tool.no) + ' ' + tool.name + ' 적용 · Ø' + n1(tool.dia) + ' · 날장 ' + n1(tool.lc) + 'mm · S' + S1 + ' F' + F1);
     render();
+    saveWorkspace();
   }
 
   /* ---------- 섬(Island) UI — v0.5 : 안쪽 루프마다 [🕳 구멍 통과 | 🏝 남길 섬] 토글 ---------- */
@@ -17971,30 +18654,54 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     updateCutInfos();
     updateQuickSum(true);
   }
-  function applyQuickStep(val) {
-    var op = S.op, fm = opFieldMap(op);
-    if (!fm.ap) { toast('이 공정은 단 내림(ap) 대신 깊이/사이클 값을 씁니다'); return; }
+  /* v0.6.14 : 페이스 끝 Z 자동 반영까지 계산한 '실제 총 가공 깊이(span)' — [한 번에]가 이 값으로 ap를 정확히 세팅 */
+  function quickSpanOf(op, fm) {
     var d = Math.abs(fvId(fm.depth, 10)) || 10;
-    var ap = val === 'full' ? d : parseFloat(val);
-    if (!fin(ap) || ap <= 0) return;
-    $(fm.ap).value = ap;
-    if (val === 'full') $(fm.ap).value = d;
+    var stv = fvId(fm.start, 0);
+    var hasShift = false;
+    if (op !== 'face' && op !== 'chamfer') {
+      try { hasShift = (typeof faceTopZ === 'function') && faceTopZ() < -1e-6; } catch (e) { hasShift = false; }
+    }
+    var span = hasShift ? d : Math.abs(stv + d);
+    if (!(span > 1e-6)) span = d;
+    return span;
+  }
+  function syncQuickStepChips(apVal, span) {
     var chips = document.querySelectorAll('.qchip[data-qstep]');
     for (var i = 0; i < chips.length; i++) {
       var vv = chips[i].getAttribute('data-qstep');
-      var act = (vv === 'full') ? (Math.abs(ap - d) < 1e-6) : (Math.abs(parseFloat(vv) - ap) < 1e-6);
+      var act = (vv === 'full') ? (Math.abs(apVal - span) < 1e-6) : (Math.abs(parseFloat(vv) - apVal) < 1e-6);
       chips[i].classList.toggle('active', act);
     }
+  }
+  function applyQuickStep(val) {
+    var op = S.op, fm = opFieldMap(op);
+    if (!fm.ap) { toast('이 공정은 단 내림(ap) 대신 깊이/사이클 값을 씁니다'); return; }
+    var span = quickSpanOf(op, fm);
+    var d = span;
+    var ap = val === 'full' ? span : parseFloat(val);
+    if (!fin(ap) || ap <= 0) return;
+    $(fm.ap).value = ap;
+    if (val === 'full') $(fm.ap).value = span;
+    /* v0.6.14 : [한 번에] = 깊이 1단 + 외곽 측면 총 여유 stock 0 → 1단·1패스(한 바퀴) 보장.
+       측면 여유(cStock)가 남아 있으면 2바퀴가 될 수 있어 함께 0으로 정리한다. */
+    if (val === 'full' && op === 'contour' && $('cStock') && (parseFloat($('cStock').value) || 0) > 1e-6) {
+      $('cStock').value = '0';
+      toast('한 번에 — 측면 총 여유(stock)도 0으로 맞췄습니다 (한 바퀴)');
+    }
+    syncQuickStepChips(ap, span);
     if ($('qStepCustom') && val !== 'full') $('qStepCustom').value = ap;
     updateCutInfos();
     updateQuickSum(true);
+    return { ap: ap, span: span };
   }
   function updateQuickSum(fromChip) {
     var op = S.op, fm = opFieldMap(op);
     var depth = Math.abs(fvId(fm.depth, $('#tpQuick') ? 10 : 10)) || 10;
     var ap = fm.ap ? Math.abs(fvId(fm.ap, 1)) : 0;
     var st = fvId(fm.start, 0), end = -depth;
-    var span = Math.abs(st - end);
+    /* v0.6.14 : 페이스 끝 Z 자동 반영까지 포함한 실제 총 깊이 */
+    var span = quickSpanOf(op, fm);
     var nPass = fm.ap && ap > 0 ? Math.max(1, Math.ceil(span / ap - 1e-9)) : 0;
     var allowV = fm.allow ? fvId(fm.allow, 0) : null;
     var txt = '';
@@ -18281,7 +18988,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
 
   // 테스트 · 외부 확인용
   window.MILLCAM = {
-    version: 'v0.6.13',
+    version: 'v0.6.14',
     S: S,
     tools: function () { return S.tools; },
     toolByNo: toolByNo,
@@ -18371,6 +19078,17 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     saveWorkspace: saveWorkspace,
     restoreWorkspace: restoreWorkspace,
     clearWorkspace: clearWorkspace,
+    saveWorkspace: saveWorkspace,
+    exportWorkspaceJSON: exportWorkspaceJSON,
+    importWorkspaceJSON: importWorkspaceJSON,
+    buildWorkspaceExport: buildWorkspaceExport,
+    wsState: function () { return { mode: _wsState.mode, msg: _wsState.msg, at: _wsState.at, savedAt: _wsSavedAt, restoredAt: _wsRestoredAt, lsLen: (function () { try { return (window.localStorage.getItem(WS_KEY) || '').length; } catch (e) { return -1; } })(), chip: $('saveStateChip') ? $('saveStateChip').textContent : '' }; },
+    setContourDirWay: setContourDirWay,
+    setPocketDirWay: setPocketDirWay,
+    contourDirEffective: contourDirEffective,
+    nextSelConfirmSame: nextSelConfirmSame,
+    nextSelPickOther: nextSelPickOther,
+    nextSelState: function () { var b = $('nextSelBar'); return { hidden: b ? b.classList.contains('hidden') : null, needPick: !!S.needPickSel, title: $('nextSelTitle') ? $('nextSelTitle').textContent : '', info: $('nextSelInfo') ? $('nextSelInfo').textContent : '', sameDisabled: $('btnNextSelSame') ? $('btnNextSelSame').disabled : null, badge: $('opFocusSelBadge') ? { hidden: $('opFocusSelBadge').hidden, text: $('opFocusSelBadge').textContent } : null }; },
     workspaceRaw: function () { try { return window.localStorage ? window.localStorage.getItem('millcam_v063_workspace') : null; } catch (e) { return null; } },
     copyExistingHoles: copyExistingHoles,
     generateHoleChamfer: generateHoleChamferUI,
