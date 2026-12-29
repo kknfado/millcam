@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>밀캠 (MillCAM) v0.6.15 — 자동 저장 대용량(IDB) · 작업 저장/불러오기(.json) · 방향 토글 · 정삭 1단 1패스 · VIEWMAKE</title>
+<title>밀캠 (MillCAM) v0.6.15 — 가공 완료→데이터(G코드) 버튼 · 가공 강도(황삭/중삭/정삭) 직결 · 모따기 안전장치(비-모따기 공구·중복 교체/추가·T08 Ø16 주석) · -8→8 · 0.2mm 단차 주의 · VIEWMAKE</title>
 <style>
   :root {
     --bg: #0f1216;
@@ -2824,7 +2824,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
 <div class="modal-overlay" id="helpModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-label="밀캠 사용법">
     <div class="modal-head">
-      <h2>밀캠 (MillCAM) v0.6.15 — 자동 저장 대용량(IDB) · 작업 저장/불러오기(.json) · 방향 토글 · 정삭 1단 1패스 · VIEWMAKE</h2>
+      <h2>밀캠 (MillCAM) v0.6.15 — 가공 완료→데이터(G코드) 버튼 · 가공 강도(황삭/중삭/정삭) 직결 · 모따기 안전장치(비-모따기 공구·중복 교체/추가·T08 Ø16 주석) · -8→8 · 0.2mm 단차 주의 · VIEWMAKE</h2>
       <button class="modal-close" id="btnCloseHelp" type="button">✕ 닫기</button>
     </div>
     <div class="help-step"><b>1</b><div><b>📐 도면 수정 탭</b> — DXF를 끌어다 놓거나 샘플 1~6을 누릅니다. 아래 <b>🧱 재료(원소재) 넣기</b>에서 <b>[사각 블록]</b>·<b>[원형 환봉]</b>을 고르고 가로·세로·외경·높이를 넣거나 <b>[+1mm·+2mm·+5mm 여유]</b>로 도면에서 자동으로 채웁니다. <b>[🎯 재료 중심에 도면 자동 맞추기]</b>로 재료 가운데에 도면을 앉힙니다.
