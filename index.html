@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>밀캠 (MillCAM) v0.6.11 — 마무리(완료) 공정만 G코드 출력 · 소재변경 즉시갱신 · 최신 G코드 새로고침 · VIEWMAKE</title>
+<title>밀캠 (MillCAM) v0.6.12 — 공정 집중 모드 · 전문 2D CAD 도구함 · 도면↔가공 왕복 · VIEWMAKE</title>
 <style>
   :root {
     --bg: #0f1216;
@@ -1104,13 +1104,286 @@
   .gcode-stamp { margin-left: 0; width: 100%; }
   .seg-toggle.gcode-scope-toggle button { min-height: 30px; padding: 0 8px; font-size: 11px; }
 }
+
+/* ============================================================
+   v0.6.12 : #1~4 전문 2D CAD 도구함 · 도면 수정 ↔ 가공 왕복 · 도면 변경 배지 · #7 공정 집중 모드
+   ============================================================ */
+/* ---- (1) 도면 수정 : 전문 2D CAD 도구함 (섹션별 · 큼직한 버튼) ---- */
+.cad-tools { display: flex; flex-direction: column; gap: 6px; }
+.cad-tool-sec { background: #10161e; border: 1px solid #26313f; border-radius: 9px; padding: 5px 6px 6px; }
+.cad-sec-head { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 900; color: #9fd4ff; margin-bottom: 4px; letter-spacing: .01em; }
+.cad-sec-ico { font-size: 13px; line-height: 1; }
+.cad-sec-en { margin-left: auto; font-size: 9px; font-weight: 800; color: #6f8aa5; letter-spacing: .04em; }
+.tool-grid.cad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.tool-grid.cad-grid.cad-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool-grid.cad-grid .tool-btn { min-height: 44px; padding: 2px 5px; font-size: 12px; font-weight: 900; line-height: 1.18; white-space: normal; display: flex; align-items: center; justify-content: center; text-align: center; }
+.tool-grid.cad-grid.cad-grid-3 .tool-btn { font-size: 11px; }
+.cad-tools .tool-btn.active { border-color: var(--accent); background: #2b2715; color: var(--accent); box-shadow: 0 0 0 1px rgba(246,201,14,.35) inset; }
+
+/* ---- (2) 도면 수정 하단 큰 [✓ 수정 완료 → 가공으로 넘어가기] 바 ---- */
+.draw-finish-bar { position: absolute; right: 12px; bottom: 12px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; max-width: calc(100% - 24px); pointer-events: none; }
+.draw-finish-bar .dfb-note { pointer-events: none; font-size: 11px; font-weight: 800; color: #cfe6ff; background: rgba(8,14,20,.9); border: 1px solid #2b465e; border-radius: 999px; padding: 2px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.draw-finish-bar .next-btn { pointer-events: auto; position: static; right: auto; bottom: auto; transform: none; min-height: 54px; padding: 0 26px; font-size: 17.5px; font-weight: 900; border-radius: 13px; border: 2.5px solid #fff3b0; background: linear-gradient(180deg, #ffe27a, #f6c90e); color: #15130a; box-shadow: 0 8px 22px rgba(0,0,0,.55), 0 0 0 2px rgba(246,201,14,.35); white-space: nowrap; }
+.draw-finish-bar .next-btn:hover { filter: brightness(1.06); }
+.draw-finish-bar .next-btn:active { transform: scale(.97); }
+@media (max-width: 980px) {
+  .draw-finish-bar .dfb-note { display: none; }
+  .draw-finish-bar .next-btn { min-height: 46px; font-size: 14px; padding: 0 14px; }
+}
+
+/* ---- (3) 가공 상단 큰 [📐 도면 수정] 버튼 ---- */
+@media (min-width: 981px) { .cam-top-right { flex: 0 0 118px; } }
+@media (max-width: 980px) { .cam-top-right #btnGoDrawEdit { display: none !important; } }
+.btn.draw-edit-big { flex: 0 0 auto; width: 100%; min-height: 46px; padding: 2px 4px; border-radius: 10px; border: 2px solid #4dd0e1; background: linear-gradient(180deg, #123441, #0c2029); color: #c6f8ff; font-size: 14px; font-weight: 900; cursor: pointer; white-space: nowrap; letter-spacing: -.01em; }
+.btn.draw-edit-big:hover { background: #164455; border-color: #9defff; color: #fff; }
+.btn.draw-edit-big:active { transform: scale(.97); }
+.cam-top-right .big-tool-btn { min-height: 40px !important; }
+
+/* ---- (4) 도면 변경 → 경로 다시 계산 경고 배지 ---- */
+.dirty-path-badge { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 7px; padding: 6px 8px 6px 11px; border-radius: 11px; border: 2px solid #ffb347; background: rgba(43,25,7,.96); color: #ffe0b8; box-shadow: 0 8px 22px rgba(0,0,0,.55), 0 0 14px rgba(255,159,67,.28); pointer-events: none; max-width: calc(100% - 24px); }
+.dirty-path-badge.hidden { display: none; }
+.dirty-path-badge .dpb-ico { font-size: 17px; line-height: 1; }
+.dirty-path-badge .dpb-txt { font-size: 13.5px; font-weight: 900; color: #ffd27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dirty-path-badge .dpb-btn { pointer-events: auto; flex: 0 0 auto; min-height: 34px; padding: 0 12px; border-radius: 8px; border: 1.5px solid #ffe27a; background: #f6c90e; color: #1a1505; font-size: 12.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.dirty-path-badge .dpb-btn:hover { filter: brightness(1.08); }
+.dirty-path-badge .dpb-btn:active { transform: scale(.97); }
+.dirty-path-badge.stale-ok { border-color: #38d399; }
+
+/* ---- (5) #7 공정 집중 모드 — 큰 창 · 큰 글씨 · 가로 3열 · 한 화면 노스크롤 ---- */
+.op-focus { position: fixed; inset: 5px 8px 6px; z-index: 55; display: flex; flex-direction: column; gap: 5px; padding: 8px 12px 9px; border-radius: 13px; border: 2px solid #f6c90e; background: radial-gradient(1400px 560px at 50% -10%, #1a232f 0%, #0c1219 60%, #090e14 100%); box-shadow: 0 14px 44px rgba(0,0,0,.65); overflow: hidden; }
+.op-focus.hidden { display: none; }
+.op-focus-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.op-focus-title-wrap { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+.op-focus-tag { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #1a1505; background: #f6c90e; border-radius: 999px; padding: 3px 10px; }
+.op-focus-title { font-size: 19px; font-weight: 900; color: #fff4c9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+.op-focus-sub { font-size: 11.5px; font-weight: 700; color: #8fa0b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-focus-head-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.op-focus-head-actions .btn.draw-edit-big { width: auto; min-height: 38px; padding: 0 12px; font-size: 13px; }
+.op-focus-head-actions .btn.sm { min-height: 38px; padding: 0 12px; font-size: 12.5px; font-weight: 900; }
+.op-focus-proc { flex: 0 0 auto; }
+.op-focus-proc .proc-bar { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.op-focus-proc .op-tab { min-height: 30px !important; font-size: 11.5px !important; padding: 0 2px; }
+.op-focus-bars { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; }
+.op-focus-bars:empty { display: none; }
+.op-focus-bars .op-edit-bar, .op-focus-bars .op-done-bar { margin: 0; }
+.op-focus-tool { flex: 0 0 auto; }
+.op-focus-tool:empty { display: none; }
+.op-focus-tool .tool-strip { padding: 4px 8px; gap: 8px; }
+.op-focus-tool .tool-strip canvas { width: 40px; height: 40px; }
+.op-focus-tool .tool-strip .ts-main b { font-size: 14.5px; }
+.op-focus-tool .tool-strip .ts-main span { font-size: 11.5px; }
+.op-focus-tool .tool-strip #btnToolPickNow { min-height: 34px; font-size: 12.5px; padding: 0 12px; }
+.op-focus-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 8px; overflow: hidden; }
+.op-focus-fields { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.op-focus-side { flex: 0 0 224px; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.op-focus-side:empty { display: none; }
+.op-focus-side .quick-bar { flex-direction: column; align-items: stretch; gap: 5px; padding: 6px 7px; }
+.op-focus-side .quick-bar .qrow { display: flex; flex-wrap: wrap; gap: 4px; }
+.op-focus-side .quick-bar .qlbl { flex: 1 1 100%; font-size: 12px; font-weight: 900; color: #ffe27a; }
+.op-focus-side .quick-bar .qchip { min-height: 34px; padding: 0 8px; font-size: 12.5px; font-weight: 900; }
+.op-focus-side .quick-bar .qsum { font-size: 11.5px; font-weight: 800; color: #cfe6ff; line-height: 1.35; }
+
+/* 집중 모드 안의 큰 글씨 · 가로 3열 공정 설정 */
+.op-focus .op-fields { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 9px; background: transparent; border: 0; border-radius: 0; padding: 0; align-content: start; }
+.op-focus .op-fields[hidden] { display: none !important; }
+.op-focus .op-fields .opf-head { grid-column: 1 / -1; font-size: 14.5px; font-weight: 800; color: #9fd4ff; padding: 0 2px; }
+.op-focus .op-fields .opf-head b { color: #fff4c9; }
+.op-focus .op-fields .field { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 48px; padding: 4px 10px; background: #141c26; border: 1px solid #2e3d4f; border-radius: 10px; }
+.op-focus .op-fields .field > label { flex: 0 0 45%; margin: 0; font-size: 13.5px; font-weight: 800; line-height: 1.2; color: #cfe0f2; }
+.op-focus .op-fields .field > input, .op-focus .op-fields .field > select { flex: 1 1 auto; width: auto; min-width: 0; min-height: 40px; height: 40px; padding: 0 8px; font-size: 19px; font-weight: 900; text-align: center; border-radius: 8px; background: #0b1118; color: #fff; border: 1.5px solid #3a4c61; }
+.op-focus .op-fields .field > input[type="text"], .op-focus .op-fields .field > input[readonly] { font-size: 16px; text-align: left; }
+.op-focus .op-fields .field > input:focus, .op-focus .op-fields .field > select:focus { outline: none; border-color: #ffe27a; box-shadow: 0 0 0 2px rgba(246,201,14,.25); }
+.op-focus .op-fields .field.no-lbl > label { display: none; }
+.op-focus .op-fields .field.no-lbl > .btn { width: 100%; min-height: 40px; font-size: 14px; font-weight: 900; }
+.op-focus .op-fields .field.no-lbl .chk { min-height: 40px !important; font-size: 13.5px; font-weight: 800; }
+.op-focus .op-fields .field.span2,
+.op-focus .op-fields .field.chain-side-field,
+.op-focus .op-fields .field.c-multi-field,
+.op-focus .op-fields .field.se-row,
+.op-focus .op-fields .field.pat-field,
+.op-focus .op-fields .field.fa-pat-field,
+.op-focus .op-fields .field.fa-dir-field,
+.op-focus .op-fields .field.ch-mode-field,
+.op-focus .op-fields .field.ch-pick3d-field,
+.op-focus .op-fields .field.hole-mode-row,
+.op-focus .op-fields .field.hole-actions,
+.op-focus .op-fields .field.hole-list-box,
+.op-focus .op-fields .field.chain-box,
+.op-focus .ch-contour-box, .op-focus .ch-hole-box,
+.op-focus .cut-info, .op-focus .hint-line, .op-focus .cut-diag-wrap, .op-focus .adv-details,
+.op-focus .island-box, .op-focus .ch-svg-wrap, .op-focus .hch-svg-wrap { grid-column: 1 / -1; }
+.op-focus .op-fields .field.c-multi-field, .op-focus .op-fields .field.pat-field, .op-focus .op-fields .field.fa-pat-field, .op-focus .op-fields .field.fa-dir-field { display: block; }
+.op-focus .op-fields .field > label { flex: 0 0 45%; }
+.op-focus .op-fields .field.c-multi-field > label, .op-focus .op-fields .field.pat-field > label, .op-focus .op-fields .field.fa-pat-field > label, .op-focus .op-fields .field.fa-dir-field > label { font-size: 13.5px; margin-bottom: 3px; }
+.op-focus .seg-toggle button { min-height: 40px; font-size: 14.5px; font-weight: 900; padding: 0 14px; }
+.op-focus .chain-side-row { gap: 6px; }
+.op-focus .chain-side-note { font-size: 12.5px; font-weight: 700; }
+.op-focus .pat-note { font-size: 12px; font-weight: 700; margin-top: 3px; }
+.op-focus .op-fields .field.se-row .sebtn { min-height: 40px; font-size: 14px; font-weight: 900; }
+.op-focus .se-note { font-size: 12px; }
+.op-focus .op-fields .cut-info { font-size: 13px; font-weight: 800; padding: 6px 10px; line-height: 1.35; }
+.op-focus .op-fields .hint-line { font-size: 12px; }
+.op-focus .op-fields .island-box { padding: 5px 8px; max-height: 64px; overflow: auto; }
+.op-focus .pat-cards { gap: 6px; }
+.op-focus .pat-card { font-size: 12px; padding: 4px 2px 5px; }
+.op-focus .pat-card svg { height: 34px; }
+.op-focus .pat-card small { font-size: 10px; }
+.op-focus .fa-card { font-size: 13px; padding: 4px 2px 5px; }
+.op-focus .fa-card svg { height: 34px; }
+.op-focus .fa-card small { font-size: 10px; }
+.op-focus .fa-preview-wrap { display: none !important; }
+.op-focus .lead-inline input { min-height: 40px; height: 40px; font-size: 18px; font-weight: 900; }
+.op-focus .qk { min-height: 36px; font-size: 13px; padding: 0 9px; font-weight: 900; }
+.op-focus .ch-mode-btn { font-size: 15px; padding: 4px 4px 5px; }
+.op-focus .ch-mode-btn svg { height: 34px; }
+.op-focus .ch-mode-btn small { font-size: 10.5px; }
+.op-focus .ch-contour-box, .op-focus .ch-hole-box { gap: 5px; padding: 6px 8px; }
+.op-focus .ch-contour-box .field { background: #141c26; }
+.op-focus .ch-essential { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
+.op-focus .ch-essential .field, .op-focus .ch-calc-row .field, .op-focus .ch-order-2 .field { min-height: 48px; }
+.op-focus .ch-calc-row, .op-focus .ch-order-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
+.op-focus .ch-order-row .field { flex-direction: row; align-items: center; }
+.op-focus .ch-order-row .field > label { font-size: 13px; flex: 0 0 40%; }
+.op-focus .ch-c-chips { grid-column: 1 / -1; }
+.op-focus #chSvg, .op-focus #hchSvg { display: none !important; }
+.op-focus .ch-svg-title { font-size: 12.5px; }
+.op-focus .ch-svg-wrap { padding: 5px 8px 6px; }
+.op-focus .ch-warn, .op-focus .hch-preview { font-size: 12.5px; padding: 5px 8px; }
+.op-focus .ch-big-view-btn { min-height: 40px; font-size: 14px; font-weight: 900; }
+.op-focus .ch-kw-btn { min-height: 38px; font-size: 13px; }
+.op-focus .hole-mode-row, .op-focus .hole-actions { font-size: 13px; }
+.op-focus .hole-actions .btn { min-height: 40px; font-size: 13px; font-weight: 900; padding: 0 10px; }
+.op-focus .hole-list-box { min-height: 32px; max-height: 56px; overflow: auto; }
+.op-focus .hole-color-legend { display: none !important; }
+.op-focus .hch-groups-title { font-size: 12.5px; }
+.op-focus .hch-group-row { font-size: 12.5px; padding: 4px 8px; }
+.op-focus .hch-head { font-size: 14px; }
+.op-focus .adv-details, .op-focus .cut-diag-wrap { display: none !important; }
+.op-focus .op-fields .field.lead-field > label, .op-focus .op-fields .field.ov-field > label { flex: 0 0 45%; }
+
+/* 집중 모드 하단 큰 버튼 [✓ 확정] · [✕ 취소 / 닫기] */
+.op-focus-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding-top: 5px; border-top: 1px solid #26313f; }
+.op-focus-sum { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: #b9c7da; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.of-cancel-btn { flex: 0 0 auto; min-height: 48px; padding: 0 20px; border-radius: 11px; border: 2px solid #7d5a3a; background: #241a10; color: #ffd7ae; font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.of-cancel-btn:hover { border-color: #ffb347; color: #fff; }
+.of-cancel-btn:active { transform: scale(.97); }
+.of-confirm-btn { flex: 0 0 auto; min-height: 48px; padding: 0 34px; border-radius: 11px; border: 2px solid #fff3b0; background: linear-gradient(180deg, #ffe27a, #f6c90e); color: #17140a; font-size: 18px; font-weight: 900; cursor: pointer; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 2px rgba(246,201,14,.3); letter-spacing: -.01em; }
+.of-confirm-btn:hover { filter: brightness(1.06); }
+.of-confirm-btn:active { transform: scale(.97); }
+
+@media (max-width: 1100px) {
+  .op-focus .op-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .op-focus-side { flex-basis: 190px; }
+  .op-focus-proc .proc-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .op-focus { overflow-y: auto; }
+  .op-focus-body { overflow: visible; }
+  .op-focus-fields { overflow: visible; }
+}
+
+/* ===== v0.6.12 focus 튜닝 — 1280×720 한 화면 노스크롤 ===== */
+.op-focus .op-fields { gap: 5px 8px; grid-auto-flow: dense; }
+.op-focus .op-fields .field { min-height: 46px; padding: 3px 9px; }
+.op-focus .op-fields .field > input, .op-focus .op-fields .field > select { min-height: 38px; height: 38px; }
+.op-focus .op-fields .field.span2 { grid-column: auto; }
+.op-focus .op-fields .field.chain-side-field,
+.op-focus .op-fields .field.c-multi-field,
+.op-focus .op-fields .field.se-row,
+.op-focus .op-fields .field.pat-field,
+.op-focus .op-fields .field.fa-pat-field,
+.op-focus .op-fields .field.fa-dir-field,
+.op-focus .op-fields .field.ch-mode-field,
+.op-focus .op-fields .field.ch-pick3d-field,
+.op-focus .op-fields .field.hole-mode-row,
+.op-focus .op-fields .field.hole-actions,
+.op-focus .op-fields .field.hole-list-box,
+.op-focus .op-fields .field.chain-box,
+.op-focus .ch-contour-box, .op-focus .ch-hole-box { grid-column: 1 / -1; }
+.op-focus .op-fields .field.chain-side-field, .op-focus .op-fields .field.c-multi-field { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 46px; }
+.op-focus .op-fields .field.chain-side-field > label, .op-focus .op-fields .field.c-multi-field > label { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+.op-focus .chain-side-field .mini-tag, .op-focus .c-multi-field .mini-tag { display: none; }
+.op-focus .chain-side-note, .op-focus .pat-note, .op-focus .hole-mode-hint { display: none !important; }
+.op-focus .chain-side-field .chain-side-row { flex: 1 1 auto; justify-content: flex-end; }
+.op-focus .c-multi-field .c-multi-toggle { flex: 1 1 auto; }
+.op-focus .c-multi-field .c-multi-toggle button { flex: 1 1 0; }
+.op-focus .lead-field .lead-chips, .op-focus .ov-field .ov-chips { display: none !important; }
+.op-focus .op-fields .field.se-row { min-height: 44px; }
+.op-focus .op-fields .island-box { max-height: 88px; overflow: auto; }
+.op-focus .op-fields .field.chain-box { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.op-focus .chain-box .chain-chk { flex: 1 1 auto; font-size: 13px; }
+.op-focus .chain-box .btn { flex: 0 0 auto; min-height: 38px; font-size: 13px; }
+.op-focus .hole-list-box { max-height: 42px; }
+.op-focus .op-fields .field.hole-mode-row { min-height: 42px; padding: 2px 8px; }
+.op-focus .op-fields .field.hole-actions { min-height: 42px; padding: 3px 6px; }
+.op-focus .op-fields .field.hole-actions .btn { min-height: 36px; }
+.op-focus .op-fields .field.se-row .se-note { display: none; }
+
+/* 면치(모따기) 집중 모드 컴팩트 */
+.op-focus .op-fields .field.ch-mode-field { padding: 4px 8px; min-height: 0; }
+.op-focus .op-fields .field.ch-mode-field > label { font-size: 12.5px; margin-bottom: 2px; }
+.op-focus .ch-mode-row { gap: 5px; }
+.op-focus .ch-mode-btn { padding: 2px 4px 3px; font-size: 13.5px; flex-direction: row; justify-content: center; gap: 6px; }
+.op-focus .ch-mode-btn svg { height: 24px; width: auto; max-width: 38px; }
+.op-focus .ch-mode-btn small { display: none; }
+.op-focus .op-fields .field.ch-pick3d-field { display: none !important; }
+.op-focus .ch-contour-box, .op-focus .ch-hole-box { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; }
+.op-focus .ch-essential { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.op-focus .ch-essential .field.ch-big-field { flex: 1 1 28%; }
+.op-focus .ch-big-field > label { font-size: 12.5px !important; line-height: 1.15 !important; }
+.op-focus .ch-big-field > input { height: 40px !important; min-height: 40px !important; font-size: 20px !important; }
+.op-focus .ch-essential .ch-c-chips { flex: 1 1 100%; display: flex; }
+.op-focus .ch-c-chips .qk { min-height: 32px; font-size: 13px; }
+.op-focus .ch-calc-row { display: flex !important; flex-direction: row !important; gap: 8px; }
+.op-focus .ch-calc-row .field { flex: 1 1 0; min-height: 44px; }
+.op-focus .ch-order-row.ch-order-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.op-focus .ch-order-2 .field { flex-direction: row; align-items: center; }
+.op-focus .ch-svg-wrap { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 4px 6px; }
+.op-focus .ch-svg-wrap .ch-svg-title, .op-focus .ch-svg-wrap .ch-svg, .op-focus .ch-svg-wrap .hint-line { display: none !important; }
+.op-focus .ch-svg-wrap .ch-big-view-btn { flex: 0 0 auto; width: auto; min-height: 38px; font-size: 13px; padding: 0 12px; }
+.op-focus .ch-svg-wrap .ch-warn { flex: 1 1 auto; min-width: 0; font-size: 11.5px; padding: 3px 8px; margin: 0; }
+.op-focus .ch-svg-wrap #btnChSafeAuto { flex: 0 0 auto; width: auto; min-height: 38px; font-size: 13px; padding: 0 12px; }
+.op-focus .ch-contour-box .field, .op-focus .ch-hole-box .field { min-height: 44px; }
+.op-focus .ch-contour-box .cut-info, .op-focus .ch-hole-box .cut-info { min-height: 0; padding: 4px 8px; font-size: 12px; }
+.op-focus .ch-hole-box .hole-actions .btn { min-height: 36px; }
+.op-focus .ch-hole-box .hch-head { font-size: 13px; }
+.op-focus .ch-hole-box .hch-svg-wrap { display: none !important; }
+.op-focus .ch-hole-box .field.span2 { grid-column: auto; }
+.op-focus .ch-hole-box .hch-groups { max-height: 46px; overflow: auto; }
+.op-focus .ch-hole-box .hch-preview { font-size: 11.5px; padding: 4px 7px; max-height: 40px; overflow: auto; }
+.op-focus .ch-hole-box .wide-btn { min-height: 38px; font-size: 13px; }
+.op-focus .ch-essential .field.ch-big-field { order: 1; }
+.op-focus .ch-essential .ch-c-chips { order: 5; }
+.op-focus .ch-big-field { padding: 3px 9px !important; gap: 1px !important; }
+.op-focus .op-fields .hint-line { display: none !important; }
+.op-focus .op-fields .field.chain-box { min-height: 44px; padding: 2px 8px; }
+.op-focus .chain-box .chain-chk { font-size: 12.5px; line-height: 1.25; }
+.op-focus .ch-hole-box[hidden], .op-focus .ch-contour-box[hidden], .op-focus .ch-keyway-box[hidden] { display: none !important; }
+.op-focus .op-fields .field { min-height: 44px; }
+.op-focus .op-fields .field > input, .op-focus .op-fields .field > select { min-height: 36px; height: 36px; }
+.op-focus .island-box { max-height: 168px; }
+.op-focus .ch-hole-box .hch-formula-field { display: none !important; }
+.op-focus .ch-hole-box .ch-order-row .lead-chips { display: none !important; }
+.op-focus .ch-hole-box .ch-order-row { gap: 5px 6px; }
+.op-focus .ch-hole-box { gap: 5px; padding: 5px 8px; }
+.op-focus .ch-hole-box .hole-list-box { max-height: 34px; }
+.op-focus .ch-hole-box .hch-preview { max-height: 30px; }
+.op-focus .ch-hole-box .hch-groups { max-height: 34px; }
+.op-focus .op-fields .island-box { max-height: 168px; }
+.focus-mode-on .toast { bottom: 84px; }
+.dirty-path-badge { top: 52px; left: calc(50% - 126px); max-width: calc(100% - 24px); }
+#dirtyPathBadge:not(.hidden) ~ #liveStatusBadge { top: 110px; }
+.op-focus .op-fields .field > input[readonly] { font-size: 13.5px; text-overflow: ellipsis; }
+.cad-tools { width: 100%; align-self: stretch; }
+.cad-tools .cad-tool-sec { width: 100%; }
+.tool-grid.cad-grid .tool-btn { min-height: 46px; padding: 3px 5px; font-size: 12.5px; }
+#sideDrawCtl.sticky { align-self: flex-start; margin-left: 2px; }
+#sideDrawCtl.sticky .ssc-btn { width: 40px; min-height: 42px; font-size: 13px; }
 </style>
 </head>
 <body>
 
 <header class="app-hdr">
   <div class="hdr-brand">
-    <h1>밀캠 <span class="h1-en">MillCAM</span> <span class="ver-badge">v0.6.11</span> <span class="free-badge">무료 공개 · VIEWMAKE</span></h1>
+    <h1>밀캠 <span class="h1-en">MillCAM</span> <span class="ver-badge">v0.6.12</span> <span class="free-badge">무료 공개 · VIEWMAKE</span></h1>
     <div class="hdr-msg" id="bannerText">샘플을 누르거나 DXF 파일을 끌어다 놓으세요 — 원소재를 넣고 원점에 붙이면 바로 가공 경로를 뽑습니다</div>
     <div class="lic-tag" id="licenseTag">© 2026 VIEWMAKE · 개인/현장 무료 사용 허용 · 무단 재배포 및 상업적 도용 금지</div>
   </div>
@@ -1130,7 +1403,7 @@
 <nav class="main-tabs" id="mainTabs" role="tablist" aria-label="화면 전환">
   <button class="tab-btn active" type="button" role="tab" data-tab="draw" id="tabBtnDraw">
     <span class="tb-ico">📐</span>
-    <span class="tb-col"><span class="tb-tx">도면 수정</span><span class="tb-sub">DXF · 재료(원소재) · 원점 · 그리기</span></span>
+    <span class="tb-col"><span class="tb-tx">도면 수정</span><span class="tb-sub">전문 2D CAD · DXF · 재료(원소재) · 원점</span></span>
   </button>
   <button class="tab-btn" type="button" role="tab" data-tab="cam" id="tabBtnCam">
     <span class="tb-ico">⚙️</span>
@@ -1216,20 +1489,48 @@
           <button class="btn sm" id="btnClean" type="button">🧹 치수·해치 지우기</button>
           <button class="btn sm" id="btnExplode" type="button">🧩 블록 분해</button>
         </div>
-        <div class="sub-lbl">그리기 · 편집 도구 <span class="cad-sub-note">F8 직교 · Shift 직교 · Ctrl+Z 되돌리기</span></div>
-        <div class="tool-grid">
-          <button class="tool-btn active" data-mode="select" type="button">↖ 선택</button>
-          <button class="tool-btn" data-mode="erase" type="button">✂ 지우기</button>
-          <button class="tool-btn" data-mode="measure" type="button">📏 치수</button>
-          <button class="tool-btn" data-mode="line" type="button">✏️ 선</button>
-          <button class="tool-btn" data-mode="circle" type="button">⭕ 원</button>
-          <button class="tool-btn" data-mode="rect" type="button">▭ 사각</button>
-          <button class="tool-btn" data-mode="offset" id="btnOffsetMode" type="button" title="선·원·윤곽을 설정 거리만큼 평행 복사 (클릭 → 띄울 쪽 클릭)">⇥ 간격 OFFSET</button>
-          <button class="tool-btn" data-mode="trim" id="btnTrimMode" type="button" title="다른 선과의 교점 바깥으로 튀어나온 구간을 잘라 냅니다">✂ 자르기 TRIM</button>
-          <button class="tool-btn" id="btnOrtho" type="button" aria-pressed="false" title="직교 모드 — 선·사각을 수평/수직 90°로 고정 (F8 또는 그리는 중 Shift 누름)">⊥ 직교 (F8)</button>
-          <button class="tool-btn" id="btnArrayToggle" type="button" title="원형 배열(PCD)·격자 배열로 구멍을 한 번에 배치">◎ 배열 (PCD/격자)</button>
-          <button class="tool-btn" id="btnUndo" type="button">↩ 되돌리기</button>
-          <button class="tool-btn" id="btnFit2" type="button">⤢ 맞춤</button>
+        <div class="sub-lbl">🛠 전문 2D CAD 도면 도구함 <span class="cad-sub-note">상단 입력 바 통일 · F8 직교 · OSNAP · Ctrl+Z</span></div>
+        <div class="cad-tools" id="cadTools">
+          <div class="cad-tool-sec">
+            <div class="cad-sec-head"><span class="cad-sec-ico">✏️</span><span>그리기</span><span class="cad-sec-en">Draw</span></div>
+            <div class="tool-grid cad-grid">
+              <button class="tool-btn active" data-mode="select" id="btnModeSelect" type="button" title="선택 — 클릭 = 닫힌 윤곽 선택 · 빈 곳 = 해제 · 드래그 = 화면 이동">↖ 선택</button>
+              <button class="tool-btn" data-mode="line" type="button" title="선 LINE — 첫 점 → 끝점 (길이·좌표 입력 Enter · 연속선)">✏️ 선 LINE</button>
+              <button class="tool-btn" data-mode="circle" type="button" title="원 CIRCLE — 중심 클릭 → 지름 Ø 입력 Enter">⭕ 원 CIRCLE Ø</button>
+              <button class="tool-btn" data-mode="rect" type="button" title="사각 RECT — 가로 W × 세로 H 입력 Enter 또는 두 모서리 클릭">▭ 사각 RECT</button>
+              <button class="tool-btn" data-mode="arc" id="btnArcMode" type="button" title="호 ARC — 시작점 → 끝점 → 호 위의 점 (3점 호)">⌒ 호 ARC</button>
+            </div>
+          </div>
+          <div class="cad-tool-sec">
+            <div class="cad-sec-head"><span class="cad-sec-ico">🔧</span><span>수정 · 편집</span><span class="cad-sec-en">Modify</span></div>
+            <div class="tool-grid cad-grid">
+              <button class="tool-btn" data-mode="offset" id="btnOffsetMode" type="button" title="간격 OFFSET — 설정 거리만큼 평행 복사 (클릭 → 띄울 쪽 클릭)">⇥ 간격 OFFSET</button>
+              <button class="tool-btn" data-mode="trim" id="btnTrimMode" type="button" title="자르기 TRIM — 교점 바깥으로 튀어나온 구간만 잘라 냅니다">✂ 자르기 TRIM</button>
+              <button class="tool-btn" data-mode="extend" id="btnExtendMode" type="button" title="연장 EXTEND — 늘릴 끝 가까이 클릭하면 가까운 교차 경계까지 늘립니다">↗ 연장 EXTEND</button>
+              <button class="tool-btn" data-mode="fillet" id="btnFilletMode" type="button" title="필렛 FILLET — 상단 입력 바에 반지름 R 입력 Enter → 두 선을 차례로 클릭 → 둥근 코너 R">◜ 필렛 FILLET R</button>
+              <button class="tool-btn" data-mode="chamfer" id="btnChamferMode" type="button" title="모따기 CHAMFER — 상단 입력 바에 거리 C 입력 Enter → 두 선을 차례로 클릭 → 사선 코너">◿ 모따기 CHAMFER C</button>
+              <button class="tool-btn" data-mode="move" id="btnMoveMode" type="button" title="이동 MOVE — 객체 클릭 → 기준점 → 목적점 (좌표 입력 가능)">✥ 이동 MOVE</button>
+              <button class="tool-btn" data-mode="copy" id="btnCopyMode" type="button" title="복사 COPY — 객체 클릭 → 기준점 → 목적점 (원본 유지)">⧉ 복사 COPY</button>
+              <button class="tool-btn" data-mode="mirror" id="btnMirrorMode" type="button" title="대칭 MIRROR — 객체 클릭 → 대칭축 두 점 클릭">⇋ 대칭 MIRROR</button>
+              <button class="tool-btn" data-mode="rotate" id="btnRotateMode" type="button" title="회전 ROTATE — 객체 클릭 → 회전 중심점 → 각도(°) 입력 Enter">⟳ 회전 ROTATE</button>
+              <button class="tool-btn" data-mode="erase" type="button" title="지우기 ERASE — 선·원·치수·해치·블록을 클릭해 삭제 (Ctrl+Z 복구)">🗑 지우기 ERASE</button>
+            </div>
+          </div>
+          <div class="cad-tool-sec">
+            <div class="cad-sec-head"><span class="cad-sec-ico">📐</span><span>배열 · 치수</span><span class="cad-sec-en">Array · Measure</span></div>
+            <div class="tool-grid cad-grid cad-grid-2">
+              <button class="tool-btn" id="btnArrayToggle" type="button" title="원형 배열(PCD)·격자 배열로 구멍을 한 번에 배치">◎ 배열 PCD · 격자</button>
+              <button class="tool-btn" data-mode="measure" id="btnMeasureMode" type="button" title="치수 — 두 점 거리 · 선 길이/각도 · 두 선 사이 각도 · 원 지름/반지름">📏 치수 MEASURE</button>
+            </div>
+          </div>
+          <div class="cad-tool-sec">
+            <div class="cad-sec-head"><span class="cad-sec-ico">🧭</span><span>보조</span><span class="cad-sec-en">Aid</span></div>
+            <div class="tool-grid cad-grid cad-grid-3">
+              <button class="tool-btn" id="btnOrtho" type="button" aria-pressed="false" title="직교 모드 — 선을 수평/수직 90°로 고정 (F8 또는 그리는 중 Shift 누름)">⊥ 직교 (F8)</button>
+              <button class="tool-btn" id="btnUndo" type="button" title="되돌리기 (Ctrl+Z)">↩ 되돌리기</button>
+              <button class="tool-btn" id="btnFit2" type="button" title="화면 맞춤">⤢ 맞춤</button>
+            </div>
+          </div>
         </div>
         <div class="cad-opts" id="cadOpts">
           <label for="offsetDist">OFFSET 거리</label>
@@ -1237,7 +1538,7 @@
           <span class="cad-unit">mm</span>
           <span class="cad-mode-hint" id="cadModeHint">선/원 클릭 → 띄울 쪽 클릭</span>
         </div>
-        <div class="file-msg" id="editMsg">클릭 = 닫힌 윤곽 선택 · 선/원/사각 = 정확한 길이·지름 입력 Enter · OFFSET/TRIM 지원 · Ctrl+Z 되돌리기</div>
+        <div class="file-msg" id="editMsg">클릭 = 닫힌 윤곽 선택 · 선/원/사각/호 = 상단 입력 바에 길이·지름·좌표 입력 Enter · FILLET/CHAMFER/EXTEND/MOVE/COPY/MIRROR/ROTATE · Ctrl+Z 되돌리기</div>
       </section>
 
       <!-- v0.6.4 : 원형 배열(PCD) · 격자 배열 -->
@@ -1326,7 +1627,10 @@
           <button class="dp-ok" id="drawPromptOk" type="button">확인 (Enter)</button>
           <span class="dp-info" id="drawPromptInfo"></span>
         </div>
-        <button class="next-btn" id="btnToCam" type="button">가공으로 넘어가기 ▶</button>
+        <div class="draw-finish-bar" id="drawFinishBar">
+          <span class="dfb-note" id="drawFinishNote">도면 수정을 마쳤으면 누르세요 — 가공 공정·공정 트리·2D/3D 화면은 그대로 보존됩니다</span>
+          <button class="next-btn" id="btnToCam" type="button" title="수정한 도면을 [⚙️ 가공] 2D·3D에 즉시 반영하고 가공 화면으로 돌아갑니다 (기존 공정 트리·상태 보존)">✓ 수정 완료 → 가공으로 넘어가기</button>
+        </div>
       </div>
     </section>
   </section>
@@ -1350,6 +1654,7 @@
           <button class="op-tab" type="button" data-op="chamfer" data-proc="chamfer">9 모따기</button>
         </div>
         <div class="cam-top-right">
+          <button class="btn draw-edit-big" id="btnGoDrawEdit" type="button" title="도면 수정 화면으로 즉시 이동합니다 — 고친 뒤 아래 [✓ 수정 완료 → 가공으로 넘어가기] 버튼으로 바로 가공 화면에 돌아옵니다">📐 도면 수정</button>
           <button class="btn blue big-tool-btn" id="btnToolModal" type="button">🧰 공구 설정</button>
           <button class="btn sm reset-op-btn" id="btnResetDefaults" type="button" title="현재 공정의 깊이·절입·여유·S/E 를 안전 기본값으로 되돌립니다 (한 번 더 누르면 확인)">↺ 기본값 리셋</button>
         </div>
@@ -1838,7 +2143,7 @@
             </div>
             <div class="field"><label for="hchZ">② 깊이 Z (공구 끝, 음수)</label><input type="number" id="hchZ" value="-5" max="-0.05" step="0.1"></div>
           </div>
-          <div class="field span2"><label for="hchFormula">공식 (각도 반영)</label><input type="text" id="hchFormula" readonly value="90°: Z = −(R 4.0 + C 1.0) = −5.00 mm"></div>
+          <div class="field span2 hch-formula-field"><label for="hchFormula">공식 (각도 반영)</label><input type="text" id="hchFormula" readonly value="90°: Z = −(R 4.0 + C 1.0) = −5.00 mm"></div>
           <div class="field span2 hch-svg-wrap">
             <svg class="ch-svg" id="hchSvg" viewBox="0 0 416 208" role="img" aria-label="홀 면치 단면도 (구멍 + 뾰족 공구)"></svg>
             <div class="ch-warn" id="hchWarnBox">—</div>
@@ -2010,6 +2315,12 @@
       <div class="canvas-wrap grow">
         <canvas id="camCanvas"></canvas>
         <!-- v0.6.10 : [⚙️ 가공] 선택 배너 — 잘못 찍은 체인·구멍·면치 선택을 한 단계 뒤돌아가기 · 선택 초기화 (캔버스 위 오버레이) -->
+        <!-- v0.6.12 : 도면 변경 → 경로 다시 계산 경고 배지 (원클릭 재계산) -->
+        <div class="dirty-path-badge hidden" id="dirtyPathBadge" role="alert" data-count="0" data-text="도면 변경됨 — 경로 다시 계산">
+          <span class="dpb-ico">⚠</span>
+          <span class="dpb-txt" id="dirtyPathTxt">도면 변경됨 — 경로 다시 계산</span>
+          <button class="dpb-btn" id="btnRecalcPaths" type="button" title="바뀐 도면으로 기존 공정 경로를 모두 다시 계산합니다">↻ 경로 다시 계산</button>
+        </div>
         <div class="sel-bar" id="selBar" role="region" aria-label="가공 선택 · 뒤돌아가기">
           <span class="sel-bar-lbl">선택</span>
           <span class="sel-bar-info" id="selBarInfo" data-kind="none">선택 없음 — 2D에서 윤곽을 클릭하세요</span>
@@ -2078,6 +2389,33 @@
         <div class="prog-wrap"><div class="prog-fill" id="playProg"></div></div>
       </div>
     </section>
+
+    <!-- ===== v0.6.12 #7 : 공정 집중 모드 — 큰 창 · 큰 글씨 · 가로 2~3열 · 한 화면 노스크롤 · [✓ 확정] 복귀 ===== -->
+    <div class="op-focus hidden" id="opFocus" role="dialog" aria-modal="false" aria-label="공정 집중 모드">
+      <div class="op-focus-head">
+        <div class="op-focus-title-wrap">
+          <span class="op-focus-tag">⚙ 공정 집중 모드</span>
+          <span class="op-focus-title" id="opFocusTitle">1 외곽 — 외곽 윤곽</span>
+          <span class="op-focus-sub" id="opFocusSub">지금 고른 이 공정 설정만 큼직하게 — 다른 패널은 숨김</span>
+        </div>
+        <div class="op-focus-head-actions">
+          <button class="btn draw-edit-big" id="btnGoDrawEditFocus" type="button" title="도면 수정 화면으로 즉시 이동합니다">📐 도면 수정</button>
+          <button class="btn sm" id="btnFocusCloseX" type="button" title="저장하지 않고 처음 화면(공정 트리 + 2D/3D)으로 돌아갑니다">✕ 닫기 (Esc)</button>
+        </div>
+      </div>
+      <div class="op-focus-proc" id="opFocusProc"></div>
+      <div class="op-focus-bars" id="opFocusBars"></div>
+      <div class="op-focus-tool" id="opFocusTool"></div>
+      <div class="op-focus-body" id="opFocusBody">
+        <div class="op-focus-fields" id="opFocusFields"></div>
+        <div class="op-focus-side" id="opFocusSide"></div>
+      </div>
+      <div class="op-focus-foot">
+        <span class="op-focus-sum" id="opFocusSum">—</span>
+        <button class="of-cancel-btn" id="btnFocusCancel" type="button">✕ 취소 / 닫기</button>
+        <button class="of-confirm-btn" id="btnFocusConfirm" type="button" title="이 설정으로 확정하고 처음 화면(공정 트리 + 2D/3D 시뮬)으로 돌아갑니다">✓ 확정</button>
+      </div>
+    </div>
   </section>
 
   <!-- ================= TAB 3 : 데이터 ================= -->
@@ -2318,11 +2656,11 @@
 <div class="modal-overlay" id="helpModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-label="밀캠 사용법">
     <div class="modal-head">
-      <h2>밀캠 (MillCAM) v0.6.11 — 마무리(완료) 공정만 G코드 출력 · 소재변경 즉시갱신 · 최신 G코드 새로고침 · VIEWMAKE</h2>
+      <h2>밀캠 (MillCAM) v0.6.12 — 공정 집중 모드 · 전문 2D CAD 도구함 · 도면↔가공 왕복 · VIEWMAKE</h2>
       <button class="modal-close" id="btnCloseHelp" type="button">✕ 닫기</button>
     </div>
     <div class="help-step"><b>1</b><div><b>📐 도면 수정 탭</b> — DXF를 끌어다 놓거나 샘플 1~6을 누릅니다. 아래 <b>🧱 재료(원소재) 넣기</b>에서 <b>[사각 블록]</b>·<b>[원형 환봉]</b>을 고르고 가로·세로·외경·높이를 넣거나 <b>[+1mm·+2mm·+5mm 여유]</b>로 도면에서 자동으로 채웁니다. <b>[🎯 재료 중심에 도면 자동 맞추기]</b>로 재료 가운데에 도면을 앉힙니다.
-      <small>재료를 넣는 즉시 2D 도면과 3D 입체에 그 크기 그대로 쇳덩어리로 그려지고, 외곽 가공의 안전 진입 기준도 이 재료 바깥이 됩니다. 원점·정리·그리기 도구도 이 탭 왼쪽에 있습니다. <b>v0.6.4</b>: <b>[📄 새 도면 (빈 바탕)]</b>으로 빈 종이에서 바로 그리고, <b>[⊥ 직교 (F8)]</b>(또는 그리는 중 Shift)으로 수평·수직 90° 고정, 선은 방향을 잡고 <b>길이(mm) 입력 + Enter</b>, 원은 중심 클릭 후 <b>지름 Ø 입력 + Enter</b>(드래그 크기 조절도 됨), <b>[⇥ 간격 OFFSET]</b>·<b>[✂ 자르기 TRIM]</b>, <b>[◎ 배열 (PCD/격자)]</b>로 원형·격자 구멍을 한 번에 배치합니다. <b>v0.6.5</b>: 그리기에서 마우스를 <b>가공 원점(0,0)·소재 중심·끝점·중간점(MID)·원 중심</b>에 가까이 가면 <b>초록 OSNAP 표시</b>(원·네모·삼각)가 뜨고, 프롬프트에 <b>0,0</b>(절대 좌표) · <b>@50,0</b>(상대 좌표) + Enter 로 첫 점·다음 점을 좌표로 정확히 찍습니다. <b>v0.6.7</b>: <b>[⊥ 직교 (F8)]</b>가 기본 ON(선에만 적용 — 사각은 두 모서리 그대로), <b>[⇥ 간격 OFFSET]</b> 도 위 입력 바에서 숫자+Enter 로 간격을 받고 왼쪽 OFFSET 거리와 실시간 동기, <b>[▭ 사각]</b> 은 <b>W × H 두 칸 + Enter</b>(또는 <b>100,80</b> + Enter)로 원점(0,0)에서 1초 만에 정확한 사각을 만듭니다. <b>v0.6.8</b>: 공정 트리에 <b>외경/내경</b> · <b>황삭/중삭/정삭</b> 이름표와 색 배지가 붙고(예: <b>1. T02 외경 황삭 Ø10</b> · <b>3. T02 외경 정삭 Ø10</b> · <b>4. T02 내경 정삭 Ø10</b>), 완료된 공정은 <b>완료·숨김</b> 배지로 표시합니다. <b>[✓ 이 공정 완료]</b> 후 위 공정 탭으로 새 공정을 만들면 <b>항상 맨 아래 새 번호</b>로 순서대로 쌓이고(앞 공정 덮어쓰기 없음), 외경/내경이나 황삭/정삭이 다른 윤곽은 서로 덮어쓰지 않습니다. <b>깎기 시작 높이</b>는 <b>(재료 윗면·보통 0)</b>으로 표기 — 급속 이동이 내려와 멈추는 높이는 맨 위 주황색 <b>이동 안전 높이 R(기본 5mm)</b>입니다. <b>v0.6.9</b>: 오른쪽 <b>⚡ 빠른 편집</b> 카드는 머리글의 <b>▸/▾</b> 버튼으로 <b>접기/펼치기</b>가 되고(처음엔 접힘, 접힌 상태는 기억), 접으면 <b>공정 트리</b>가 세로로 넓게 보입니다. <b>[9 모따기]</b>는 큰 입력칸(<b>③ 면치 C · ② 깊이 Z · ① 옵셋 거리</b>)과 깔끔해진 실시간 단면도 + <b>[⤢ 단면도 크게 보기]</b> 큰 창으로 나뉘어 글씨·치수선이 겹치지 않습니다. <b>[🎯 3D 면 선택]</b>을 누르고 3D 입체에서 모따기할 <b>윗모서리(외곽 / 내경 / 구멍 입구)</b>를 클릭하면 면치 종류와 선택 윤곽이 자동으로 잡히고 <b>C 값에 맞춰 깊이 Z·XY 옵셋</b>이 자동 계산됩니다(Esc 취소). <b>v0.6.10</b>: <b>[⚙️ 가공]</b> 캔버스 위 <b>[↩ 뒤돌아가기]</b>·<b>[선택 초기화]</b> 로 잘못 클릭한 체인·구멍·면치 선택을 한 단계씩 되돌립니다(<b>Ctrl+Z · Backspace · Esc</b>, 2D 빈 바탕 클릭 = 체인 해제). <b>[9 모따기]</b>의 <b>내경 면치</b>에서 키홈이 붙은 윤곽을 고르면 <b>[전체 윤곽 (키홈 포함) | 원형(Ø)만 (키홈 제외)]</b> 버튼이 뜨고, <b>원형(Ø)만</b>은 도면을 새로 그리지 않고 주 원호(ARC)만 따라 깔끔한 원형 면치를 만듭니다. <b>홀 면치</b>는 <b>[◎ 원 중심 자동 불러오기]</b>가 도면의 모든 원(Ø 무관)을 불러오고, 선택된 구멍은 <b>2D 초록 링·번호</b>로 항상 보입니다. 오른쪽 <b>공정 트리</b>와 왼쪽 설정 창에는 휠 없이 누르는 <b>[▲ 위]·[▼ 아래]·[⤓ 끝/처음]</b> 스크롤 버튼, 굵은 고대비 스크롤바, 공정 트리 <b>[↑ 최신 위로 | ↓ 1→N 순서]</b> 표시 토글(실제 가공 순서는 1→N 그대로)과 <b>[완료 접기 | 전체]</b> 토글, 크게 보이는 <b>총 N개 공정</b> 배지가 있습니다. <b>[📄 데이터]</b> 탭 G코드 위에는 같은 공정이 두 번 이상 들어가면 <b>⚠ 중복 공정 의심 N건</b> 빨간 경고가 뜹니다. <b>v0.6.11</b>: <b>[📄 데이터]</b> 탭 G코드 위 <b>[전체 공정 출력 | 마무리(완료)된 공정만]</b> 토글로 <b>[✓ 이 공정 완료]</b> 로 마무리한 공정만 G코드로 출력합니다(미완료 0개면 안내 + <b>[전체 공정으로 보기]</b>). <b>(MATERIAL … / OPS N)</b> 주석의 N 은 실제 출력된 공정 수와 일치하고, <b>[↻ 최신 G코드 새로고침]</b>으로 언제든 최신 소재·프로그램 번호·워크좌표·절삭유로 다시 만듭니다. 소재(S45C→AL6061 등)·프로그램 번호·워크좌표·절삭유를 바꾸면 G코드가 <b>즉시 갱신</b>됩니다.</small></div></div>
+      <small>재료를 넣는 즉시 2D 도면과 3D 입체에 그 크기 그대로 쇳덩어리로 그려지고, 외곽 가공의 안전 진입 기준도 이 재료 바깥이 됩니다. 원점·정리·그리기 도구도 이 탭 왼쪽에 있습니다. <b>v0.6.4</b>: <b>[📄 새 도면 (빈 바탕)]</b>으로 빈 종이에서 바로 그리고, <b>[⊥ 직교 (F8)]</b>(또는 그리는 중 Shift)으로 수평·수직 90° 고정, 선은 방향을 잡고 <b>길이(mm) 입력 + Enter</b>, 원은 중심 클릭 후 <b>지름 Ø 입력 + Enter</b>(드래그 크기 조절도 됨), <b>[⇥ 간격 OFFSET]</b>·<b>[✂ 자르기 TRIM]</b>, <b>[◎ 배열 (PCD/격자)]</b>로 원형·격자 구멍을 한 번에 배치합니다. <b>v0.6.5</b>: 그리기에서 마우스를 <b>가공 원점(0,0)·소재 중심·끝점·중간점(MID)·원 중심</b>에 가까이 가면 <b>초록 OSNAP 표시</b>(원·네모·삼각)가 뜨고, 프롬프트에 <b>0,0</b>(절대 좌표) · <b>@50,0</b>(상대 좌표) + Enter 로 첫 점·다음 점을 좌표로 정확히 찍습니다. <b>v0.6.7</b>: <b>[⊥ 직교 (F8)]</b>가 기본 ON(선에만 적용 — 사각은 두 모서리 그대로), <b>[⇥ 간격 OFFSET]</b> 도 위 입력 바에서 숫자+Enter 로 간격을 받고 왼쪽 OFFSET 거리와 실시간 동기, <b>[▭ 사각]</b> 은 <b>W × H 두 칸 + Enter</b>(또는 <b>100,80</b> + Enter)로 원점(0,0)에서 1초 만에 정확한 사각을 만듭니다. <b>v0.6.8</b>: 공정 트리에 <b>외경/내경</b> · <b>황삭/중삭/정삭</b> 이름표와 색 배지가 붙고(예: <b>1. T02 외경 황삭 Ø10</b> · <b>3. T02 외경 정삭 Ø10</b> · <b>4. T02 내경 정삭 Ø10</b>), 완료된 공정은 <b>완료·숨김</b> 배지로 표시합니다. <b>[✓ 이 공정 완료]</b> 후 위 공정 탭으로 새 공정을 만들면 <b>항상 맨 아래 새 번호</b>로 순서대로 쌓이고(앞 공정 덮어쓰기 없음), 외경/내경이나 황삭/정삭이 다른 윤곽은 서로 덮어쓰지 않습니다. <b>깎기 시작 높이</b>는 <b>(재료 윗면·보통 0)</b>으로 표기 — 급속 이동이 내려와 멈추는 높이는 맨 위 주황색 <b>이동 안전 높이 R(기본 5mm)</b>입니다. <b>v0.6.9</b>: 오른쪽 <b>⚡ 빠른 편집</b> 카드는 머리글의 <b>▸/▾</b> 버튼으로 <b>접기/펼치기</b>가 되고(처음엔 접힘, 접힌 상태는 기억), 접으면 <b>공정 트리</b>가 세로로 넓게 보입니다. <b>[9 모따기]</b>는 큰 입력칸(<b>③ 면치 C · ② 깊이 Z · ① 옵셋 거리</b>)과 깔끔해진 실시간 단면도 + <b>[⤢ 단면도 크게 보기]</b> 큰 창으로 나뉘어 글씨·치수선이 겹치지 않습니다. <b>[🎯 3D 면 선택]</b>을 누르고 3D 입체에서 모따기할 <b>윗모서리(외곽 / 내경 / 구멍 입구)</b>를 클릭하면 면치 종류와 선택 윤곽이 자동으로 잡히고 <b>C 값에 맞춰 깊이 Z·XY 옵셋</b>이 자동 계산됩니다(Esc 취소). <b>v0.6.10</b>: <b>[⚙️ 가공]</b> 캔버스 위 <b>[↩ 뒤돌아가기]</b>·<b>[선택 초기화]</b> 로 잘못 클릭한 체인·구멍·면치 선택을 한 단계씩 되돌립니다(<b>Ctrl+Z · Backspace · Esc</b>, 2D 빈 바탕 클릭 = 체인 해제). <b>[9 모따기]</b>의 <b>내경 면치</b>에서 키홈이 붙은 윤곽을 고르면 <b>[전체 윤곽 (키홈 포함) | 원형(Ø)만 (키홈 제외)]</b> 버튼이 뜨고, <b>원형(Ø)만</b>은 도면을 새로 그리지 않고 주 원호(ARC)만 따라 깔끔한 원형 면치를 만듭니다. <b>홀 면치</b>는 <b>[◎ 원 중심 자동 불러오기]</b>가 도면의 모든 원(Ø 무관)을 불러오고, 선택된 구멍은 <b>2D 초록 링·번호</b>로 항상 보입니다. 오른쪽 <b>공정 트리</b>와 왼쪽 설정 창에는 휠 없이 누르는 <b>[▲ 위]·[▼ 아래]·[⤓ 끝/처음]</b> 스크롤 버튼, 굵은 고대비 스크롤바, 공정 트리 <b>[↑ 최신 위로 | ↓ 1→N 순서]</b> 표시 토글(실제 가공 순서는 1→N 그대로)과 <b>[완료 접기 | 전체]</b> 토글, 크게 보이는 <b>총 N개 공정</b> 배지가 있습니다. <b>[📄 데이터]</b> 탭 G코드 위에는 같은 공정이 두 번 이상 들어가면 <b>⚠ 중복 공정 의심 N건</b> 빨간 경고가 뜹니다. <b>v0.6.11</b>: <b>[📄 데이터]</b> 탭 G코드 위 <b>[전체 공정 출력 | 마무리(완료)된 공정만]</b> 토글로 <b>[✓ 이 공정 완료]</b> 로 마무리한 공정만 G코드로 출력합니다(미완료 0개면 안내 + <b>[전체 공정으로 보기]</b>). <b>(MATERIAL … / OPS N)</b> 주석의 N 은 실제 출력된 공정 수와 일치하고, <b>[↻ 최신 G코드 새로고침]</b>으로 언제든 최신 소재·프로그램 번호·워크좌표·절삭유로 다시 만듭니다. 소재(S45C→AL6061 등)·프로그램 번호·워크좌표·절삭유를 바꾸면 G코드가 <b>즉시 갱신</b>됩니다. <b>v0.6.12</b>: <b>[📐 도면 수정]</b> 탭이 <b>전문 2D CAD 도구함</b>으로 새 단장했습니다 — <b>그리기</b>(선 LINE · 원 CIRCLE Ø · 사각 RECT · <b>호 ARC</b>) · <b>수정</b>(간격 OFFSET · 자르기 TRIM · <b>연장 EXTEND</b> · <b>필렛 FILLET R</b> · <b>모따기 CHAMFER C</b> · <b>이동 MOVE</b> · <b>복사 COPY</b> · <b>대칭 MIRROR</b> · <b>회전 ROTATE</b> · 지우기 ERASE) · <b>배열</b>(원형 PCD · 격자) · <b>치수</b>(거리 · 두 선 사이 각도 · 원 Ø/R)가 섹션별로 묶여 있고, 모든 도구가 <b>상단 입력 바(#drawPrompt)</b> 하나로 숫자·좌표를 입력합니다(한글 IME 안전 · Enter 확정 · F8 직교 · OSNAP · Ctrl+Z). <b>[⚙️ 가공]</b> 상단의 큰 <b>[📐 도면 수정]</b> 버튼으로 바로 도면 수정으로 가고, 도면 수정 화면 하단의 큰 <b>[✓ 수정 완료 → 가공으로 넘어가기]</b> 버튼으로 바로 가공으로 돌아옵니다(공정 트리·상태 보존). 도면을 고친 뒤 기존 공정이 있으면 가공 화면에 <b>⚠ 도면 변경됨 — 경로 다시 계산</b> 배지가 뜨고 <b>[↻ 경로 다시 계산]</b> 한 번으로 바뀐 도면에 맞춰 모든 경로를 다시 계산합니다. <b>[⚙️ 가공]</b>에서 공정 번호 탭을 누르거나 공정 트리에서 공정을 클릭하면 <b>공정 집중 모드</b>가 열립니다 — 다른 패널은 숨고 <b>그 공정 설정만 큰 글씨 · 가로 2~3열 · 한 화면 노스크롤</b>로 보이고, 아래 큰 <b>[✓ 확정]</b>을 누르면 경로를 만들고 처음 화면(공정 트리 + 2D/3D 시뮬)으로 깔끔하게 돌아갑니다(<b>[✕ 취소 / 닫기]</b> · Esc = 저장 없이 닫기).</small></div></div>
     <div class="help-step"><b>2</b><div><b>⚙️ 가공 탭</b> — 위쪽 <b>번호 칩(0~9)</b>으로 공정을 고르고 <b>[🧰 공구 설정]</b>·<b>[🔄 공구 변경]</b>으로 공구를 정합니다. 강도(황삭/중삭/정삭) 칩·단 내림 칩·방향·진입 방식·깊이를 정한 뒤 <b>[⚙ 경로 생성]</b>.
       <small>오른쪽 <b>공정 트리</b>에서 공정을 클릭하면 그 공정의 설정이 왼쪽에 불러와지고, <b>[↻ 이 공정 수정 반영]</b>으로 제자리 수정합니다. 👁 표시 · ▲▼ 순서 · ▶ 그 공정만 재생 · × 삭제. <b>[전체 재생 | 선택 공정만]</b>과 재생 중 큰 <b>실시간 공정 배지</b>로 지금 어떤 공정을 깎는지 바로 보입니다. <b>[↺ 기본값 리셋]</b>은 현재 공정을 안전 기본값으로 되돌립니다. 2D 의 S/E 마커는 끌어서 소재 밖 먼 곳으로도 옮길 수 있고, 4 센터·5 드릴·6 탭·7 스레드의 <b>[🎯 구멍 위치 찍기]</b>는 원 중심에 정확히 스냅하며, <b>[수동형]</b>은 찍은 구멍만 그대로·<b>[자동형]</b>은 같은 지름 원을 한 번에 고릅니다(초록 링·번호 = 찍음, 회색 점선 = 안 찍음). <b>[6 탭]</b>의 <b>센터→밑구멍 드릴→탭 한 묶음</b> 체크로 같은 구멍 좌표 3공정을 한 번에 만들고, 공정 트리 <b>[🧰 공구별 묶기]</b>로 공구 교체를 최소화하며, <b>[1 외곽] 겹침 거리(오버랩)</b>로 시작·끝 이음 자국을 없앱니다. <b>v0.6.3</b>: <b>[⚙ 경로 생성]</b>은 같은 공정이 있으면 중복으로 쌓지 않고 최신 설정으로 갱신하고, 정말 별도 패스는 <b>[＋ 새 공정 추가]</b>로 만듭니다. 공정 트리에서 공정을 클릭하면 <b>⚡ 빠른 편집 카드</b>(깊이 Z·1회 깊이·옆 폭·공구·RPM·F → <b>[↻ 바로 반영]</b>)가 열리고, <b>[✓ 이 공정 완료]</b>를 누르면 확정 저장·완료 경로 자동 숨김·자동 저장(localStorage)까지 한 번에 됩니다. 2D 구멍 찍기는 원이 끊긴 <b>원호(ARC)</b>도 중심 십자선 ⊕ 으로 스냅하고, <b>[🔍 선택 공정 확대]</b>로 선택 공정만 꽉 차게 확대하며 3D는 우클릭/Shift 드래그 패닝·두 손가락 핀치를 지원합니다. 맨 위 <b>이동 안전 높이 R·초기점 안전 높이 Z</b>는 접히지 않게 항상 보이고(기본 R5·Z50), <b>[9 모따기]</b>는 90° 챔퍼 정석(Z=윗면−(C+여유), XY ±(여유+팁/2))과 실시간 단면 SVG·<b>🕳 구멍 입구 면치 자동 생성</b>을 제공합니다. <b>v0.6.4</b>: 공정 트리에는 <b>1·2·3… 공정 목록만</b> 깔끔하게 두고, <b>생성된 공정 요약·[🧰 공구별 묶기]·공구 사용 칩</b>은 <b>[데이터]</b> 탭 아래 공간으로 옮겼습니다. 구멍 찍기는 작은 원(Ø4.2 등)이 큰 원·원호에 가려지지 않으며, <b>Ctrl+클릭</b>으로 서로 다른 지름의 구멍을 지우지 않고 하나씩 더하거나 뺄 수 있습니다. 소재 두께보다 깊으면 빨간 충돌 경고 대신 <b>ℹ️ 관통 가공</b> 안내 배지로 알려 줍니다. <b>v0.6.5</b>: <b>[1 외곽]</b> 선택 윤곽에 굵은 <b>체인 화살표</b>(초록 진행 방향 CW/CCW + 주황/마젠타 깎는 쪽 안쪽·바깥쪽)를 그리고 <b>[자동 | 외경(바깥) | 내경(안쪽)]</b>으로 방향·보정을 1클릭 강제합니다(외경 하향 CW/G02 · 내경 하향 CCW/G03). <b>[9 면치]</b>는 <b>[외경 면치]·[내경 면치]·[홀 면치]</b> 큰 버튼 3개로 나뉘고, 기본 <b>C1.0</b> · <b>① 옵셋 → ② 깊이 Z → ③ 면치 C</b> 양방향 계산 · <b>60/90/120°</b> · 좌우 반전 45° 단면도 · 빨간 간섭 경고 + <b>[🛡 안전 값으로 자동 맞춤]</b>, <b>[홀 면치]</b>는 구멍 단면도 <b>Z↔C</b>(90° Z=−(R+C)) · <b>Ø별 자동 선별</b> 일괄 G82 · 큰 구멍 <b>[→ 내경 면치로 전환]</b>을 제공합니다. <b>[0 페이스]</b>는 <b>지그재그 · 한 방향(단방향) · 외곽→안쪽 나선</b> 패턴과 X가로/Y세로 · 시작 방향(위→아래/아래→위 · 좌→우/우→좌)을 고르며 실시간 미리보기로 보여 줍니다. <b>v0.6.6</b>: <b>[0 페이스]</b>는 원형 환봉이면 <b>원형 나선 · 동심원(G02/G03)</b>으로 둥근 경계만 따라 빈 허공 없이 깎습니다. <b>[1 외곽] 다단 방식</b>은 <b>① 매 단 들어서 진입(R 복귀·리드 인/아웃)</b> vs <b>② 연속 나선(램프)</b>(안 들고 한 바퀴 돌며 다음 단까지 매끈하게 하강 — 시간 절약·진입 자국 없음)을 고릅니다. <b>[공구 변경]</b> 창은 공정에 맞는 공구만 보여 주는 <b>[추천 공구만 | 전체 보기]</b> 토글 + <b>일반 드릴 Ø1~13(대응 탭 규격 병기)</b> · <b>티드릴/U-드릴 Ø14~50</b> 빠른 규격 + <b>Ø 직접 입력(6.5 등)</b>을 제공합니다. <b>[✓ 이 공정 완료]</b> 뒤에는 완료 배너가 뜨고 같은 설정으로 <b>[＋ 새 공정 추가]</b>를 누르면 한 번 더 눌러야 추가됩니다. <b>[📄 새 도면 (빈 바탕)]</b>은 재료·바이스를 숨기고 모눈과 원점만 보여 주다가, 도면을 그리고 재료 편집·자동 맞춤·[가공으로 넘어가기]를 누르면 새 도면에 맞춰 재료·바이스를 다시 보여 줍니다. 그리기 중에는 캔버스 어디서나 키보드로 <b>0,0 → @100,0 → @0,50</b>처럼 바로 타이핑해 Enter로 잇고, 선은 <b>Esc/우클릭</b> 전까지 연속으로 이어집니다.</small></div></div>
     <div class="help-step"><b>3</b><div><b>📄 데이터 탭</b> — 공정 순서 요약·공구 교체 수·경고를 확인하고 안전 확인 2개를 체크한 뒤 <b>[복사]</b>·<b>[.nc 다운로드]</b>·<b>[인쇄·PDF 보고서]</b>. 오른쪽에 화낙 G코드 원문이 크게 보이고, 그 아래 <b>생성된 공정 요약 · 공구별 사용 칩 · [🧰 공구별 묶기]</b>에서 공구 교체를 최소화할 수 있습니다. <b>v0.6.11</b>: G코드 위 <b>[전체 공정 출력 | 마무리(완료)된 공정만]</b> — <b>마무리(완료)된 공정만</b>을 고르면 <b>[✓ 이 공정 완료]</b>한 공정만 G코드에 들어갑니다(완료 0개면 안내와 <b>[전체 공정으로 보기]</b> 버튼). <b>[↻ 최신 G코드 새로고침]</b>은 소재·프로그램 번호·워크좌표·절삭유를 바꾼 뒤 언제든 원클릭으로 최신 G코드를 다시 만듭니다 — 이 값들을 바꾸면 G코드는 자동으로 즉시 갱신됩니다.</div></div>
@@ -6136,6 +6474,8 @@
   function pushRec(rec, p, replaceIdx) {
     var old = (replaceIdx !== undefined && replaceIdx !== null && S.ops[replaceIdx]) ? S.ops[replaceIdx] : null;
     rec.id = old ? old.id : ('op' + (Date.now() + Math.random()));
+    /* v0.6.12 : 이 공정이 만들어진 도면 버전(geomRev) — 도면이 바뀌면 [도면 변경됨 — 경로 다시 계산] 배지로 알린다 */
+    rec.geomRev = (typeof S.geomRev === 'number') ? S.geomRev : 0;
     rec.toolNo = p.toolNo;
     rec.toolDia = p.dia;
     rec.rpm = p.rpm;
@@ -6374,6 +6714,9 @@
     if (op === 'drill' || op === 'tap' || op === 'center' || op === 'thread' || op === 'boring') rec.targetZ = -Math.abs(opt.depth || 0);
     rec.loopKeySaved = S.sel ? loopKey(S.sel) : null;
     rec.loopIdsSaved = S.sel && S.sel.ids ? S.sel.ids.slice() : null;
+    rec.loopW = S.sel ? S.sel.w : null; rec.loopH = S.sel ? S.sel.h : null;
+    rec.loopCx = (S.sel && S.sel.bbox) ? (S.sel.bbox.minX + S.sel.bbox.maxX) / 2 : null;
+    rec.loopCy = (S.sel && S.sel.bbox) ? (S.sel.bbox.minY + S.sel.bbox.maxY) / 2 : null;
     var wasUpdate = (replaceIdx !== null);
     rec = pushRec(rec, p, replaceIdx);
     var newIdx = (replaceIdx !== null) ? replaceIdx : (S.ops.length - 1);
@@ -6406,6 +6749,8 @@
       toast('경로를 만들었습니다 (' + rec.moves.length + ' 이동)');
     }
     updateCutInfos();
+    /* v0.6.12 : [✓ 확정]·[⚙ 경로 생성]으로 공정이 만들어지면 공정 집중 모드를 닫고 처음 화면으로 복귀 */
+    if (typeof focusAutoCloseOnGenerate === 'function') focusAutoCloseOnGenerate();
     return { rec: rec, idx: newIdx, updated: wasUpdate };
   }
   function genCenterPre(which, replaceIdx) {
@@ -6432,6 +6777,7 @@
       if (typeof saveWorkspace === 'function') saveWorkspace();
       msgOp('✅ ' + rec.label + ' — 같은 좌표에 스팟 드릴을 먼저 넣었습니다 (드릴/탭보다 앞 순서 권장)', '');
       toast('센터드릴 선행 경로 ' + g.holes.length + '홀 생성');
+      if (typeof focusAutoCloseOnGenerate === 'function') focusAutoCloseOnGenerate();
     } catch (err) {
       msgOp('⚠ ' + (err && err.message ? err.message : '센터드릴 생성 실패'), 'bad');
       toast('센터드릴을 만들지 못했습니다');
@@ -6528,6 +6874,7 @@
     var okMsg = '✅ 탭 묶음 생성 — 같은 구멍 ' + list.length + '개로 <b>센터드릴 → 드릴 Ø' + n1(drillTool.dia) + ' → 탭 ' + (leftHand ? 'G74' : 'G84') + '</b>' + (added.length < 3 ? ' (기존 ' + used.join(' · ') + ' 이어 씀)' : '') + ' · 계산 ' + ms + 'ms';
     msgOp(okMsg, '');
     toast('탭 묶음: 센터 → 드릴 Ø' + n1(drillTool.dia) + ' → 탭 ' + list.length + '홀 생성');
+    if (typeof focusAutoCloseOnGenerate === 'function') focusAutoCloseOnGenerate();
     return { idx: S.ops.length - 1, rec: S.ops[S.ops.length - 1], chain: true, addedCount: added.length };
   }
 
@@ -6727,7 +7074,7 @@
     var scope = (scopeArg === 'all' || scopeArg === 'done') ? scopeArg : ((typeof gcodeScopeNow === 'function') ? gcodeScopeNow() : 'all');
     var inc = (typeof gcodeScopeOps === 'function') ? gcodeScopeOps(scope) : S.ops.map(function (op, idx) { return { op: op, idx: idx }; });
     L.push('%');
-    L.push('O' + p.progNo + ' (MILLCAM V0.6.11 - VIEWMAKE)');
+    L.push('O' + p.progNo + ' (MILLCAM V0.6.12 - VIEWMAKE)');
     L.push('(DATE ' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ')');
     var dxfName = S.sampleNo ? (SAMPLE_PROG[S.sampleNo - 1] || ('SAMPLE ' + S.sampleNo)) : safeComment(S.fileName || 'USER DXF');
     L.push('(DXF ' + safeComment(dxfName) + ')');
@@ -8156,7 +8503,21 @@
     /* v0.6.11 : [📄 데이터] G코드 출력 범위('all' | 'done') · 마지막 G코드 빌드 시각 · 무효화 플래그 */
     gcodeScope: null,
     gcodeBuiltAt: 0,
-    gcodeStale: false
+    gcodeStale: false,
+    /* v0.6.12 : 도면 변경 감지(geomRev) · #7 공정 집중 모드 · 전문 2D CAD 도구(호·필렛·모따기·연장·이동·복사·대칭·회전) */
+    geomRev: 0,
+    opFocusOpen: false,
+    opFocusKey: null,
+    opFocusOrig: {},
+    _focusFldIds: [],
+    cadR: 5,
+    cadC: 2,
+    cadAngle: 15,
+    cadSel: null,
+    cadBase: null,
+    cadArc: null,
+    cadFirst: null,
+    cadAxisA: null
   };
   var nextId = 1;
 
@@ -8378,6 +8739,8 @@
     S.tmp = null;
     stopPlay();
     S.mode = 'select';
+    if (S.opFocusOpen) closeOpFocus();
+    markDrawingChanged();
     updateModeButtons();
     rebuildLoops();
 
@@ -10265,15 +10628,19 @@
     else if (S.drawPromptKind && m !== S.drawPromptKind) hideDrawPrompt();
     if (S.offsetPick && m !== 'offset') S.offsetPick = null;
     S.offsetHover = null; S._lastMoveWorld = null;
+    /* v0.6.12 : 전문 2D CAD 도구를 바꾸면 진행 중이던 객체·기준점·축 선택 초기화 */
+    S.cadSel = null; S.cadBase = null; S.cadArc = null; S.cadFirst = null; S.cadAxisA = null;
     S.mode = m;
     if (m !== 'measure') { /* 측정값은 남겨 둔다 */ }
     updateModeButtons();
     updateModeChip();
     updateCadModeHint();
     // v0.6.5 : 선·원·사각 도구를 고르면 첫 점 좌표를 바로 입력할 수 있게 프롬프트를 띄운다 (0,0 / @50,0 + Enter)
-    // v0.6.7 : [⇥ 간격 OFFSET] 도 같은 상단 입력 바(#drawPrompt)로 거리 입력 (무클릭 숫자 타이핑 + Enter)
+    // v0.6.7 : [⇥ 간격 OFFSET] 도 같은 상단 입력 바(#drawPrompt) 로 거리 입력 (무클릭 숫자 타이핑 + Enter)
+    // v0.6.12 : 호(ARC)·필렛(FILLET R)·모따기(CHAMFER C)·이동/복사·대칭·회전도 같은 상단 입력 바 하나로 통일
     if (m === 'offset') { S.tmp = null; showDrawPrompt('offset'); }
     else if ((m === 'line' || m === 'circle' || m === 'rect') && !S.drawA) { S.tmp = null; showDrawPrompt(m); }
+    else if (m === 'fillet' || m === 'chamfer' || m === 'rotate' || m === 'arc' || m === 'move' || m === 'copy' || m === 'mirror') { S.tmp = null; showDrawPrompt(m); }
     else if (m !== 'line' && m !== 'circle' && m !== 'rect') { if (S.osnap) S.osnap = null; }
     render();
   }
@@ -10291,7 +10658,15 @@
       offset: 'OFFSET — 위 입력 바에 간격(mm)을 치고 Enter · 대상 선·원·윤곽 클릭 → 띄울 쪽 클릭',
       trim: 'TRIM — 다른 선과 교차하는 선·원의 튀어나온 구간을 클릭하면 그 구간만 잘라 냅니다 (Ctrl+Z 되돌리기)',
       origin: '원점으로 삼을 꼭짓점·원 중심을 클릭하세요 (자동 스냅)',
-      place: '도면을 끌어 원점 가까이 가져가면 꼭짓점에 탁 붙습니다 · 클릭해서 놓기'
+      place: '도면을 끌어 원점 가까이 가져가면 꼭짓점에 탁 붙습니다 · 클릭해서 놓기',
+      arc: '⌒ 호 ARC — 시작점 → 끝점 → 호 위의 점을 차례로 클릭 (또는 상단 바에 0,0 · @50,0 좌표+Enter) · Esc 취소',
+      extend: '↗ 연장 EXTEND — 늘릴 선의 끝 가까이를 클릭하면 가까운 교차 선·원·호까지 늘립니다 (Ctrl+Z 되돌리기)',
+      fillet: '◜ 필렛 FILLET — 상단 바에 반지름 R(mm) 입력 Enter → 둥글게 이을 선 1 → 선 2 클릭',
+      chamfer: '◿ 모따기 CHAMFER — 상단 바에 거리 C(mm) 입력 Enter → 모따기할 선 1 → 선 2 클릭',
+      move: '✥ 이동 MOVE — 옮길 객체 클릭 → 기준점 → 목적점 클릭 (또는 상단 바에 좌표+Enter)',
+      copy: '⧉ 복사 COPY — 복사할 객체 클릭 → 기준점 → 목적점 클릭 (원본 유지)',
+      mirror: '⇋ 대칭 MIRROR — 대칭 복사할 객체 클릭 → 대칭축 위 두 점을 차례로 클릭',
+      rotate: '⟳ 회전 ROTATE — 객체 클릭 → 회전 중심점 클릭 → 상단 바에 각도(°) 입력 Enter'
     };
     setMsg('editMsg', hints[S.mode] || '');
   }
@@ -10302,7 +10677,9 @@
       select: ['↖ 선택', 'sel'], erase: ['✂ 지우기', 'erase'], measure: ['📏 치수', 'sel'],
       line: ['✏️ 선 그리기', 'draw'], circle: ['⭕ 원 그리기', 'draw'], rect: ['▭ 사각 그리기', 'draw'],
       offset: ['⇥ 간격 OFFSET', 'draw'], trim: ['✂ 자르기 TRIM', 'erase'],
-      origin: ['🎯 원점 지정', 'place'], place: ['✋ 도면 놓기', 'place']
+      origin: ['🎯 원점 지정', 'place'], place: ['✋ 도면 놓기', 'place'],
+      arc: ['⌒ 호 ARC 그리기', 'draw'], extend: ['↗ 연장 EXTEND', 'draw'], fillet: ['◜ 필렛 FILLET', 'draw'], chamfer: ['◿ 모따기 CHAMFER', 'draw'],
+      move: ['✥ 이동 MOVE', 'draw'], copy: ['⧉ 복사 COPY', 'draw'], mirror: ['⇋ 대칭 MIRROR', 'draw'], rotate: ['⟳ 회전 ROTATE', 'draw']
     };
     var m = map[S.mode] || map.select;
     chip.textContent = m[0];
@@ -10316,6 +10693,13 @@
     else if (S.mode === 'line') t = '직교 ' + (S.ortho ? 'ON' : 'OFF') + ' · Shift 누르면 임시 직교 · 길이 입력 Enter' + (S.chainArmed ? ' · 🔗 연속선 ON (Esc/우클릭 종료)' : ' · 선은 끝점에서 자동으로 이어짐(연속선)');
     else if (S.mode === 'rect') t = 'W × H 입력 → 원점(0,0)에서 사각 생성 · 클릭 두 번으로도 그리기 (F8 직교는 선에만 적용)';
     else if (S.mode === 'circle') t = '중심 클릭 후 지름 Ø 입력 + Enter (드래그도 가능)';
+    else if (S.mode === 'arc') t = (S.cadArc && S.cadArc.a && !S.cadArc.b) ? '호 끝점 클릭 (또는 좌표+Enter)' : ((S.cadArc && S.cadArc.b) ? '호 위의 점 클릭 — 시작점·끝점·호 위의 점 3점 호' : '호 시작점 클릭 또는 좌표+Enter · 3점 호');
+    else if (S.mode === 'extend') t = '늘릴 선의 끝 가까이를 클릭 — 가까운 교차 선·원·호까지 늘립니다';
+    else if (S.mode === 'fillet') t = 'FILLET R ' + n1(S.cadR) + 'mm · 선 1 → 선 2 클릭 (상단 입력 바에서 R 변경) ' + (S.cadFirst ? '· 선 1 선택됨' : '');
+    else if (S.mode === 'chamfer') t = 'CHAMFER C ' + n1(S.cadC) + 'mm · 선 1 → 선 2 클릭 (상단 입력 바에서 C 변경) ' + (S.cadFirst ? '· 선 1 선택됨' : '');
+    else if (S.mode === 'move' || S.mode === 'copy') t = (S.mode === 'move' ? '이동 MOVE' : '복사 COPY') + (S.cadSel ? (S.cadBase ? ' · 기준점 잡힘 → 목적점 클릭' : ' · 객체 선택됨 — 기준점 클릭') : ' · 객체 클릭 → 기준점 → 목적점');
+    else if (S.mode === 'mirror') t = !S.cadSel ? '대칭 MIRROR — 객체 클릭' : (!S.cadAxisA ? '대칭축 점 1 클릭' : '대칭축 점 2 클릭');
+    else if (S.mode === 'rotate') t = !S.cadSel ? '회전 ROTATE — 객체 클릭' : (!S.cadBase ? '회전 중심점 클릭' : '회전 각도(°) 입력 + Enter');
     else t = 'F8 직교 · Shift 직교 · OFFSET ' + n1(offsetDistNow()) + 'mm · Ctrl+Z 되돌리기';
     el.textContent = t;
   }
@@ -10868,6 +11252,7 @@
       return;
     }
     if (S.mode === 'line' || S.mode === 'circle' || S.mode === 'rect') { drawClick(p, w); return; }
+    if (S.mode === 'arc' || isCadEditMode(S.mode)) { cadToolClick(p, w); return; }
   }
 
   function showEntityInfo(e) {
@@ -10896,23 +11281,41 @@
 
   function measureClick(p, w) {
     var st = S.measure;
-    if (st.done) { st.a = null; st.b = null; st.text = ''; st.done = false; }
+    if (st.done) { st.a = null; st.b = null; st.text = ''; st.done = false; st.lineA = null; st.kind = null; }
     if (!st.a) {
       var hit = hitTest(w, 10);
       if (hit && hit.type === 'circle') {
-        st.a = null; st.b = null;
+        st.a = null; st.b = null; st.lineA = null;
         st.text = 'Ø' + nf(hit.r * 2, 2) + '  R' + nf(hit.r, 2) + '  중심 X ' + nf(hit.c.x - S.origin.x, 2) + ' Y ' + nf(hit.c.y - S.origin.y, 2);
-        st.hitC = hit.c;
-        setMsg('editMsg', '원 ' + st.text + ' — 다시 클릭하면 새로 잽니다');
+        st.hitC = hit.c; st.kind = 'circle'; st.done = true;
+        setMsg('editMsg', '⭕ 원 Ø' + nf(hit.r * 2, 2) + ' / R' + nf(hit.r, 2) + ' · 중심 X ' + nf(hit.c.x - S.origin.x, 2) + ' Y ' + nf(hit.c.y - S.origin.y, 2) + ' — 다시 클릭하면 새로 잽니다');
         render();
-        return;
+        return { ok: true, kind: 'circle', dia: hit.r * 2, r: hit.r };
       }
       if (hit && hit.type === 'line') {
         var d0 = dist(hit.a, hit.b);
-        setMsg('editMsg', '선 길이 ' + nf(d0, 3) + ' mm · ' + nf(Math.atan2(hit.b.y - hit.a.y, hit.b.x - hit.a.x) * R2D, 1) + '° — 두 점을 찍어도 잴 수 있습니다');
+        var ang0 = Math.atan2(hit.b.y - hit.a.y, hit.b.x - hit.a.x);
+        /* v0.6.12 : 두 선 사이 각도 — 첫 선을 클릭한 뒤 다른 선을 클릭하면 사이각(예각 0~90°)을 보여 준다 */
+        if (st.lineA && st.lineA.id !== hit.id) {
+          var diff = (ang0 - st.lineA.ang) * R2D;
+          var degBetween = Math.abs(diff) % 180; if (degBetween > 90) degBetween = 180 - degBetween;
+          st.a = st.lineA.mid; st.b = V((hit.a.x + hit.b.x) / 2, (hit.a.y + hit.b.y) / 2);
+          st.text = '두 선 각도 ' + nf(degBetween, 1) + '°';
+          st.done = true; st.kind = 'angle'; st.hitC = null;
+          var la = st.lineA; st.lineA = null;
+          setMsg('editMsg', '📏 두 선 사이 각도 ' + nf(degBetween, 1) + '° — 선1 ' + nf(la.len, 2) + 'mm · 선2 ' + nf(d0, 2) + 'mm (다시 클릭하면 새로 잽니다)');
+          render();
+          return { ok: true, kind: 'angle', deg: degBetween };
+        }
+        st.lineA = { id: hit.id, ang: ang0, len: d0, mid: V((hit.a.x + hit.b.x) / 2, (hit.a.y + hit.b.y) / 2) };
+        st.a = null; st.b = null; st.done = false; st.kind = 'line';
+        setMsg('editMsg', '📏 선 길이 ' + nf(d0, 3) + ' mm · ' + nf(ang0 * R2D, 1) + '° — 각도를 잴 다른 선을 한 번 더 클릭하거나, 두 점을 찍어 거리를 잽니다');
+        render();
+        return { ok: true, kind: 'line', len: d0, ang: ang0 * R2D };
       }
+      st.lineA = null;
       st.a = snapPoint(w, 14) || w;
-      st.b = null; st.text = ''; st.hitC = null;
+      st.b = null; st.text = ''; st.hitC = null; st.kind = 'pts';
       setMsg('editMsg', '첫 점 X ' + nf(st.a.x - S.origin.x, 2) + ' Y ' + nf(st.a.y - S.origin.y, 2) + ' — 두 번째 점을 클릭하세요');
       render();
       return;
@@ -10966,6 +11369,7 @@
       pushUndo();
       var oa = V(a.x, a.y), ob = V(b.x, b.y);
       S.ents.push(prepEntity({ type: 'line', layer: 'MILLCAM', a: oa, b: ob, prims: [{ type: 'line', a: oa, b: ob }] }));
+      markDrawingChanged();
       var L = dist(a, b); S.lastDrawLen = Math.round(L * 100) / 100;
       S.lastPoint = ob;
       if (S.osnap) S.osnap = null;
@@ -10986,6 +11390,7 @@
       pushUndo();
       var cc = V(a.x, a.y);
       S.ents.push(prepEntity({ type: 'circle', layer: 'MILLCAM', c: cc, r: r, prims: [{ type: 'arc', c: cc, r: r, a0: 0, a1: TAU, ccw: true, full: true }] }));
+      markDrawingChanged();
       S.lastCircleDia = Math.round(r * 200) / 100;
       finishDrawMsg('원 Ø' + n1(r * 2) + ' 추가 (레이어 MILLCAM)');
     } else {
@@ -10994,6 +11399,7 @@
       pushUndo();
       var ent = buildPoly('MILLCAM', [V(x1, y1), V(x2, y1), V(x2, y2), V(x1, y2)], true);
       if (ent) S.ents.push(prepEntity(ent));
+      markDrawingChanged();
       S.lastRectW = Math.round((x2 - x1) * 100) / 100; S.lastRectH = Math.round((y2 - y1) * 100) / 100;
       finishDrawMsg('사각 ' + n1(x2 - x1) + ' × ' + n1(y2 - y1) + ' mm 추가 (레이어 MILLCAM)');
     }
@@ -11016,6 +11422,37 @@
       S._dpFresh = true;
       updateDrawPromptInfo(null);
       try { if (inp) { inp.focus(); inp.select(); } } catch (e) { }
+      return;
+    }
+    /* v0.6.12 : 필렛 R · 모따기 C · 회전 각도 — 같은 상단 입력 바에서 숫자+Enter */
+    if (kind === 'fillet' || kind === 'chamfer' || kind === 'rotate') {
+      if (kind === 'fillet') { if (title) title.textContent = '필렛 반지름 R'; if (unit) unit.textContent = 'mm'; if (inp) { inp.value = String(S.cadR); inp.placeholder = 'R mm'; } }
+      else if (kind === 'chamfer') { if (title) title.textContent = '모따기 거리 C'; if (unit) unit.textContent = 'mm'; if (inp) { inp.value = String(S.cadC); inp.placeholder = 'C mm'; } }
+      else { if (title) title.textContent = '회전 각도'; if (unit) unit.textContent = '°'; if (inp) { inp.value = String(S.cadAngle); inp.placeholder = '각도 °'; } }
+      S._dpFresh = true;
+      updateDrawPromptInfo(null);
+      try { if (inp) { inp.focus(); inp.select(); } } catch (e) { }
+      return;
+    }
+    /* v0.6.12 : 호 ARC · 이동/복사 · 대칭 — 단계별로 다음 입력을 받는 상단 입력 바 */
+    if (kind === 'arc' || kind === 'move' || kind === 'copy' || kind === 'mirror') {
+      var cA = S.cadArc || {};
+      if (kind === 'arc') {
+        if (title) title.textContent = !cA.a ? '호 시작점' : (!cA.b ? '호 끝점' : '호 위의 점');
+        if (unit) unit.textContent = (!cA.a || !cA.b) ? '0,0 / @50,0' : '클릭';
+        if (inp) { inp.value = ''; inp.placeholder = (!cA.a || !cA.b) ? '0,0 또는 @50,0' : '호 위의 점을 클릭'; }
+      } else if (kind === 'move' || kind === 'copy') {
+        if (title) title.textContent = !S.cadSel ? '① 옮길 객체 클릭' : (!S.cadBase ? '② 기준점' : '③ 목적점');
+        if (unit) unit.textContent = S.cadSel ? '0,0 / @50,0' : '클릭';
+        if (inp) { inp.value = ''; inp.placeholder = !S.cadSel ? '객체를 화면에서 클릭' : (!S.cadBase ? '0,0 또는 @50,0' : '@dx,dy 또는 클릭'); }
+      } else {
+        if (title) title.textContent = !S.cadSel ? '① 대칭할 객체 클릭' : (!S.cadAxisA ? '② 대칭축 점 1' : '③ 대칭축 점 2');
+        if (unit) unit.textContent = S.cadSel ? '0,0 / @50,0' : '클릭';
+        if (inp) { inp.value = ''; inp.placeholder = !S.cadSel ? '객체를 화면에서 클릭' : '대칭축 점 좌표 (0,0 / @50,0)'; }
+      }
+      S._dpFresh = false;
+      updateDrawPromptInfo(null);
+      try { if (inp && S.cadSel) inp.focus(); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { }
       return;
     }
     // v0.6.7 — [사각] 은 W × H 두 칸을 함께 보여 준다 (첫 점 없이 원점에서 1초 생성 / 첫 점 찍으면 그 점에서)
@@ -11070,6 +11507,12 @@
       info.textContent = '숫자 입력 + Enter → OFFSET 거리 ' + n1(offsetDistNow()) + 'mm · 또는 화면에서 대상 선·원·윤곽 클릭 → 띄울 쪽 클릭';
       return;
     }
+    if (S.drawPromptKind === 'fillet') { info.textContent = '반지름 R ' + n1(S.cadR) + 'mm · 숫자+Enter → R 저장 · 선 1 → 선 2 클릭 (코너를 둥근 원호로)'; return; }
+    if (S.drawPromptKind === 'chamfer') { info.textContent = '거리 C ' + n1(S.cadC) + 'mm · 숫자+Enter → C 저장 · 선 1 → 선 2 클릭 (코너를 사선으로)'; return; }
+    if (S.drawPromptKind === 'rotate') { info.textContent = (S.cadSel ? (S.cadBase ? '중심 잡힘 — 각도(°) 숫자+Enter (반시계 +)' : '객체 선택됨 — 회전 중심점 클릭 (또는 좌표+Enter)') : '먼저 회전할 객체를 클릭하세요') + ' · 현재 ' + n1(S.cadAngle) + '°'; return; }
+    if (S.drawPromptKind === 'arc') { var cAi = S.cadArc || {}; info.textContent = (!cAi.a ? '시작점 클릭 또는 좌표(0,0 · @50,0)+Enter' : (!cAi.b ? '끝점 클릭 또는 좌표+Enter' : '호가 지나는 호 위의 점을 클릭하면 3점 호가 완성됩니다')); return; }
+    if (S.drawPromptKind === 'move' || S.drawPromptKind === 'copy') { info.textContent = !S.cadSel ? '객체를 화면에서 클릭 → 기준점 → 목적점 (또는 좌표 입력)' : (!S.cadBase ? '기준점 클릭 또는 좌표(0,0 · @50,0)+Enter' : '목적점 클릭 또는 @dx,dy 입력+Enter'); return; }
+    if (S.drawPromptKind === 'mirror') { info.textContent = !S.cadSel ? '대칭 복사할 객체를 화면에서 클릭' : (!S.cadAxisA ? '대칭축 점 1 클릭 또는 좌표+Enter' : '대칭축 점 2 클릭 또는 좌표+Enter'); return; }
     if (S.drawPromptKind === 'rect') {
       if (!S.drawA) { info.textContent = '가로 W × 세로 H 입력 + Enter → 원점(0,0)에서 사각 즉시 생성 · 또는 화면 클릭·0,0 좌표로 첫 점'; return; }
       var rw = parseFloat($('drawPromptW') ? $('drawPromptW').value : ''), rh = parseFloat($('drawPromptH') ? $('drawPromptH').value : '');
@@ -11134,6 +11577,27 @@
       toast('OFFSET 거리 ' + n1(od) + 'mm — 대상 선·원·윤곽을 클릭한 뒤 띄울 쪽을 클릭하세요');
       return true;
     }
+    // 0-a) v0.6.12 — 필렛 R · 모따기 C · 회전 각도 (상단 입력 바 통일 · 숫자+Enter)
+    var pk12 = S.drawPromptKind;
+    if (pk12 === 'fillet' || pk12 === 'chamfer') {
+      var vv12 = parseFloat(raw.replace(',', '.'));
+      if (!fin(vv12) || vv12 <= 0) { toast((pk12 === 'fillet' ? '필렛 반지름 R' : '모따기 거리 C') + ' — 0보다 큰 숫자(mm)를 입력하세요'); return false; }
+      if (pk12 === 'fillet') S.cadR = vv12; else S.cadC = vv12;
+      if (inp) inp.value = String(vv12);
+      S._dpFresh = true;
+      updateCadModeHint(); updateDrawPromptInfo(null); render();
+      toast((pk12 === 'fillet' ? 'FILLET 반지름 R ' : 'CHAMFER 거리 C ') + n1(vv12) + 'mm — 이제 선 1 → 선 2 를 차례로 클릭하세요');
+      return { ok: true, value: vv12 };
+    }
+    if (pk12 === 'rotate') {
+      var av12 = parseFloat(raw.replace(',', '.'));
+      if (!fin(av12)) { toast('회전 각도(°)를 숫자로 입력하세요 — 예: 45 또는 -30'); return false; }
+      S.cadAngle = av12;
+      if (S.cadSel && S.cadBase) return applyRotateCad(av12);
+      toast('회전 각도 ' + n1(av12) + '° 저장 — 먼저 회전할 객체 → 회전 중심점을 차례로 클릭하세요');
+      return { ok: true, value: av12 };
+    }
+    if (pk12 === 'arc' || pk12 === 'move' || pk12 === 'copy' || pk12 === 'mirror') return cadCommitCoord(raw);
     // 0-b) v0.6.7 — [사각] W,H 즉시 생성 (예: 100,80 + Enter → 원점 (0,0)에서 100×80 사각)
     if (mode === 'rect' && raw.charAt(0) !== '@' && raw.indexOf(',') >= 0) {
       var wparts = raw.split(',');
@@ -11210,7 +11674,9 @@
     S.measure = { a: null, b: null, hit: null, text: '' };
     S.chips = []; S.rapidHit = false; S.rapidHitSeg = -1; S.rapidHitAt = null;
     stopPlay();
+    if (S.opFocusOpen) closeOpFocus();
     // 원점 (0,0) · 원소재 크기 입력값은 그대로 두고, v0.6.6 : 빈 바탕에서는 재료 박스·바이스 조를 숨긴다 (모눈 + 노란 원점만)
+    markDrawingChanged();
     S.origin = V(0, 0);
     if (S.stock) { S.stock.cx = 0; S.stock.cy = 0; S.stock.on = false; }
     S._blankStockHidden = true; S._manualStockEdit = false;
@@ -11339,6 +11805,7 @@
     pushUndo();
     var added = [];
     for (var k = 0; k < res.ents.length; k++) { var ne = prepEntity(res.ents[k]); S.ents.push(ne); added.push(ne); }
+    markDrawingChanged();
     S.offsetPick = null; S.offsetHover = null; S.sel = null; S.hover = null;
     rebuildLoops(); updateFileInfo(); updateStatus(); updateDrillInfo(); S.pathCache = null;
     var od = res.ents[0];
@@ -11469,6 +11936,7 @@
   }
   function finishTrim6(msg) {
     S.sel = null; S.hover = null; S.pathCache = null;
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); updateDrillInfo();
     setMsg('editMsg', '✂ TRIM — ' + msg + ' (Ctrl+Z 되돌리기)');
     toast('TRIM — ' + msg);
@@ -11631,6 +12099,7 @@
       S.ents.push(ent);
       created.push({ x: px, y: py, relX: px - S.origin.x, relY: py - S.origin.y, dia: holeDia, id: ent.id });
     }
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); updateDrillInfo(); S.pathCache = null;
     setMsg('editMsg', '◎ 원형 배열(PCD) — Ø' + n1(holeDia) + ' ' + count + '홀 · PCD Ø' + n1(pcdDia) + ' · 중심 X' + nf(cxRel, 1) + ' Y' + nf(cyRel, 1) + ' (Ctrl+Z 되돌리기)');
     toast('PCD 구멍 ' + count + '개 생성 — Ø' + n1(holeDia) + ' · PCD Ø' + n1(pcdDia));
@@ -11658,12 +12127,591 @@
         created.push({ relX: rx, relY: ry, x: ent.c.x, y: ent.c.y, dia: holeDia, id: ent.id });
       }
     }
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); updateDrillInfo(); S.pathCache = null;
     setMsg('editMsg', '▦ 격자 배열 — Ø' + n1(holeDia) + ' ' + cols + '×' + rows + ' = ' + (cols * rows) + '홀 · 간격 ' + n1(dx) + '×' + n1(dy) + ' (Ctrl+Z 되돌리기)');
     toast('격자 구멍 ' + (cols * rows) + '개 생성 — Ø' + n1(holeDia) + ' · ' + cols + '×' + rows);
     render();
     return { count: cols * rows, created: created, cols: cols, rows: rows };
   }
+
+  /* ============================================================
+     v0.6.12 — #7 공정 집중 모드 · 도면 변경(geomRev) · 도면↔가공 왕복 · 전문 2D CAD 도구
+     ============================================================ */
+  var OP_FOCUS_NAME = { face: '0 페이스', contour: '1 외곽', pocket: '2 포켓', boring: '3 보링', center: '4 센터드릴', drill: '5 드릴', tap: '6 탭', thread: '7 스레드', groove: '8 홈', chamfer: '9 모따기/면치' };
+  var OP_FOCUS_FLDS = { face: ['fldFace'], contour: ['fldContour'], pocket: ['fldPocket'], boring: ['fldBoring'], center: ['fldCenterPre'], drill: ['fldDrill'], tap: ['fldTap'], thread: ['fldThread'], groove: ['fldGroove'], chamfer: ['fldChamfer'] };
+  var CAD_EDIT_MODES = { arc: 1, extend: 1, fillet: 1, chamfer: 1, move: 1, copy: 1, mirror: 1, rotate: 1 };
+  function isCadEditMode(m) { return !!CAD_EDIT_MODES[m]; }
+  function isCadToolMode(m) { return isDrawShapeMode(m) || isCadEditMode(m); }
+  function opFocusKeyNow() { return (S.chipOp === 'center') ? 'center' : S.op; }
+  function focusMoveInto(el, target) {
+    if (!el || !target) return;
+    if (!S.opFocusOrig) S.opFocusOrig = {};
+    if (el.parentNode === target) return;
+    if (!S.opFocusOrig[el.id]) {
+      var ph = document.createComment('focus-ph');
+      el.parentNode.insertBefore(ph, el);
+      S.opFocusOrig[el.id] = ph;
+    }
+    target.appendChild(el);
+  }
+  function focusRestoreOne(el) {
+    if (!el || !S.opFocusOrig) return;
+    var ph = S.opFocusOrig[el.id];
+    if (!ph) return;
+    if (ph.parentNode) { ph.parentNode.insertBefore(el, ph); ph.parentNode.removeChild(ph); }
+    delete S.opFocusOrig[el.id];
+  }
+  function focusRestoreAll() {
+    var orig = S.opFocusOrig || {};
+    var keys = Object.keys(orig);
+    for (var i = 0; i < keys.length; i++) { var el = $(keys[i]); if (el) focusRestoreOne(el); }
+    S.opFocusOrig = {};
+  }
+  function updateOpFocusSum() {
+    var el = $('opFocusSum'); if (!el) return;
+    var nm = OP_FOCUS_NAME[S.opFocusKey] || '';
+    var ts = $('tsName') ? $('tsName').textContent : '';
+    var q = $('qSumMain') ? $('qSumMain').textContent : '';
+    el.textContent = (nm ? nm + ' · ' : '') + ts + (q && q !== '—' ? ' · ' + q : '');
+  }
+  function openOpFocus(opKey, opts) {
+    opts = opts || {};
+    if (S.activeTab !== 'cam') { S.activeTab = 'cam'; var pgs = document.querySelectorAll('.tab-page'); for (var pi0 = 0; pi0 < pgs.length; pi0++) pgs[pi0].classList.toggle('active', pgs[pi0].getAttribute('data-page') === 'cam'); var tb0 = document.querySelectorAll('#mainTabs .tab-btn'); for (var ti0 = 0; ti0 < tb0.length; ti0++) tb0[ti0].classList.toggle('active', tb0[ti0].getAttribute('data-tab') === 'cam'); resizeOne('cam', true); useTarget('cam'); }
+    var key = opKey || opFocusKeyNow();
+    if (!OP_FOCUS_NAME[key]) key = 'contour';
+    var ov = $('opFocus'); if (!ov) return false;
+    // 이전에 옮겼던 필드(공정 설정 창)는 먼저 제자리로
+    var prevFlds = (S._focusFldIds || []).slice();
+    for (var pi = 0; pi < prevFlds.length; pi++) { var pe = $(prevFlds[pi]); if (pe) focusRestoreOne(pe); }
+    S._focusFldIds = [];
+    S.opFocusOpen = true; S.opFocusKey = key;
+    focusMoveInto($('procBar'), $('opFocusProc'));
+    focusMoveInto($('opEditBar'), $('opFocusBars'));
+    focusMoveInto($('opDoneBar'), $('opFocusBars'));
+    focusMoveInto($('toolStrip'), $('opFocusTool'));
+    focusMoveInto($('quickBar'), $('opFocusSide'));
+    var ids = OP_FOCUS_FLDS[key] || [];
+    for (var i = 0; i < ids.length; i++) {
+      var f = $(ids[i]);
+      if (!f || f.hidden) continue;
+      focusMoveInto(f, $('opFocusFields'));
+      S._focusFldIds.push(f.id);
+    }
+    var nm = OP_FOCUS_NAME[key] || key;
+    var editIdx = (S.editOpIdx !== null && S.editOpIdx !== undefined && S.ops[S.editOpIdx]) ? S.editOpIdx : null;
+    if ($('opFocusTitle')) $('opFocusTitle').textContent = nm + (editIdx !== null ? (' — ' + opTitleText(S.ops[editIdx], editIdx) + ' 수정') : ' — 새 공정 설정');
+    if ($('opFocusSub')) $('opFocusSub').textContent = editIdx !== null ? '공정 트리에서 고른 공정을 집중 모드에서 수정합니다 — [✓ 확정] = 제자리 수정 반영 후 처음 화면 복귀' : '지금 고른 이 공정 설정만 큼직하게 — [✓ 확정]으로 경로를 만들고 처음 화면(공정 트리 + 2D/3D)으로 복귀';
+    updateOpFocusSum();
+    ov.classList.remove('hidden');
+    try { document.body.classList.add('focus-mode-on'); var tbx = $('toastBox'); if (tbx) tbx.classList.remove('show'); } catch (e0) { }
+    var fEls = $('opFocusFields'); if (fEls) fEls.scrollTop = 0;
+    var body = $('opFocusBody'); if (body) body.scrollTop = 0;
+    updateDirtyPathBadge();
+    return true;
+  }
+  function closeOpFocus(opts) {
+    opts = opts || {};
+    var ov = $('opFocus'); if (!ov) return false;
+    var wasOpen = S.opFocusOpen || !ov.classList.contains('hidden');
+    if (!wasOpen) return false;
+    focusRestoreAll();
+    S._focusFldIds = [];
+    ov.classList.add('hidden');
+    try { document.body.classList.remove('focus-mode-on'); } catch (e0) { }
+    S.opFocusOpen = false; S.opFocusKey = null;
+    updateDirtyPathBadge();
+    render();
+    return true;
+  }
+  function focusAutoCloseOnGenerate() { if (S.opFocusOpen) closeOpFocus(); }
+  function focusConfirm() {
+    if (!S.opFocusOpen) return { ok: false, reason: 'not-open' };
+    var editIdx = (S.editOpIdx !== null && S.editOpIdx !== undefined && S.ops[S.editOpIdx]) ? S.editOpIdx : null;
+    var ok = false;
+    try {
+      if (editIdx !== null) { ok = !!applyOpEdit(); }
+      else { var res = generate(); ok = !!(res && res.rec); }
+    } catch (e) { ok = false; }
+    if (ok) {
+      closeOpFocus();
+      toast('✓ 확정 — ' + (editIdx !== null ? '공정 수정을 반영했습니다' : '경로를 만들었습니다') + ' · 처음 화면(공정 트리 + 2D/3D 시뮬)으로 돌아왔습니다');
+    } else {
+      var why = $('opMsg') ? $('opMsg').textContent : '';
+      msgOp('⚠ 확정하지 못했습니다 — ' + (why || '윤곽 선택·공구·깊이를 확인하세요'), 'warn');
+    }
+    return { ok: ok, editIdx: editIdx };
+  }
+  function opFocusState() {
+    var ov = $('opFocus'); if (!ov) return { open: false };
+    var open = !ov.classList.contains('hidden');
+    var body = $('opFocusBody'), flds = $('opFocusFields');
+    var r = ov.getBoundingClientRect(), br = body ? body.getBoundingClientRect() : null, fr = flds ? flds.getBoundingClientRect() : null;
+    var btn = function (id) { var b = $(id); if (!b) return null; var q = b.getBoundingClientRect(); return { w: Math.round(q.width), h: Math.round(q.height), visible: q.width > 0 && q.height > 0 && q.bottom <= window.innerHeight + 1 && q.top >= 0 }; };
+    var visInputs = flds ? Array.prototype.filter.call(flds.querySelectorAll('input, select'), function (x) { return x.offsetParent !== null && x.type !== 'hidden'; }) : [];
+    var visLabels = flds ? Array.prototype.filter.call(flds.querySelectorAll('.field > label'), function (x) { return x.offsetParent !== null; }) : [];
+    var fsz = visInputs.map(function (x) { return parseFloat(getComputedStyle(x).fontSize) || 0; });
+    var lsz = visLabels.map(function (x) { return parseFloat(getComputedStyle(x).fontSize) || 0; });
+    var fgrid = flds ? flds.querySelector('.op-fields:not([hidden])') : null;
+    if (!fgrid && flds && flds.firstElementChild && flds.firstElementChild.classList && flds.firstElementChild.classList.contains('op-fields')) fgrid = flds.firstElementChild;
+    var cols = 0;
+    if (fgrid) { var gtc = getComputedStyle(fgrid).gridTemplateColumns || ''; if (gtc === 'none') cols = 1; else cols = gtc.split(' ').filter(function (x) { return x && x !== 'none'; }).length; }
+    var clipped = 0;
+    if (fr) { for (var i = 0; i < visInputs.length; i++) { var ir = visInputs[i].getBoundingClientRect(); if (ir.bottom > fr.bottom + 1 || ir.right > fr.right + 1 || ir.top < fr.top - 1) clipped++; } }
+    return {
+      open: open, key: S.opFocusKey, title: $('opFocusTitle') ? $('opFocusTitle').textContent : '', sub: $('opFocusSub') ? $('opFocusSub').textContent : '', sum: $('opFocusSum') ? $('opFocusSum').textContent : '',
+      rect: { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom) },
+      ovScrollH: ov.scrollHeight, ovClientH: ov.clientHeight, bodyScrollH: body ? body.scrollHeight : 0, bodyClientH: body ? body.clientHeight : 0,
+      fldsScrollH: flds ? flds.scrollHeight : 0, fldsClientH: flds ? flds.clientHeight : 0,
+      noScroll: ov.scrollHeight <= ov.clientHeight + 1 && (!body || body.scrollHeight <= body.clientHeight + 1) && (!flds || flds.scrollHeight <= flds.clientHeight + 1),
+      cols: cols, inputs: visInputs.length, labels: visLabels.length, clipped: clipped,
+      minInputFont: fsz.length ? Math.min.apply(null, fsz) : 0, maxInputFont: fsz.length ? Math.max.apply(null, fsz) : 0,
+      minLabelFont: lsz.length ? Math.min.apply(null, lsz) : 0,
+      confirm: btn('btnFocusConfirm'), cancel: btn('btnFocusCancel'), closeX: btn('btnFocusCloseX'),
+      fields: S._focusFldIds ? S._focusFldIds.slice() : [],
+      inPageCam: !!(document.getElementById('pageCam') && document.getElementById('pageCam').contains(ov)),
+      procBarInFocus: !!(document.getElementById('opFocusProc') && document.getElementById('opFocusProc').contains(document.getElementById('procBar'))),
+      treeVisible: (function () { var t = document.getElementById('opTreePanel'); if (!t) return false; var q = t.getBoundingClientRect(); return q.width > 0 && q.height > 0; })()
+    };
+  }
+  function opFocusTrace() { return { open: S.opFocusOpen, key: S.opFocusKey, origKeys: Object.keys(S.opFocusOrig || {}).length, fldIds: (S._focusFldIds || []).slice() }; }
+  function goDrawFromCam() {
+    if (S.opFocusOpen) closeOpFocus();
+    if (S.mode && S.mode !== 'select') setMode('select');
+    showTab('draw');
+    toast('📐 도면 수정 — 고친 뒤 아래 [✓ 수정 완료 → 가공으로 넘어가기] 버튼으로 가공에 바로 돌아옵니다');
+    return true;
+  }
+  function markDrawingChanged() {
+    S.geomRev = (S.geomRev || 0) + 1;
+    S.pathCache = null; S.d3 = null; S.d3rev = (S.d3rev || 0) + 1;
+    updateDirtyPathBadge();
+    return S.geomRev;
+  }
+  function opsDirtyCount() {
+    var n = 0, r = S.geomRev || 0;
+    for (var i = 0; i < S.ops.length; i++) { var o = S.ops[i]; if (o.geomRev === undefined || o.geomRev === null) continue; if (o.geomRev !== r) n++; }
+    return n;
+  }
+  function updateDirtyPathBadge() {
+    var b = $('dirtyPathBadge'); if (!b) return 0;
+    var n = opsDirtyCount();
+    b.classList.toggle('hidden', n === 0);
+    b.setAttribute('data-count', String(n));
+    b.setAttribute('data-text', '도면 변경됨 — 경로 다시 계산');
+    if ($('dirtyPathTxt')) $('dirtyPathTxt').textContent = '도면 변경됨 — 경로 다시 계산' + (n > 0 ? ' (' + n + '개 공정)' : '');
+    return n;
+  }
+  function dirtyPathState() {
+    var b = $('dirtyPathBadge'); if (!b) return null;
+    var r = b.getBoundingClientRect();
+    return { hidden: b.classList.contains('hidden'), count: opsDirtyCount(), text: b.textContent, dataCount: b.getAttribute('data-count'), geomRev: S.geomRev || 0, rect: { w: Math.round(r.width), h: Math.round(r.height) } };
+  }
+  function finishDrawToCam() {
+    if (S.mode && S.mode !== 'select') setMode('select');
+    S.drawA = null; S.tmp = null; S.chainArmed = false; hideDrawPrompt();
+    if (S.opFocusOpen) closeOpFocus();
+    var shown = showStockFromBlank();
+    var dirtyN = opsDirtyCount();
+    showTab('cam');
+    if (shown) { try { fitViewCam(); } catch (e0) { } toast('새 도면 크기에 맞춰 재료·바이스를 다시 표시했습니다'); }
+    if (dirtyN > 0) {
+      msgOp('⚠ 도면이 변경되었습니다 — 기존 공정 ' + dirtyN + '개가 옛 도면 기준입니다. 2D 화면 위 [도면 변경됨 — 경로 다시 계산] 배지의 [↻ 경로 다시 계산]을 누르면 바뀐 도면으로 모두 다시 계산합니다.', 'warn');
+      toast('도면이 바뀌었습니다 — [⚠ 도면 변경됨 — 경로 다시 계산] 배지에서 [↻ 경로 다시 계산]을 누르세요');
+    }
+    updateDirtyPathBadge(); render();
+    return { dirty: dirtyN, shown: shown, tab: S.activeTab };
+  }
+  function refreshHolePicksCurrent() {
+    for (var i = 0; i < (S.holePicks || []).length; i++) {
+      var hp = S.holePicks[i];
+      if (hp.entId === null || hp.entId === undefined) continue;
+      for (var j = 0; j < S.ents.length; j++) { var e = S.ents[j]; if (e.id === hp.entId && e.type === 'circle') { hp.x = e.c.x; hp.y = e.c.y; hp.dia = roundDia(e.r * 2); break; } }
+    }
+  }
+  function findLoopForOpRecalc(op) {
+    var lk = op.loopKeySaved || op.loopKey;
+    if (lk) { for (var li = 0; li < S.loops.length; li++) if (loopKey(S.loops[li]) === lk) return S.loops[li]; }
+    var best = null, bd = Infinity;
+    if (op.loopW && op.loopH) {
+      for (var i = 0; i < S.loops.length; i++) {
+        var L = S.loops[i];
+        if (Math.abs(L.w - op.loopW) > 0.8 || Math.abs(L.h - op.loopH) > 0.8) continue;
+        var cx = (L.bbox.minX + L.bbox.maxX) / 2, cy = (L.bbox.minY + L.bbox.maxY) / 2;
+        var d = (op.loopCx !== null && op.loopCx !== undefined) ? Math.hypot(cx - op.loopCx, cy - op.loopCy) : 0;
+        if (d < bd) { bd = d; best = L; }
+      }
+    }
+    return best;
+  }
+  function recalcDirtyPaths(silent) {
+    var r = S.geomRev || 0;
+    var todo = [];
+    for (var i = 0; i < S.ops.length; i++) { var o = S.ops[i]; if (o.geomRev !== undefined && o.geomRev !== null && o.geomRev !== r) todo.push(i); }
+    if (!todo.length) { updateDirtyPathBadge(); if (!silent) toast('다시 계산할 공정이 없습니다 — 이미 최신 도면 기준입니다'); return { ok: true, count: 0, failed: 0, fails: [], left: 0 }; }
+    if (S.play.playing) stopPlay();
+    var savedSelOp = S.selOp, savedEdit = S.editOpIdx;
+    var okN = 0, failN = 0, fails = [];
+    for (var k = 0; k < todo.length; k++) {
+      var idx = todo[k], op = S.ops[idx];
+      if (!op) continue;
+      var wasDone = op.done === true, wasVis = op.visible, wasDoneAt = op.doneAt;
+      if (op.type === 'center') setOp('center', 'center'); else setOp(op.type);
+      restoreFormSnapshot(op, true);
+      if (op.type === 'contour' || op.type === 'pocket' || op.type === 'chamfer' || op.type === 'slot') S.sel = findLoopForOpRecalc(op);
+      if (opIsHoleType(op) || (op.type === 'chamfer' && op.chamferMode)) { loadHolesFromOp(op); refreshHolePicksCurrent(); updateHoleUI(); }
+      var okOne = false;
+      try {
+        if (op.type === 'center') { genCenterPre(null, idx); okOne = !!(S.ops[idx] && S.ops[idx].geomRev === r); }
+        else { var gres = generate({ replaceIdx: idx }); okOne = !!(gres && gres.rec); }
+      } catch (e) { okOne = false; }
+      if (okOne && S.ops[idx]) {
+        var nr = S.ops[idx];
+        nr.done = wasDone; nr.doneAt = wasDoneAt; nr.visible = (wasVis === undefined ? true : wasVis);
+        nr.geomRev = r;
+        okN++;
+      } else { failN++; fails.push(idx + 1); }
+    }
+    S.selOp = (savedSelOp !== null && savedSelOp !== undefined && savedSelOp < S.ops.length) ? savedSelOp : null;
+    S.editOpIdx = (savedEdit !== null && savedEdit !== undefined && S.ops[savedEdit]) ? savedEdit : null;
+    if (S.editOpIdx !== null) { S.selOp = S.editOpIdx; }
+    S.pathCache = null; S.d3 = null; S.d3rev = (S.d3rev || 0) + 1;
+    resetPlay(); renderOps(); updateOpEditBar(); updateStatus(); updateCutInfos(); render();
+    if (typeof renderQuickEdit === 'function') renderQuickEdit(true);
+    var left = updateDirtyPathBadge();
+    saveWorkspace();
+    if (!silent) {
+      if (okN) toast('↻ 경로 다시 계산 완료 — ' + okN + '개 공정을 바뀐 도면으로 다시 계산했습니다' + (failN ? (' · 실패 ' + failN + '개(' + fails.join(', ') + '번)') : ''));
+      else toast('경로를 다시 계산하지 못했습니다 — 공정 ' + fails.join(', ') + '번의 윤곽·구멍을 확인하세요');
+    }
+    return { ok: failN === 0, count: okN, failed: failN, fails: fails, left: left };
+  }
+
+  /* ---------- v0.6.12 : 전문 2D CAD 도구 — 호 · 연장 · 필렛 · 모따기 · 이동 · 복사 · 대칭 · 회전 ---------- */
+  function findEntById(id) { for (var i = 0; i < S.ents.length; i++) if (S.ents[i].id === id) return S.ents[i]; return null; }
+  function arcFrom3Points(A, B, C) {
+    var ax = A.x, ay = A.y, bx = B.x, by = B.y, cx = C.x, cy = C.y;
+    var d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    if (Math.abs(d) < 1e-9) return null;
+    var a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+    var ox = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d;
+    var oy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+    var O = V(ox, oy), r = dist(O, A);
+    if (!fin(r) || r < 1e-6) return null;
+    var angA = Math.atan2(ay - oy, ax - ox), angB = Math.atan2(by - oy, bx - ox), angC = Math.atan2(cy - oy, cx - ox);
+    var ccwAB = normAng(angB - angA), ccwAC = normAng(angC - angA);
+    var ccw = ccwAC < ccwAB - 1e-9;
+    return { c: O, r: r, a0: angA, a1: angB, ccw: ccw };
+  }
+  function cadArcPoint(pt) {
+    if (!S.cadArc) S.cadArc = { a: null, b: null };
+    var A = S.cadArc;
+    if (!A.a) {
+      A.a = V(pt.x, pt.y); S.lastPoint = A.a;
+      setMsg('editMsg', '⌒ 호 ARC — 시작점 X ' + nf(A.a.x - S.origin.x, 2) + ' Y ' + nf(A.a.y - S.origin.y, 2) + ' · 다음: 끝점 클릭 (또는 좌표+Enter) · Esc 취소');
+      showDrawPrompt('arc'); updateCadModeHint(); render();
+      return { ok: true, step: 1 };
+    }
+    if (!A.b) {
+      if (dist(A.a, pt) < 1e-6) { toast('시작점과 다른 점을 찍으세요'); return { ok: false }; }
+      A.b = V(pt.x, pt.y); S.lastPoint = A.b;
+      setMsg('editMsg', '⌒ 호 ARC — 끝점 X ' + nf(A.b.x - S.origin.x, 2) + ' Y ' + nf(A.b.y - S.origin.y, 2) + ' · 다음: 호가 지나는 호 위의 점을 클릭 · Esc 취소');
+      showDrawPrompt('arc'); updateCadModeHint(); render();
+      return { ok: true, step: 2 };
+    }
+    var arc = arcFrom3Points(A.a, A.b, pt);
+    if (!arc) { toast('세 점이 한 직선입니다 — 호를 만들 수 없습니다'); return { ok: false, reason: 'collinear' }; }
+    pushUndo();
+    var e = prepEntity({ type: 'arc', layer: 'MILLCAM', c: V(arc.c.x, arc.c.y), r: arc.r, a0: arc.a0, a1: arc.a1, prims: [{ type: 'arc', c: V(arc.c.x, arc.c.y), r: arc.r, a0: arc.a0, a1: arc.a1, ccw: arc.ccw, full: false }] });
+    S.ents.push(e);
+    S.cadArc = { a: null, b: null };
+    finishCadEdit('⌒ 호 ARC 추가 — R' + n1(arc.r) + ' · Ø' + n1(arc.r * 2) + ' · ' + nf(arcSweep(e.prims[0]) * R2D, 1) + '°');
+    return { ok: true, id: e.id, c: { x: arc.c.x, y: arc.c.y }, r: arc.r, ccw: arc.ccw };
+  }
+  function extendRayToOthers(O, E, skipEntId) {
+    var L = dist(O, E); if (L < 1e-9) return null;
+    var d = unit(sub(E, O));
+    var best = null, bestS = Infinity;
+    for (var i = 0; i < S.ents.length; i++) {
+      var e = S.ents[i];
+      if (e.kind !== 'geom' || !e.prims || e.id === skipEntId) continue;
+      for (var j = 0; j < e.prims.length; j++) {
+        var q = e.prims[j];
+        if (q.type === 'line') {
+          var vx = q.b.x - q.a.x, vy = q.b.y - q.a.y;
+          var den = d.x * vy - d.y * vx;
+          if (Math.abs(den) < 1e-12) continue;
+          var wx = q.a.x - O.x, wy = q.a.y - O.y;
+          var s = (wx * vy - wy * vx) / den;
+          var t = (wx * d.y - wy * d.x) / den;
+          if (t < -1e-6 || t > 1 + 1e-6) continue;
+          if (s > L + 1e-4 && s < bestS) { bestS = s; best = V(O.x + d.x * s, O.y + d.y * s); }
+        } else {
+          var fx = O.x - q.c.x, fy = O.y - q.c.y;
+          var bq = fx * d.x + fy * d.y;
+          var cq = fx * fx + fy * fy - q.r * q.r;
+          var disc = bq * bq - cq;
+          if (disc < -1e-7) continue;
+          disc = Math.max(0, disc);
+          var sq = Math.sqrt(disc);
+          var roots = [-bq - sq, -bq + sq];
+          for (var k = 0; k < roots.length; k++) {
+            var ss = roots[k];
+            if (ss <= L + 1e-4 || ss >= bestS) continue;
+            var pt = V(O.x + d.x * ss, O.y + d.y * ss);
+            if (!q.full && !primOnPoint6(q, pt, 0.03)) continue;
+            bestS = ss; best = pt;
+          }
+        }
+      }
+    }
+    if (!best) return null;
+    return { s: bestS, pt: best };
+  }
+  function cadExtendAt(w) {
+    var hit = hitTest(w, 12);
+    if (!hit || hit.kind !== 'geom') { toast('늘릴 선을 클릭하세요'); return { ok: false, reason: 'no-hit' }; }
+    if (hit.type === 'line') {
+      var a = hit.a || (hit.prims[0] && hit.prims[0].a), b = hit.b || (hit.prims[0] && hit.prims[0].b);
+      if (!a || !b) { toast('늘릴 수 없는 선입니다'); return { ok: false, reason: 'bad-line' }; }
+      var nearA = dist(w, a) <= dist(w, b);
+      var E = nearA ? a : b, O = nearA ? b : a;
+      var res = extendRayToOthers(O, E, hit.id);
+      if (!res) { toast('늘릴 교차 경계가 없습니다 — 다른 선·원·호와 만나는 방향이어야 합니다'); return { ok: false, reason: 'no-int' }; }
+      pushUndo();
+      if (nearA) setLineEnds6(hit, V(res.pt.x, res.pt.y), V(O.x, O.y)); else setLineEnds6(hit, V(O.x, O.y), V(res.pt.x, res.pt.y));
+      finishCadEdit('↗ 연장 EXTEND — 선을 ' + n1(res.s) + 'mm 로 늘렸습니다');
+      return { ok: true, id: hit.id, to: { x: res.pt.x, y: res.pt.y }, len: res.s };
+    }
+    if (hit.type === 'poly' && hit.prims && hit.prims.length) {
+      var bi = -1, bd = Infinity;
+      for (var i = 0; i < hit.prims.length; i++) { if (hit.prims[i].type !== 'line') continue; var dd = ptSegDist(w, hit.prims[i].a, hit.prims[i].b); if (dd < bd) { bd = dd; bi = i; } }
+      if (bi < 0) { toast('폴리선의 직선 구간만 연장할 수 있습니다'); return { ok: false, reason: 'no-line' }; }
+      var pr = hit.prims[bi];
+      var nearA2 = dist(w, pr.a) <= dist(w, pr.b);
+      var isEnd = (bi === 0 && nearA2) || (bi === hit.prims.length - 1 && !nearA2);
+      if (hit.closed || !isEnd) { toast('폴리선은 열린 끝 구간만 연장할 수 있습니다 — 끝 구간의 바깥쪽을 클릭하세요'); return { ok: false, reason: 'not-end' }; }
+      var E2 = nearA2 ? pr.a : pr.b, O2 = nearA2 ? pr.b : pr.a;
+      var res2 = extendRayToOthers(O2, E2, hit.id);
+      if (!res2) { toast('늘릴 교차 경계가 없습니다'); return { ok: false, reason: 'no-int' }; }
+      pushUndo();
+      if (nearA2) pr.a = V(res2.pt.x, res2.pt.y); else pr.b = V(res2.pt.x, res2.pt.y);
+      if (hit.pts && hit.pts.length) { if (bi === 0 && nearA2) hit.pts[0] = V(pr.a.x, pr.a.y); else hit.pts[hit.pts.length - 1] = V(pr.b.x, pr.b.y); }
+      finishCadEdit('↗ 연장 EXTEND — 폴리선 구간을 ' + n1(res2.s) + 'mm 로 늘렸습니다');
+      return { ok: true, id: hit.id, to: { x: res2.pt.x, y: res2.pt.y }, len: res2.s };
+    }
+    toast('선(또는 열린 폴리선)만 연장할 수 있습니다');
+    return { ok: false, reason: 'unsupported' };
+  }
+  function cadRoundClick(w) {
+    var m = S.mode;
+    var hit = hitTest(w, 12);
+    if (!hit || hit.kind !== 'geom' || hit.type !== 'line') { toast((m === 'fillet' ? '필렛' : '모따기') + ' — 직선 2개를 차례로 클릭하세요'); return { ok: false, reason: 'no-line' }; }
+    if (!S.cadFirst) {
+      S.cadFirst = hit.id;
+      setMsg('editMsg', (m === 'fillet' ? '◜ FILLET R ' + n1(S.cadR) : '◿ CHAMFER C ' + n1(S.cadC)) + 'mm — 첫 번째 선 선택됨 · 이어 줄 두 번째 선을 클릭하세요 (Esc 취소)');
+      updateCadModeHint(); render();
+      return { ok: true, step: 1, id: hit.id };
+    }
+    if (hit.id === S.cadFirst) { toast('같은 선입니다 — 다른 두 번째 선을 클릭하세요'); return { ok: false, reason: 'same' }; }
+    var e1 = findEntById(S.cadFirst);
+    if (!e1) { S.cadFirst = null; toast('첫 번째 선이 사라졌습니다 — 다시 클릭하세요'); return { ok: false }; }
+    return applyCadRound(e1, hit, m === 'chamfer');
+  }
+  function applyCadRound(e1, e2, isChamfer) {
+    var a1 = e1.a || (e1.prims[0] && e1.prims[0].a), b1 = e1.b || (e1.prims[0] && e1.prims[0].b);
+    var a2 = e2.a || (e2.prims[0] && e2.prims[0].a), b2 = e2.b || (e2.prims[0] && e2.prims[0].b);
+    if (!a1 || !b1 || !a2 || !b2) { toast('직선 2개만 ' + (isChamfer ? '모따기' : '필렛') + '할 수 있습니다'); return { ok: false, reason: 'bad-line' }; }
+    var P = lineLineInt(a1, b1, a2, b2);
+    if (!P || !fin(P.x) || !fin(P.y)) { toast('두 선이 평행합니다 — ' + (isChamfer ? '모따기' : '필렛') + '을 할 수 없습니다'); S.cadFirst = null; return { ok: false, reason: 'parallel' }; }
+    var farA1 = dist(a1, P) >= dist(b1, P), farA2 = dist(a2, P) >= dist(b2, P);
+    var k1 = farA1 ? a1 : b1, k2 = farA2 ? a2 : b2;
+    var len1 = dist(P, k1), len2 = dist(P, k2);
+    if (len1 < 1e-6 || len2 < 1e-6) { toast('두 선이 한 점에서 만나 각도가 없습니다'); S.cadFirst = null; return { ok: false, reason: 'zero' }; }
+    var u1 = unit(sub(k1, P)), u2 = unit(sub(k2, P));
+    var th = Math.acos(clamp(dot(u1, u2), -1, 1));
+    if (th < 1e-3 || th > Math.PI - 1e-3) { toast('두 선이 일직선입니다 — ' + (isChamfer ? '모따기' : '필렛') + '을 할 수 없습니다'); S.cadFirst = null; return { ok: false, reason: 'collinear' }; }
+    var val = isChamfer ? S.cadC : S.cadR;
+    if (!(val > 0) || !fin(val)) { toast('0보다 큰 값을 입력하세요'); return { ok: false, reason: 'value' }; }
+    var t, maxV;
+    if (isChamfer) { t = val; maxV = Math.min(len1, len2); }
+    else { var tanH = Math.tan(th / 2); t = val / tanH; maxV = Math.min(len1, len2) * tanH; }
+    if (t >= Math.min(len1, len2) - 1e-4) { toast((isChamfer ? 'C ' + n1(val) + 'mm' : 'R ' + n1(val) + 'mm') + ' 가 너무 큽니다 — 이 코너의 최대 값은 약 ' + n1(Math.floor(maxV * 10) / 10) + 'mm 입니다'); S.cadFirst = null; return { ok: false, reason: 'too-big', max: maxV }; }
+    var T1 = add(P, mul(u1, t)), T2 = add(P, mul(u2, t));
+    pushUndo();
+    if (farA1) setLineEnds6(e1, V(T1.x, T1.y), V(k1.x, k1.y)); else setLineEnds6(e1, V(k1.x, k1.y), V(T1.x, T1.y));
+    if (farA2) setLineEnds6(e2, V(T2.x, T2.y), V(k2.x, k2.y)); else setLineEnds6(e2, V(k2.x, k2.y), V(T2.x, T2.y));
+    var newId = null, out = { ok: true, kind: '' };
+    if (isChamfer) {
+      var le = prepEntity({ type: 'line', layer: 'MILLCAM', a: V(T1.x, T1.y), b: V(T2.x, T2.y), prims: [{ type: 'line', a: V(T1.x, T1.y), b: V(T2.x, T2.y) }] });
+      S.ents.push(le); newId = le.id; out.kind = 'line'; out.c = val;
+      finishCadEdit('◿ 모따기 CHAMFER C' + n1(val) + ' — 두 선을 ' + n1(t) + 'mm 자르고 사선을 넣었습니다');
+    } else {
+      var bis = unit(add(u1, u2));
+      var O = add(P, mul(bis, val / Math.sin(th / 2)));
+      var aT1 = Math.atan2(T1.y - O.y, T1.x - O.x), aT2 = Math.atan2(T2.y - O.y, T2.x - O.x);
+      var ccwF = normAng(aT2 - aT1) <= Math.PI;
+      var ae = prepEntity({ type: 'arc', layer: 'MILLCAM', c: V(O.x, O.y), r: val, a0: aT1, a1: aT2, prims: [{ type: 'arc', c: V(O.x, O.y), r: val, a0: aT1, a1: aT2, ccw: ccwF, full: false }] });
+      S.ents.push(ae); newId = ae.id; out.kind = 'arc'; out.r = val; out.cx = O.x; out.cy = O.y;
+      finishCadEdit('◜ 필렛 FILLET R' + n1(val) + ' — 코너를 반지름 ' + n1(val) + 'mm 원호로 둥글게 했습니다');
+    }
+    out.id = newId;
+    return out;
+  }
+  function mapPrimByFn(pr, fn, flipCcw) {
+    if (!pr) return;
+    if (pr.type === 'line') { var na = fn(pr.a), nb = fn(pr.b); pr.a = V(na.x, na.y); pr.b = V(nb.x, nb.y); return; }
+    var c0 = pr.c, q0p = arcPt(c0, pr.r, pr.a0), q1p = arcPt(c0, pr.r, pr.a1);
+    var nc = fn(c0);
+    pr.c = V(nc.x, nc.y);
+    if (pr.full) { pr.a0 = 0; pr.a1 = TAU; pr.ccw = true; return; }
+    var n0 = fn(q0p), n1p = fn(q1p);
+    pr.a0 = Math.atan2(n0.y - nc.y, n0.x - nc.x);
+    pr.a1 = Math.atan2(n1p.y - nc.y, n1p.x - nc.x);
+    if (flipCcw) pr.ccw = !pr.ccw;
+  }
+  function transformEntByFn(e, fn, flipCcw) {
+    if (!e) return;
+    if (e.type === 'line' && e.a && e.b) { var a = fn(e.a), b = fn(e.b); e.a = V(a.x, a.y); e.b = V(b.x, b.y); }
+    if ((e.type === 'circle' || e.type === 'arc') && e.c) { var c = fn(e.c); e.c = V(c.x, c.y); }
+    if (e.type === 'poly' && e.pts && e.pts.length) e.pts = e.pts.map(function (p) { var q = fn(p); return V(q.x, q.y); });
+    if (e.prims) for (var i = 0; i < e.prims.length; i++) mapPrimByFn(e.prims[i], fn, flipCcw);
+  }
+  function applyTranslateCad(dx, dy, isCopy) {
+    if (!fin(dx) || !fin(dy) || (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9)) { toast('이동 거리가 0입니다 — 다른 점을 클릭하세요'); return { ok: false, reason: 'zero' }; }
+    var e = findEntById(S.cadSel);
+    if (!e) { S.cadSel = null; toast('객체를 찾지 못했습니다 — 다시 클릭하세요'); return { ok: false }; }
+    var fn = function (p) { return V(p.x + dx, p.y + dy); };
+    pushUndo();
+    var outId = e.id;
+    if (isCopy) {
+      var clone = JSON.parse(JSON.stringify(e));
+      clone.id = undefined; clone.kind = undefined;
+      transformEntByFn(clone, fn, false);
+      clone = prepEntity(clone);
+      S.ents.push(clone); outId = clone.id;
+      finishCadEdit('⧉ 복사 COPY — ΔX ' + n1(dx) + ' · ΔY ' + n1(dy) + 'mm (원본 유지)');
+    } else {
+      transformEntByFn(e, fn, false);
+      finishCadEdit('✥ 이동 MOVE — ΔX ' + n1(dx) + ' · ΔY ' + n1(dy) + 'mm');
+    }
+    return { ok: true, id: outId, dx: dx, dy: dy, copy: !!isCopy };
+  }
+  function applyMirrorCad(F, G) {
+    if (!F || !G || dist(F, G) < 1e-6) { toast('대칭축의 두 점이 같은 곳입니다 — 다른 점을 클릭하세요'); return { ok: false, reason: 'zero' }; }
+    var e = findEntById(S.cadSel);
+    if (!e) { S.cadSel = null; toast('객체를 찾지 못했습니다 — 다시 클릭하세요'); return { ok: false }; }
+    var u = unit(sub(G, F));
+    var fn = function (p) { var vx = p.x - F.x, vy = p.y - F.y; var k = vx * u.x + vy * u.y; var fx = F.x + u.x * k, fy = F.y + u.y * k; return V(2 * fx - p.x, 2 * fy - p.y); };
+    pushUndo();
+    var clone = JSON.parse(JSON.stringify(e));
+    clone.id = undefined; clone.kind = undefined;
+    transformEntByFn(clone, fn, true);
+    clone = prepEntity(clone);
+    S.ents.push(clone);
+    var ang = Math.atan2(G.y - F.y, G.x - F.x) * R2D;
+    finishCadEdit('⇋ 대칭 MIRROR — 축 ' + nf(ang, 1) + '° 기준 대칭 복사 (원본 유지)');
+    return { ok: true, id: clone.id, axisDeg: ang };
+  }
+  function applyRotateCad(deg) {
+    if (!fin(deg)) { toast('회전 각도를 숫자로 입력하세요 — 예: 45'); return { ok: false }; }
+    var e = findEntById(S.cadSel);
+    if (!e || !S.cadBase) { toast('먼저 객체 → 회전 중심점을 차례로 클릭하세요'); return { ok: false }; }
+    var rad = deg * D2R, c0 = S.cadBase, cs = Math.cos(rad), sn = Math.sin(rad);
+    var fn = function (p) { var vx = p.x - c0.x, vy = p.y - c0.y; return V(c0.x + vx * cs - vy * sn, c0.y + vx * sn + vy * cs); };
+    pushUndo();
+    transformEntByFn(e, fn, false);
+    finishCadEdit('⟳ 회전 ROTATE — 중심 X ' + nf(c0.x - S.origin.x, 1) + ' Y ' + nf(c0.y - S.origin.y, 1) + ' 기준 ' + nf(deg, 1) + '° 회전');
+    return { ok: true, id: e.id, deg: deg };
+  }
+  function cadTransformClick(sp, w) {
+    var m = S.mode;
+    if (!S.cadSel) {
+      var hit = hitTest(w, 12);
+      if (!hit || hit.kind !== 'geom') { toast('옮길 객체(선·원·호·윤곽)를 클릭하세요'); return { ok: false, reason: 'no-hit' }; }
+      S.cadSel = hit.id; S.cadBase = null; S.cadAxisA = null; S.hover = hit;
+      setMsg('editMsg', ({ move: '✥ 이동 MOVE', copy: '⧉ 복사 COPY', mirror: '⇋ 대칭 MIRROR', rotate: '⟳ 회전 ROTATE' }[m]) + ' — 객체 선택됨(' + hit.type + ') · ' + (m === 'mirror' ? '대칭축 점 1을 클릭하세요' : (m === 'rotate' ? '회전 중심점을 클릭하세요' : '기준점을 클릭하세요')) + ' (Esc 취소)');
+      updateCadModeHint(); showDrawPrompt(m); render();
+      return { ok: true, step: 'select', id: hit.id };
+    }
+    if (m === 'mirror') {
+      if (!S.cadAxisA) { S.cadAxisA = V(sp.x, sp.y); S.lastPoint = S.cadAxisA; setMsg('editMsg', '⇋ 대칭 MIRROR — 대칭축 점 1 잡힘 · 대칭축 점 2를 클릭하세요'); showDrawPrompt(m); updateCadModeHint(); render(); return { ok: true, step: 'axis1' }; }
+      return applyMirrorCad(S.cadAxisA, sp);
+    }
+    if (!S.cadBase) { S.cadBase = V(sp.x, sp.y); S.lastPoint = S.cadBase; showDrawPrompt(m); updateCadModeHint(); render(); return { ok: true, step: 'base' }; }
+    if (m === 'rotate') {
+      var angDeg = Math.atan2(sp.y - S.cadBase.y, sp.x - S.cadBase.x) * 180 / Math.PI;
+      return applyRotateCad(angDeg);
+    }
+    return applyTranslateCad(sp.x - S.cadBase.x, sp.y - S.cadBase.y, m === 'copy');
+  }
+  function cadToolClick(p, w) {
+    var m = S.mode;
+    if (m === 'arc') { return cadArcPoint(snapPoint(w, 14) || w); }
+    if (m === 'extend') { return cadExtendAt(w); }
+    if (m === 'fillet' || m === 'chamfer') { return cadRoundClick(w); }
+    if (m === 'move' || m === 'copy' || m === 'mirror' || m === 'rotate') { var sp = snapPoint(w, 14) || w; return cadTransformClick(sp, w); }
+    return null;
+  }
+  function cadClickWorld(pt) {
+    var w = V(pt.x, pt.y);
+    if (S.mode === 'arc') return cadArcPoint(V(pt.x, pt.y));
+    if (S.mode === 'extend') return cadExtendAt(w);
+    if (S.mode === 'fillet' || S.mode === 'chamfer') return cadRoundClick(w);
+    if (S.mode === 'move' || S.mode === 'copy' || S.mode === 'mirror' || S.mode === 'rotate') { var sp = snapPoint(w, 14) || w; return cadTransformClick(sp, w); }
+    return null;
+  }
+  function cadCommitCoord(raw) {
+    var mode = S.mode;
+    var s0 = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!s0) { toast('좌표 또는 숫자를 입력하세요'); return false; }
+    if (s0.charAt(0) !== '@' && s0.indexOf(',') < 0) {
+      var vv = parseFloat(s0.replace(',', '.'));
+      if (mode === 'rotate' && fin(vv)) { S.cadAngle = vv; if (S.cadSel && S.cadBase) return applyRotateCad(vv); toast('회전 각도 ' + n1(vv) + '° 저장 — 객체 → 회전 중심점을 먼저 클릭하세요'); return { ok: true, value: vv }; }
+      toast(mode === 'mirror' ? '대칭축 점은 "0,0" 또는 "@50,0" 처럼 좌표(콤마)로 입력하세요' : '좌표를 입력하세요 — 예: 0,0 (절대) 또는 @50,0 (상대)');
+      return false;
+    }
+    var cd = parseCoordEntry(s0);
+    if (!cd) { toast('좌표를 읽지 못했습니다 — 예: 0,0 또는 @50,0'); return false; }
+    var base = S.lastPoint || S.origin;
+    if (mode === 'arc') base = (S.cadArc && S.cadArc.b) || (S.cadArc && S.cadArc.a) || S.lastPoint || S.origin;
+    else if (S.cadBase) base = S.cadBase;
+    else if (mode === 'mirror' && S.cadAxisA) base = S.cadAxisA;
+    var pt = cd.abs ? V(S.origin.x + cd.x, S.origin.y + cd.y) : V(base.x + cd.dx, base.y + cd.dy);
+    if (!fin(pt.x) || !fin(pt.y)) { toast('좌표를 읽지 못했습니다 — 예: 0,0 또는 @50,0'); return false; }
+    if (mode === 'arc') return cadArcPoint(pt);
+    if (mode === 'move' || mode === 'copy') {
+      if (!S.cadSel) { toast('먼저 옮길 객체를 클릭하세요'); return false; }
+      if (!S.cadBase) { S.cadBase = pt; S.lastPoint = pt; showDrawPrompt(mode); updateCadModeHint(); render(); return { ok: true, step: 'base' }; }
+      return applyTranslateCad(pt.x - S.cadBase.x, pt.y - S.cadBase.y, mode === 'copy');
+    }
+    if (mode === 'mirror') {
+      if (!S.cadSel) { toast('먼저 대칭할 객체를 클릭하세요'); return false; }
+      if (!S.cadAxisA) { S.cadAxisA = pt; S.lastPoint = pt; showDrawPrompt(mode); updateCadModeHint(); render(); return { ok: true, step: 'axis1' }; }
+      return applyMirrorCad(S.cadAxisA, pt);
+    }
+    if (mode === 'rotate') {
+      if (!S.cadSel) { toast('먼저 회전할 객체를 클릭하세요'); return false; }
+      if (!S.cadBase) { S.cadBase = pt; S.lastPoint = pt; showDrawPrompt(mode); updateCadModeHint(); render(); return { ok: true, step: 'center' }; }
+      var angDeg = Math.atan2(pt.y - S.cadBase.y, pt.x - S.cadBase.x) * 180 / Math.PI;
+      return applyRotateCad(angDeg);
+    }
+    return false;
+  }
+  function finishCadEdit(msg) {
+    S.sel = null; S.hover = null;
+    S.cadSel = null; S.cadBase = null; S.cadFirst = null; S.cadAxisA = null;
+    rebuildLoops(); updateFileInfo(); updateStatus(); updateDrillInfo();
+    markDrawingChanged();
+    if (S.osnap) S.osnap = null;
+    S.pathCache = null;
+    setMsg('editMsg', msg + ' — Ctrl+Z 되돌리기 · 계속하려면 화면 클릭');
+    toast(msg);
+    updateCadModeHint();
+    if (isCadToolMode(S.mode) && S.mode !== 'extend') showDrawPrompt(S.mode);
+    render();
+  }
+  function measureState() { var m = S.measure || {}; return { text: m.text || '', done: !!m.done, kind: m.kind || null, a: m.a ? { x: m.a.x, y: m.a.y } : null, b: m.b ? { x: m.b.x, y: m.b.y } : null }; }
 
   /* ---------- 편집 ---------- */
   function pushUndo() {
@@ -11685,6 +12733,7 @@
     nextId = st.nextId || nextId;
     S.origin = V(st.origin.x, st.origin.y);
     S.sel = null; S.hover = null; S.pathCache = null; S.tmp = null; S.drawA = null;
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); updateOriginInfo(); renderOps(); updateDrillInfo();
     render();
     toast('되돌렸습니다');
@@ -11697,6 +12746,7 @@
     S.hover = null;
     S.sel = null;
     S.pathCache = null;
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); updateDrillInfo(); render();
     setMsg('editMsg', '1개 지움 — [↩ 되돌리기] 또는 Ctrl+Z 로 되살릴 수 있습니다');
   }
@@ -11715,6 +12765,7 @@
       return !junk;
     });
     S.sel = null; S.hover = null; S.pathCache = null;
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); render();
     if (n) { toast(n + '개 정리했습니다 — ↩ 되돌리기로 복구'); setMsg('editMsg', '치수·해치·문자·보조선 ' + n + '개를 지웠습니다'); }
     else toast('지울 치수·해치·보조선이 없습니다');
@@ -11742,6 +12793,7 @@
     }
     S.ents = out;
     S.sel = null; S.hover = null; S.pathCache = null;
+    markDrawingChanged();
     rebuildLoops(); updateFileInfo(); updateStatus(); render();
     toast(n ? '블록 ' + n + '개를 낱개 선으로 분해했습니다' : '분해할 블록이 없습니다');
   }
@@ -11754,6 +12806,7 @@
       S.view.ty = S.anchor.y + S.origin.y * S.view.scale;
     }
     S.ops = []; S.pathCache = null;
+    updateDirtyPathBadge();
     updateOriginInfo(); updateStatus(); renderOps(); render();
   }
 
@@ -11769,6 +12822,7 @@
     S.origin = o;
     fitWithOrigin();
     S.ops = []; S.pathCache = null;
+    updateDirtyPathBadge();
     updateOriginInfo(); updateStatus(); renderOps(); render();
     var names = { ll: '좌하단', lr: '우하단', ul: '좌상단', c: '중앙' };
     toast('원점을 도면 ' + names[kind] + '에 맞췄습니다 (X ' + nf(o.x, 1) + ', Y ' + nf(o.y, 1) + ')');
@@ -11968,6 +13022,7 @@
     S.origin = s2w(S.anchor, S.view);
     exactSnapOrigin();
     S.ops = []; S.pathCache = null;
+    markDrawingChanged();
     S.placing = false; S.placeView = null; S.placeBase = null; S.placeSnap = null;
     $('placeHint').classList.add('hidden');
     S.mode = 'select';
@@ -11996,6 +13051,8 @@
       if (e.key === 'Escape') e.target.blur();
       return;
     }
+    /* v0.6.12 : 공정 집중 모드 — Esc = 저장하지 않고 처음 화면(공정 트리 + 2D/3D)으로 닫기 */
+    if (e.key === 'Escape' && S.opFocusOpen && S.activeTab === 'cam') { closeOpFocus(); toast('닫기 — 처음 화면으로 돌아왔습니다'); return; }
     if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'z') {
       e.preventDefault();
       /* v0.6.10 — [⚙️ 가공] 탭에서는 Ctrl+Z = 잘못 찍은 선택 한 단계 되돌리기(뒤돌아가기) */
@@ -12039,7 +13096,7 @@
   function onDrawTypeCapture(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // v0.6.7 : [⇥ 간격 OFFSET] 도 상단 입력 바에 바로 숫자 타이핑
-    if (S.activeTab !== 'draw' || !(isDrawShapeMode(S.mode) || S.mode === 'offset') || S.placing) return;
+    if (S.activeTab !== 'draw' || !(isDrawShapeMode(S.mode) || S.mode === 'offset' || isCadEditMode(S.mode)) || S.placing) return;
     var inp = $('drawPromptInput'), bar = $('drawPrompt');
     if (!inp || !bar) return;
     var ae = document.activeElement;
@@ -14115,6 +15172,8 @@
     S._doneSnap = null;
     updatePathToggleUI(); updateOpEditBar(); renderOps(); renderQuickEdit(true); render();
     if (!silent) toast((idx + 1) + '번 공정 선택 — ' + opTitleText(op, idx) + (qeOpenPref() ? ' · 빠른 편집 카드가 열렸습니다 (깊이·ap·ae·공구·RPM·F → [↻ 바로 반영])' : ' · 빠른 편집 ▸ 을 누르면 펼쳐집니다 (공정 트리는 그대로 넓게 유지)'));
+    /* v0.6.12 #7 : 공정 트리에서 공정을 클릭해 편집할 때도 집중 모드 — [✓ 확정] = 제자리 수정 반영 후 홈 복귀 */
+    if (!silent) openOpFocus((op.type === 'center') ? 'center' : op.type, { edit: true });
   }
   function applyOpEdit() {
     if (S.editOpIdx === null || S.editOpIdx === undefined || !S.ops[S.editOpIdx]) { toast('수정할 공정을 공정 트리에서 먼저 선택하세요'); return false; }
@@ -14529,6 +15588,7 @@
   }
   function showTab(name) {
     if (name !== 'draw' && name !== 'cam' && name !== 'data') name = 'draw';
+    if (name !== 'cam' && S.opFocusOpen) closeOpFocus();
     S.activeTab = name;
     if (name === 'cam' && S.mode && S.mode !== 'select' && typeof setMode === 'function') setMode('select');
     var pages = document.querySelectorAll('.tab-page');
@@ -14540,6 +15600,7 @@
     resizeOne(name, true);
     useTarget(name);
     updateViewToggleLabels();
+    if (name === 'cam') updateDirtyPathBadge();
     render();
     if (window.innerWidth <= 980) { try { window.scrollTo(0, 0); } catch (e1) { } }
   }
@@ -14664,11 +15725,14 @@
     for (var i0 = 0; i0 < mb.length; i0++) {
       (function (btn) { btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); }); })(mb[i0]);
     }
-    if ($('btnToCam')) $('btnToCam').addEventListener('click', function () {
-      var shown = showStockFromBlank();
-      showTab('cam');
-      if (shown) { try { fitViewCam(); } catch (e0) { } toast('새 도면 크기에 맞춰 재료·바이스를 다시 표시했습니다'); }
-    });
+    if ($('btnToCam')) $('btnToCam').addEventListener('click', function () { finishDrawToCam(); });
+    /* v0.6.12 : 도면↔가공 큰 버튼 왕복 · 공정 집중 모드 [✓ 확정] / [✕ 취소·닫기] · 도면 변경 배지 [↻ 경로 다시 계산] */
+    if ($('btnGoDrawEdit')) $('btnGoDrawEdit').addEventListener('click', function () { goDrawFromCam(); });
+    if ($('btnGoDrawEditFocus')) $('btnGoDrawEditFocus').addEventListener('click', function () { var w = S.opFocusOpen; goDrawFromCam(); });
+    if ($('btnFocusConfirm')) $('btnFocusConfirm').addEventListener('click', function () { focusConfirm(); });
+    if ($('btnFocusCancel')) $('btnFocusCancel').addEventListener('click', function () { var w = S.opFocusOpen; closeOpFocus(); if (w) toast('✕ 취소 — 저장하지 않고 처음 화면으로 돌아왔습니다'); });
+    if ($('btnFocusCloseX')) $('btnFocusCloseX').addEventListener('click', function () { var w = S.opFocusOpen; closeOpFocus(); if (w) toast('닫기 — 처음 화면으로 돌아왔습니다'); });
+    if ($('btnRecalcPaths')) $('btnRecalcPaths').addEventListener('click', function () { recalcDirtyPaths(false); });
 
     // 파일
     $('fileInput').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; loadFile(f); e.target.value = ''; });
@@ -14861,7 +15925,7 @@
           var op = btn.getAttribute('data-op');
           // v0.6.8 : 위 공정 탭([0 페이스] [1 외곽] …)을 누르면 새 공정 고르기 모드로 — 아무리 앞에 있던 공정을 보고 있었어도 그 공정을 덮어쓰지 않는다
           if (S.editOpIdx !== null && S.editOpIdx !== undefined) { S.editOpIdx = null; updateOpEditBar(); }
-          if (op === 'center') { setOp('center', 'center'); msgOp('4번 센터드릴 — 드릴/탭 설정 아래 [◎ 센터드릴 선행 생성] 버튼을 누르세요', ''); return; }
+          if (op === 'center') { setOp('center', 'center'); msgOp('4번 센터드릴 — 드릴/탭 설정 아래 [◎ 센터드릴 선행 생성] 버튼을 누르세요', ''); openOpFocus('center'); return; }
           if (op === 'face') { var t00 = toolByNo(0); if (t00) applyToolToOp(t00, true); }
           setOp(op);
           // v0.4 : 이 공정 유형으로 생성된 경로가 있으면 마지막 경로를 하이라이트
@@ -14872,6 +15936,8 @@
           }
           S.selOp = found >= 0 ? found : null;
           renderOps(); render(); updatePathToggleUI();
+          /* v0.6.12 #7 : 공정 번호 탭을 열면 그 공정만 큰 글씨 · 가로 2~3열 · 한 화면 노스크롤 [공정 집중 모드] 로 */
+          openOpFocus(op);
           if (S.pickAlways !== false) openToolPick(op);
         });
       })(ot[q]);
@@ -15461,7 +16527,7 @@
     var now = new Date();
     var dt = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     var sb = stockBounds();
-    var h = '<h1>밀캠 (MillCAM) v0.6.11 작업 보고서 — VIEWMAKE</h1>';
+    var h = '<h1>밀캠 (MillCAM) v0.6.12 작업 보고서 — VIEWMAKE</h1>';
     h += '<p>작성 ' + dt + ' · 도면 ' + esc(S.fileName || ('샘플' + (S.sampleNo || 1))) + ' · 소재 ' + esc($('matSel') ? $('matSel').value : '') + ' · 원소재 ' + (sb ? (sb.shape === 'round' ? ('원형 환봉 Ø' + n1(sb.r * 2) + '×H' + n1(sb.h)) : ('사각 ' + n1(sb.x1 - sb.x0) + '×' + n1(sb.y1 - sb.y0) + '×H' + n1(sb.h))) : '—') + ' · 원점 X' + nf(S.origin.x, 2) + ' Y' + nf(S.origin.y, 2) + '</p>';
     h += '<p>G코드 출력 범위: ' + (scR === 'done' ? ('<b>마무리(완료)된 공정만</b> — ' + incR.length + '개 출력 / 전체 ' + S.ops.length + '개') : ('전체 공정 ' + S.ops.length + '개')) + '</p>';
     h += '<table><tr><th>#</th><th>공구</th><th>공정</th><th>내용</th><th>이동</th></tr>';
@@ -16348,6 +17414,8 @@
     if ($('toolStripCv') && t) drawToolCanvas($('toolStripCv'), t, { mini: true, w: 54, h: 54 });
     var mat = $('matSel').value, m = MATSF[mat] || MATSF.S45C, kk = KIND_SF[kind] || KIND_SF.flat;
     if ($('vcOut')) $('vcOut').value = 'Vc ' + n1(m.vc * kk.vc) + ' m/min · fz ' + (m.fz * kk.fz).toFixed(3) + ' mm/z';
+    /* v0.6.12 : 공정 집중 모드 요약 문구도 공구 변경을 바로 따라간다 */
+    if (S.opFocusOpen) updateOpFocusSum();
   }
 
   /* ---------- 공구 적용 ---------- */
@@ -17013,7 +18081,7 @@
 
   // 테스트 · 외부 확인용
   window.MILLCAM = {
-    version: 'v0.6.11',
+    version: 'v0.6.12',
     S: S,
     tools: function () { return S.tools; },
     toolByNo: toolByNo,
@@ -17147,6 +18215,17 @@
     gcodeScopeState: gcodeScopeState, setGcodeScope: setGcodeScope, refreshGcode: function () { return refreshDataTab(); },
     gcodeScopeOps: function (sc) { return gcodeScopeOps(sc).map(function (x) { return x.idx; }); },
     invalidateGcode: invalidateGcode, gcodeText: function () { return GCODE; }, noGcodeToastMsg: noGcodeToastMsg,
+    /* v0.6.12 : #7 공정 집중 모드 · 도면↔가공 왕복 · 도면 변경 배지 · 전문 2D CAD 도구 */
+    openOpFocus: function (op) { return openOpFocus(op); }, closeOpFocus: closeOpFocus, focusConfirm: focusConfirm, focusState: opFocusState, focusTrace: opFocusTrace,
+    goDrawFromCam: goDrawFromCam, finishDrawToCam: finishDrawToCam,
+    dirtyState: dirtyPathState, recalcDirtyPaths: recalcDirtyPaths, markDrawingChanged: markDrawingChanged, opsDirtyCount: opsDirtyCount,
+    cadClickWorld: cadClickWorld, cadArcPoint: function (pt) { return cadArcPoint(V(pt.x, pt.y)); },
+    clickWorld: function (pt) { useTarget('draw'); handleClick(w2s(V(pt.x, pt.y))); },
+    cadArcFrom3: function (a, b, c) { var r = arcFrom3Points(V(a.x, a.y), V(b.x, b.y), V(c.x, c.y)); return r ? { cx: r.c.x, cy: r.c.y, r: r.r, ccw: r.ccw } : null; },
+    cadSetR: function (v) { S.cadR = v; if ($('drawPromptInput') && S.drawPromptKind === 'fillet') $('drawPromptInput').value = String(v); updateCadModeHint(); updateDrawPromptInfo(null); return S.cadR; },
+    cadSetC: function (v) { S.cadC = v; if ($('drawPromptInput') && S.drawPromptKind === 'chamfer') $('drawPromptInput').value = String(v); updateCadModeHint(); updateDrawPromptInfo(null); return S.cadC; },
+    cadState: function () { return { mode: S.mode, r: S.cadR, c: S.cadC, angle: S.cadAngle, sel: S.cadSel, first: S.cadFirst, base: S.cadBase ? { x: S.cadBase.x, y: S.cadBase.y } : null, axisA: S.cadAxisA ? { x: S.cadAxisA.x, y: S.cadAxisA.y } : null, arc: S.cadArc ? { a: S.cadArc.a, b: S.cadArc.b } : null, modeChip: $('modeChip') ? $('modeChip').textContent : '', hint: $('cadModeHint') ? $('cadModeHint').textContent : '' }; },
+    measureState: measureState,
     hchWarn: hchWarnInfo, hchSvgInfo: function () { var el = $('hchSvg'); return el ? { dia: el.getAttribute('data-dia'), c: el.getAttribute('data-c'), z: el.getAttribute('data-z'), angle: el.getAttribute('data-angle'), warn: el.getAttribute('data-warn') || '', redZones: el.querySelectorAll('.ch-red-zone').length, html: el.innerHTML } : null; },
     syncHoleChamferFromC: syncHoleChamferFromC, syncHoleChamferFromZ: syncHoleChamferFromZ, convertHoleGroupToInner: convertHoleGroupToInner,
     osnap: function () { return S.osnap ? { type: S.osnap.type, label: S.osnap.label, x: S.osnap.x, y: S.osnap.y } : null; },
