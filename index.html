@@ -3,7 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>밀캠 (MillCAM) v0.6.17 — 3D 스냅샷 캐시 · 2D 경로 오프스크린 캐시 · 회전/재생 렉 제로 · [✓ 완료] 3D 박제·잠금/[수정] · 3 헬리컬(C/B) · 열린 선(오픈 체인) 외곽 · VIEWMAKE</title>
+<title>밀캠 (MillCAM) v0.6.17 — 3D 스냅샷 캐시 · 2D 경로 오프스크린 캐시 · 회전/재생 렉 제로 · [✓ 완료] 3D 박제·잠금/[수정] · 3 헬리컬(C/B) · 열린 선(오픈 체인) 외곽 · VIEWMAKE | MillCAM — Free CNC CAM &amp; G-code Generator (DXF to Fanuc G-code)</title>
+<!-- v0.6.17-i18n : 영어권 CNC/CAM 검색용 메타 (외부 URL 없음 · 완전 오프라인 유지) -->
+<meta name="description" content="MillCAM is a free browser-based CNC CAM and G-code generator for milling: load a DXF drawing, set stock and origin, then generate toolpaths for face milling, contour, pocket, helical counterbore, center drill, drilling, tapping, thread milling, slot/groove, chamfer and 3D simulation, and export Fanuc (MCT) G-code. Works offline, no sign-up. For simulation &amp; reference only. Always verify G-code, clearances, and feeds with a dry-run before machining. Use at your own risk. All third-party trademarks (e.g., FANUC, Mastercam) belong to their respective owners. Not affiliated.">
+<meta name="keywords" content="CNC CAM, free CAM software, G-code generator, DXF to G-code, Fanuc G-code, MCT, milling, contour, pocket, drilling, tapping, chamfer, toolpath simulator, offline CAM, MillCAM, VIEWMAKE">
+<meta name="author" content="VIEWMAKE">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VIEWMAKE MillCAM">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="MillCAM — Free CNC CAM &amp; G-code Generator (DXF → Fanuc G-code)">
+<meta property="og:description" content="Free browser-based CNC CAM for milling: DXF → contour, pocket, drilling, tapping, chamfer toolpaths → Fanuc G-code, with 3D simulation. Works offline. For simulation &amp; reference only — always verify G-code, clearances, and feeds with a dry-run before machining. Use at your own risk. All third-party trademarks (e.g., FANUC, Mastercam) belong to their respective owners. Not affiliated.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MillCAM — Free CNC CAM &amp; G-code Generator">
+<meta name="twitter:description" content="DXF → toolpaths → Fanuc G-code with 3D simulation. Free, offline, no sign-up. For simulation &amp; reference only; verify with a dry-run before machining.">
 <style>
   :root {
     --bg: #0f1216;
@@ -1581,6 +1595,44 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
 .op-tree-row.op-locked .ott-name { color: #bfe3ff; }
 /* v0.6.17 : 열린 선 옵션 행은 열린 선을 골랐을 때만 보인다 */
 .op-fields .field[hidden] { display: none !important; }
+
+/* ===== v0.6.17-i18n : KR / EN 언어 전환 토글 + EN 전용 면책/도움말 ===== */
+.lang-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); flex: 0 0 auto; }
+.lang-btn { min-height: 28px; min-width: 30px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: #9fb0c4; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; cursor: pointer; }
+.lang-btn:hover { color: #eef2f6; }
+.lang-btn.active { background: var(--accent); color: #1a1400; }
+.lang-btn:active { transform: scale(.97); }
+.i18n-en-only { display: none !important; }
+html[lang="en"] .i18n-en-only { display: block !important; }
+html[lang="en"] #helpModal > .modal-card > .help-step,
+html[lang="en"] #helpModal > .modal-card > .modal-note { display: none !important; }
+html[lang="en"] .help-en .help-step { display: flex; }
+html[lang="en"] .help-en .modal-note { display: block; }
+@media (max-width: 980px) {
+  .app-hdr .lang-btn { min-height: 24px; min-width: 26px; padding: 0 6px; font-size: 10px; }
+}
+
+/* EN 모드 미세 조정 (ko 화면에는 영향 없음) */
+html[lang="en"] .h1-en { display: none; }
+html[lang="en"] .hdr-chips { gap: 2px; }
+html[lang="en"] .hdr-chips .run-phase, html[lang="en"] .hdr-chips .run-dir { padding: 1px 6px; font-size: 10.5px; }
+html[lang="en"] .hdr-actions { gap: 5px; }
+html[lang="en"] .app-hdr .hdr-btn { padding: 0 9px; }
+html[lang="en"] .app-hdr .pill { padding: 4px 8px; font-size: 11px; }
+html[lang="en"] .app-hdr .save-chip { padding: 0 8px; font-size: 10.5px; }
+@media (max-width: 1400px) {
+  html[lang="en"] .app-hdr .hdr-chk { display: none; }
+  html[lang="en"] .app-hdr .save-chip { display: none; }
+  html[lang="en"] .app-hdr .hdr-btn { padding: 0 8px; font-size: 11px; }
+  html[lang="en"] .app-hdr .pill { padding: 3px 7px; font-size: 10.5px; }
+}
+/* EN 은 단어가 길어 말줄임 대신 줄바꿈 허용 (넘침·잘림 방지) */
+html[lang="en"] .tm-preset b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.08; font-size: 9.5px; }
+html[lang="en"] .tm-preset { height: auto; min-height: 34px; }
+html[lang="en"] .ott-tool { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+html[lang="en"] .data-row .d-lbl { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+html[lang="en"] .opt-sum { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+@media (min-width: 981px) { html[lang="en"] .op-focus-sum { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; } }
 </style>
 </head>
 <body>
@@ -1606,6 +1658,7 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
     <label class="hdr-chk" title="왼쪽 파란 [▲ 위 / ▼ 아래 / ↓ 끝] 스크롤 버튼을 다시 보이게 합니다 (기본 숨김 · 마우스 휠이 되는 분은 그대로 두세요)"><input type="checkbox" id="chkFloatArrows"><span>↕ 스크롤</span></label>
     <button class="hdr-btn" id="btnToolModalHdr" type="button">🧰 공구</button>
     <button class="hdr-btn" id="btnHelp" type="button">❓ 사용법</button>
+    <div class="lang-toggle" id="langToggle" role="group" aria-label="Language · 언어" data-lang="ko"><button type="button" class="lang-btn active" id="btnLangKo" data-lang="ko" aria-pressed="true" title="한국어">KR</button><button type="button" class="lang-btn" id="btnLangEn" data-lang="en" aria-pressed="false" title="English">EN</button></div>
     <div class="pill"><span class="led" id="statusLed"></span><span id="statusText">도면 없음</span></div>
   </div>
 </header>
@@ -2734,6 +2787,8 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       </div>
       <div class="ws-save-info" id="wsSaveInfo">—</div>
       <div class="modal-note">※ 본 G코드는 참고용 1차 확인 자료입니다. 실제 가공 전 원점·공구장·드라이런/싱글 블록 확인 필수 — VIEWMAKE<br>📱 휴대폰에서는 코드 창을 <b>길게 눌러 전체 선택 → 복사</b>하세요 (복사 버튼이 막혀도 코드 선택은 항상 가능합니다).</div>
+      <!-- v0.6.17-i18n : EN 모드 전용 해외 공개용 면책 고지 2줄 (ko 모드에서는 숨김 · 기존 한국어 면책 문구는 그대로) -->
+      <div class="modal-note i18n-en-only" id="i18nDisclaimerEn" lang="en"><b>Disclaimer</b> — <span id="i18nDisclaimerEn1">For simulation &amp; reference only. Always verify G-code, clearances, and feeds with a dry-run before machining. Use at your own risk.</span><br><span id="i18nDisclaimerEn2">All third-party trademarks (e.g., FANUC, Mastercam) belong to their respective owners. Not affiliated.</span></div>
     </aside>
     <div class="data-right-col">
     <section class="panel canvas-panel data-code-panel" id="pnlDataCode">
@@ -3005,6 +3060,13 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
       <small>오른쪽 <b>공정 트리</b>에서 공정을 클릭하면 그 공정의 설정이 왼쪽에 불러와지고, <b>[↻ 이 공정 수정 반영]</b>으로 제자리 수정합니다. 👁 표시 · ▲▼ 순서 · ▶ 그 공정만 재생 · × 삭제. <b>[전체 재생 | 선택 공정만]</b>과 재생 중 큰 <b>실시간 공정 배지</b>로 지금 어떤 공정을 깎는지 바로 보입니다. <b>[↺ 기본값 리셋]</b>은 현재 공정을 안전 기본값으로 되돌립니다. 2D 의 S/E 마커는 끌어서 소재 밖 먼 곳으로도 옮길 수 있고, 4 센터·5 드릴·6 탭·7 스레드의 <b>[🎯 구멍 위치 찍기]</b>는 원 중심에 정확히 스냅하며, <b>[수동형]</b>은 찍은 구멍만 그대로·<b>[자동형]</b>은 같은 지름 원을 한 번에 고릅니다(초록 링·번호 = 찍음, 회색 점선 = 안 찍음). <b>[6 탭]</b>의 <b>센터→밑구멍 드릴→탭 한 묶음</b> 체크로 같은 구멍 좌표 3공정을 한 번에 만들고, 공정 트리 <b>[🧰 공구별 묶기]</b>로 공구 교체를 최소화하며, <b>[1 외곽] 겹침 거리(오버랩)</b>로 시작·끝 이음 자국을 없앱니다. <b>v0.6.3</b>: <b>[⚙ 경로 생성]</b>은 같은 공정이 있으면 중복으로 쌓지 않고 최신 설정으로 갱신하고, 정말 별도 패스는 <b>[＋ 새 공정 추가]</b>로 만듭니다. 공정 트리에서 공정을 클릭하면 <b>⚡ 빠른 편집 카드</b>(총 가공 깊이·한 번에 먹이는 양(깊이 ap)·한 번에 옆으로 깎는 폭(ae)·공구·RPM·F → <b>[↻ 바로 반영]</b>)가 열리고, <b>[✓ 이 공정 완료]</b>를 누르면 확정 저장·완료 경로 자동 숨김·자동 저장(localStorage)까지 한 번에 됩니다. 2D 구멍 찍기는 원이 끊긴 <b>원호(ARC)</b>도 중심 십자선 ⊕ 으로 스냅하고, <b>[🔍 선택 공정 확대]</b>로 선택 공정만 꽉 차게 확대하며 3D는 우클릭/Shift 드래그 패닝·두 손가락 핀치를 지원합니다. 맨 위 <b>이동 안전 높이 R·초기점 안전 높이 Z</b>는 접히지 않게 항상 보이고(기본 R5·Z50), <b>[9 모따기]</b>는 90° 챔퍼 정석(Z=윗면−(C+여유), XY ±(여유+팁/2))과 실시간 단면 SVG·<b>🕳 구멍 입구 면치 자동 생성</b>을 제공합니다. <b>v0.6.4</b>: 공정 트리에는 <b>1·2·3… 공정 목록만</b> 깔끔하게 두고, <b>생성된 공정 요약·[🧰 공구별 묶기]·공구 사용 칩</b>은 <b>[데이터]</b> 탭 아래 공간으로 옮겼습니다. 구멍 찍기는 작은 원(Ø4.2 등)이 큰 원·원호에 가려지지 않으며, <b>Ctrl+클릭</b>으로 서로 다른 지름의 구멍을 지우지 않고 하나씩 더하거나 뺄 수 있습니다. 소재 두께보다 깊으면 빨간 충돌 경고 대신 <b>ℹ️ 관통 가공</b> 안내 배지로 알려 줍니다. <b>v0.6.5</b>: <b>[1 외곽]</b> 선택 윤곽에 굵은 <b>체인 화살표</b>(초록 진행 방향 CW/CCW + 주황/마젠타 깎는 쪽 안쪽·바깥쪽)를 그리고 <b>[자동 | 외경(바깥) | 내경(안쪽)]</b>으로 방향·보정을 1클릭 강제합니다(외경 하향 CW/G02 · 내경 하향 CCW/G03). <b>[9 면치]</b>는 <b>[외경 면치]·[내경 면치]·[홀 면치]</b> 큰 버튼 3개로 나뉘고, 기본 <b>C1.0</b> · <b>① 옵셋 → ② 깊이 Z → ③ 면치 C</b> 양방향 계산 · <b>60/90/120°</b> · 좌우 반전 45° 단면도 · 빨간 간섭 경고 + <b>[🛡 안전 값으로 자동 맞춤]</b>, <b>[홀 면치]</b>는 구멍 단면도 <b>Z↔C</b>(90° Z=−(R+C)) · <b>Ø별 자동 선별</b> 일괄 G82 · 큰 구멍 <b>[→ 내경 면치로 전환]</b>을 제공합니다. <b>[0 페이스]</b>는 <b>지그재그 · 한 방향(단방향) · 외곽→안쪽 나선</b> 패턴과 X가로/Y세로 · 시작 방향(위→아래/아래→위 · 좌→우/우→좌)을 고르며 실시간 미리보기로 보여 줍니다. <b>v0.6.6</b>: <b>[0 페이스]</b>는 원형 환봉이면 <b>원형 나선 · 동심원(G02/G03)</b>으로 둥근 경계만 따라 빈 허공 없이 깎습니다. <b>[1 외곽] 다단 방식</b>은 <b>① 매 단 들어서 진입(R 복귀·리드 인/아웃)</b> vs <b>② 연속 나선(램프)</b>(안 들고 한 바퀴 돌며 다음 단까지 매끈하게 하강 — 시간 절약·진입 자국 없음)을 고릅니다. <b>[공구 변경]</b> 창은 공정에 맞는 공구만 보여 주는 <b>[추천 공구만 | 전체 보기]</b> 토글 + <b>일반 드릴 Ø1~13(대응 탭 규격 병기)</b> · <b>티드릴/U-드릴 Ø14~50</b> 빠른 규격 + <b>Ø 직접 입력(6.5 등)</b>을 제공합니다. <b>[✓ 이 공정 완료]</b> 뒤에는 완료 배너가 뜨고 같은 설정으로 <b>[＋ 새 공정 추가]</b>를 누르면 한 번 더 눌러야 추가됩니다. <b>[📄 새 도면 (빈 바탕)]</b>은 재료·바이스를 숨기고 모눈과 원점만 보여 주다가, 도면을 그리고 재료 편집·자동 맞춤·[가공으로 넘어가기]를 누르면 새 도면에 맞춰 재료·바이스를 다시 보여 줍니다. 그리기 중에는 캔버스 어디서나 키보드로 <b>0,0 → @100,0 → @0,50</b>처럼 바로 타이핑해 Enter로 잇고, 선은 <b>Esc/우클릭</b> 전까지 연속으로 이어집니다. <b>v0.6.13</b>: <b>페이스 끝 Z 자동 연동</b> — 공정 목록에 페이스 공정이 있고 끝 Z가 음수(예: 0 → -1)면, 그 다음에 만드는 외곽·포켓·보링·드릴·탭·센터드릴·장공·홈·모떠기·스레드 공정의 <b>깎기 시작 높이(기본 0)와 총 가공 깊이 끝 Z</b>에 페이스 끝 Z를 자동 반영합니다(페이스 0 → -1 + 총 가공 깊이 6 = <b>Z-1 → Z-7</b>). [⚙️ 가공] 패널의 <b>페이스 끝 Z 자동 반영</b> 배지·토글로 켜고 끌 수 있으며, 페이스 공정이 없거나 끄면 기존과 같이 Z0 기준입니다. <b>용어 정리</b>: <b>총 가공 깊이 (끝 Z)</b> · <b>한 번에 먹이는 양 (깊이 ap)</b> · <b>한 번에 옆으로 깎는 폭 (ae)</b>. <b>⚠ G54 Z 옵셋 이중 적용 주의</b> — 원자재 윗면 Z0 기준으로 프로그램이 이미 Z-여유만큼 내려가 깎으므로 컨트롤러 G54 Z를 또 내리면 두 배 깎입니다(페이스밀 설정창·G코드 헤더에 경고 표시). <b>센터드릴(스팟드릴)</b>은 90° 원뿔로 3D에 절삭됩니다(Z-2면 Ø4mm 원뿔 자국). 상단 <b>[⛶ 전체화면]</b> 버튼은 브라우저 탭·주소창까지 숨기는 진짜 전체화면(다시 누르면 [⛶ 창 모드])이고, 왼쪽 파란 <b>[▲ 위 / ▼ 아래 / ↓ 끝]</b> 스크롤 버튼은 <b>기본 숨김</b>이며 상단 <b>[↕ 스크롤]</b> 체크로 필요할 때만 다시 켭니다. <b>v0.6.14</b>: <b>자동 저장 대용량 개편</b> — 무거운 경로 좌표(moves)는 <b>IndexedDB</b>에 무손실로 병행 저장하고 localStorage에는 압축(소수 3자리) 저장해 <b>공정 30개도 절대 안 날아갑니다</b>(저장 실패는 상단 칩·토스트로 즉시 경고). 상단·[데이터] 탭에 <b>[💾 작업 저장]·[📂 불러오기]</b> (.json) 버튼으로 도면·원소재·원점·공구·전체 공정을 다른 PC에서도 1클릭 복원! <b>[1 외곽]</b>은 <b>[↻ 시계 CW (G02)] ↔ [↺ 반시계 CCW (G03)]</b> 원클릭 방향 토글(2D 화살표·시뮬·G코드 즉시 반전, 선택 바 옆·집중 모드·빠른 편집 카드에서도), <b>[2 포켓]</b>은 <b>[↻ 정방향] ↔ [↺ 역방향]</b> 토글. <b>[✓ 이 공정 완료]</b> 후에는 깎는 쪽(외경/내경)이 자동 초기화되고 <b>[다음 공정 — 가공할 윤곽 확인 바]</b>가 떠서 어디를 깎을지 확인합니다. <b>정삭 남길 살 0 · Z-15.8 · [한 번에]</b>는 무조건 <b>1단·1패스(한 바퀴)</b>로 생성(페이스 끝 Z 자동 연동 포함). <b>[9 면치]</b>는 집중 모드에서도 <b>[🎯 3D 면 선택]</b> 버튼이 보여 바로 3D 윗모서리를 클릭합니다. <b>4 센터·5 드릴·6 탭·7 스레드·8 홀 면치</b>의 <b>[🎯 도면에서 구멍 찍기]</b>(시안색)와 <b>[📥 이전 공정 구멍 복사]</b>(회색 점선)를 색·이름으로 구분했습니다. <b>v0.6.15</b>: <b>[가공] 탭 우측 하단(공정 트리 아래)</b>에 <b>[✓ 가공 완료 → 데이터(G코드)로 넘어가기 ▶]</b> 큰 노란 버튼 — 누르면 ① 자동 저장 ② 최신 G코드·안전 점검 생성 ③ [데이터] 탭으로 바로 이동(공정이 0개여도 눌러서 안내를 보여 줍니다). <b>가공 강도(황삭/중삭/정삭)</b>가 이제 공정 생성·공정 트리 이름표·G코드 주석(CONTOUR/POCKET … ROUGH/MID/FINISH)까지 그대로 이어지고, 라핑(황삭) 공구는 황삭으로 표시됩니다(황삭인데 남길 살 0mm 면 한 줄 주의). <b>[9 모따기]</b> 안전장치: 평 엔드밀 등 모따기 공구가 아닌 공구로 생성하려 하면 <b>확인 배너</b>로 묻고(공구·값을 몰래 바꾸지 않음), 같은 윤곽·같은 쪽에 모따기가 이미 있으면 <b>[기존 N번 모따기 교체] / [＋ 새로 추가]</b>를 묻습니다. 모따기 주석의 공구 Ø는 실제 활성 공구(예: T08 Ø16.0)와 일치합니다. <b>[한 번에] 옆 직접 입력</b>에 음수(<b>-8</b>)를 쳐도 양수 <b>8</b>로 반영되고, <b>총 깊이 16.0 ÷ ap 15.8</b>처럼 마지막 단에 <b>0.2mm</b>가 남으면 <b>⚠ 주의: 마지막 단에 0.2mm만 남아 한 바퀴 더 돌아 면에 선(단차)이 생길 수 있습니다</b> 한 줄을 표시합니다(값은 덮지 않음). <b>v0.6.16</b>: <b>[1 외곽]</b>·<b>[2 포켓]</b>의 <b>[시계/반시계 · 외경/내경]</b> 바로 옆에 큰 <b>[🎯 체인(윤곽) 선택]</b> 버튼 — 누르면 집중 모드를 닫고 2D 도면을 보여 주며 <b>가공할 윤곽(외경 또는 내경)을 클릭</b>하면 치수를 그대로 둔 채 내경/외경·CW/CCW 를 자동으로 맞춰 공정 설정으로 돌아옵니다. <b>[1 외곽] 시작점 S</b>를 <b>내경 안쪽</b>에 바로 찍으면 가장 작은 내부 루프를 잡고 <b>내경(안쪽)·CCW(반시계)</b> 로 자동 고정합니다. <b>[9 모따기]</b>는 <b>☑ 외경 / ☑ 내경 / ☑ 홈(장공) / ☑ 드릴·탭 홀</b> 체크 후 <b>[⚡ 선택한 모서리 한 방에 면치]</b> — 현재 공구 1개·같은 C 값으로 연속 G코드를 만들고 공구보다 작은 구멍 등 불가능한 대상은 <b>자동 제외 + "N개 제외됨"</b> 안내합니다. <b>공정과 다른 종류의 공구</b>(예: 4 센터에 T01 엔드밀)가 걸려 있으면 값을 바꾸지 않고 <b>한 줄 주의</b>만 표시합니다. <b>황삭/중삭/정삭</b>을 고르면 <b>정삭용 남길 살</b>이 <b>0.4 / 0.15 / 0mm</b> 로 입력칸·집중 모드·요약에 바로 표시되고(직접 고친 값은 존중), <b>자동 저장은 400ms 디바운스 + 유휴 시간 비동기</b>([✓ 가공 완료→데이터]·닫기 직전·[💾 작업 저장]은 즉시 저장). <b>[데이터]</b> 탭 <b>⚡ 고속 윤곽 옵션</b>은 <b>기본 꺼짐</b>이며 체크했을 때만 <b>G64</b> / <b>G05.1 Q1</b> 를 G코드에 넣습니다(구형 화낙 알람 주의). <b>[데이터] → [🧾 후공정·현장 작업보고서]</b>는 완료된 공정 목록으로 <b>품명·호기·작업일·공정표·예상 시간·후공정 체크리스트</b> 셋업 시트를 보여 주고 <b>로컬 보관 · 인쇄 · CSV 내보내기</b>를 합니다.</small></div></div>
     <div class="help-step"><b>3</b><div><b>📄 데이터 탭</b> — 공정 순서 요약·공구 교체 수·경고를 확인하고 안전 확인 2개를 체크한 뒤 <b>[복사]</b>·<b>[.nc 다운로드]</b>·<b>[인쇄·PDF 보고서]</b>. 오른쪽에 화낙 G코드 원문이 크게 보이고, 그 아래 <b>생성된 공정 요약 · 공구별 사용 칩 · [🧰 공구별 묶기]</b>에서 공구 교체를 최소화할 수 있습니다. <b>v0.6.11</b>: G코드 위 <b>[전체 공정 출력 | 마무리(완료)된 공정만]</b> — <b>마무리(완료)된 공정만</b>을 고르면 <b>[✓ 이 공정 완료]</b>한 공정만 G코드에 들어갑니다(완료 0개면 안내와 <b>[전체 공정으로 보기]</b> 버튼). <b>[↻ 최신 G코드 새로고침]</b>은 소재·프로그램 번호·워크좌표·절삭유를 바꾼 뒤 언제든 원클릭으로 최신 G코드를 다시 만듭니다 — 이 값들을 바꾸면 G코드는 자동으로 즉시 갱신됩니다.</div></div>
     <div class="modal-note">※ 참고용 1차 자료입니다. 실제 가공 전 원점·공구장·드라이런/싱글 블록 확인 필수 — VIEWMAKE<br>© 2026 VIEWMAKE · 개인/현장 무료 사용 허용 · 무단 재배포 및 상업적 도용 금지</div>
+    <!-- v0.6.17-i18n : EN 모드 전용 도움말 (ko 모드에서는 숨김 · 기존 한국어 도움말은 그대로) -->
+    <div class="i18n-en-only help-en" id="helpEn" lang="en">
+      <div class="help-step"><b>1</b><div><b>📐 Drawing tab</b> — Drop a DXF file or click Sample 1–6. Under <b>🧱 Stock</b> choose <b>[Rectangular Block]</b> or <b>[Round Bar]</b> and enter width/depth/dia/height, or auto-fill from the drawing with <b>[+1mm / +2mm / +5mm margin]</b> → <b>[🎯 Center Drawing on Stock]</b>. The stock is drawn to scale in 2D and 3D at once. Origin, cleanup and the 2D CAD toolbox (LINE · CIRCLE · RECT · ARC · OFFSET · TRIM · EXTEND · FILLET · CHAMFER · MOVE · COPY · MIRROR · ROTATE · ERASE · PCD/Grid array · MEASURE · ORTHO F8 · OSNAP · Ctrl+Z) are on the left of this tab. When done, press <b>[✓ Done Editing → Go to CAM]</b> at the bottom; if the drawing changed, use <b>[↻ Recalculate Toolpaths]</b>.</div></div>
+      <div class="help-step"><b>2</b><div><b>⚙️ CAM tab</b> — Pick an operation with the number chips (0 Face · 1 Contour · 2 Pocket · 3 Helical/C-Bore · 4 Center · 5 Drill · 6 Tap · 7 Thread · 8 Groove · 9 Chamfer), choose a tool with <b>[🧰 Tool Setup]</b> / <b>[🔄 Change Tool]</b>, set cutting level (rough/semi-finish/finish), depth of cut, direction, entry and depths, then press <b>[⚙ Generate Toolpath]</b>. Click an operation in the <b>Operation Tree</b> on the right to edit it in place with <b>[↻ Apply Changes to Operation]</b>. <b>[✓ Complete Operation]</b> confirms and locks the op; <b>[✓ Machining Done → Go to Data (G-code)]</b> saves and builds the G-code. Rapid Safe Height R and Initial-Point Safe Height Z are always visible at the top.</div></div>
+      <div class="help-step"><b>3</b><div><b>📄 Data tab</b> — Check the operation summary, tool-change count and warnings, tick the two field safety checks, then <b>[📋 Copy]</b> · <b>[⬇ Download .nc]</b> · <b>[🖨 Print / PDF Report]</b>. The Fanuc (MCT) G-code is shown large on the right; the generated-operation summary and <b>[🧰 Group by Tool]</b> below help minimize tool changes. <b>[🧾 Post-Process · Job Report]</b> builds a setup sheet / daily job report (local storage · print · CSV). Save/restore the whole job as .json with <b>[💾 Save Job]</b> / <b>[📂 Load]</b>.</div></div>
+      <div class="modal-note"><b>⚠ Disclaimer</b> — <span id="helpEnDisclaimer1">For simulation &amp; reference only. Always verify G-code, clearances, and feeds with a dry-run before machining. Use at your own risk.</span><br><span id="helpEnDisclaimer2">All third-party trademarks (e.g., FANUC, Mastercam) belong to their respective owners. Not affiliated.</span><br>© 2026 VIEWMAKE · Free for personal/shop use · No unauthorized redistribution or commercial resale</div>
+    </div>
     <div class="modal-foot"><button class="btn primary" id="btnCloseHelp2" type="button">알겠습니다</button></div>
   </div>
 </div>
@@ -20828,6 +20890,1365 @@ body.show-float-arrows .side-scroll-ctl.floating, body.show-float-arrows .side-s
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* ============================================================
+     MODULE: i18n.js
+     ============================================================ */
+
+/* ============================================================
+   MODULE: i18n.js — 밀캠 (MillCAM) v0.6.17-i18n — KR / EN 언어 전환
+   - ko(기본): DOM 을 전혀 건드리지 않음 → 기존 한국어 화면 100% 동일
+   - en: 별도 사전(정확 일치) + 규칙(숫자·좌표가 섞인 문장)으로 텍스트/placeholder/title/aria-label 만 안전 치환
+   - 절대 치환 금지: G코드창(#gcodeHost), 입력값(input/textarea value), 숫자·좌표, 사용자 입력 파일명, 인쇄 보고서
+   ============================================================ */
+(function () {
+  'use strict';
+  var I18N_VERSION = 'v0.6.17-i18n';
+  var STORE_KEY = 'millcam_lang';
+  var TITLE_KO = "밀캠 (MillCAM) v0.6.17 — 3D 스냅샷 캐시 · 2D 경로 오프스크린 캐시 · 회전/재생 렉 제로 · [✓ 완료] 3D 박제·잠금/[수정] · 3 헬리컬(C/B) · 열린 선(오픈 체인) 외곽 · VIEWMAKE";
+  var TITLE_EN = "MillCAM v0.6.17-i18n — Free CNC CAM & G-code Generator (DXF → Fanuc G-code) · Contour · Pocket · Drilling · Tapping · Chamfer · 3D Simulation · VIEWMAKE";
+  var DISCLAIMER_EN_1 = "For simulation & reference only. Always verify G-code, clearances, and feeds with a dry-run before machining. Use at your own risk.";
+  var DISCLAIMER_EN_2 = "All third-party trademarks (e.g., FANUC, Mastercam) belong to their respective owners. Not affiliated.";
+
+  /* ===================== KO → EN 사전 (정확 일치) ===================== */
+  var DICT = {
+"밀캠 (MillCAM) v0.6.17 — 3D 스냅샷 캐시 · 2D 경로 오프스크린 캐시 · 회전/재생 렉 제로 · [✓ 완료] 3D 박제·잠금/[수정] · 3 헬리컬(C/B) · 열린 선(오픈 체인) 외곽 · VIEWMAKE": "MillCAM v0.6.17 — 3D Snapshot Cache · 2D Toolpath Offscreen Cache · Zero Rotate/Play Lag · [✓ Done] 3D Freeze·Lock/[Edit] · 3 Helical (C/B) · Open Chain Contour · VIEWMAKE",
+"밀캠": "MillCAM",
+"무료 공개 · VIEWMAKE": "Free · VIEWMAKE",
+"샘플을 누르거나 DXF 파일을 끌어다 놓으세요 — 원소재를 넣고 원점에 붙이면 바로 가공 경로를 뽑습니다": "Pick a sample or drop a DXF file here — set the stock, place the origin, and generate toolpaths",
+"© 2026 VIEWMAKE · 개인/현장 무료 사용 허용 · 무단 재배포 및 상업적 도용 금지": "© 2026 VIEWMAKE · Free personal/shop use · No resale or redistribution",
+"↖ 선택": "↖ Select",
+"T01 · Ø10.0 엔드밀": "T01 · Ø10.0 End Mill",
+"M08 절삭유": "M08 Coolant",
+"💾 자동 저장": "💾 Auto-Save",
+"자동 저장 상태 — IndexedDB(무손실·대용량) + localStorage(빠른 복원)": "Auto-save status — IndexedDB (lossless, large) + localStorage (fast restore)",
+"💾 작업 저장": "💾 Save Job",
+"현재 도면·원소재·원점·공구·전체 공정을 .json 파일로 저장합니다 (다른 PC·브라우저에서도 1클릭 복원)": "Save drawing, stock, origin, tools and all operations to a .json file (1-click restore on another PC/browser)",
+"📂 불러오기": "📂 Load",
+"[💾 작업 저장]으로 받은 .json 파일을 불러와 도면·공구·전체 공정을 그대로 복원합니다": "Load a .json file saved with [💾 Save Job] and restore drawing, tools and all operations",
+"⛶ 전체화면": "⛶ Fullscreen",
+"브라우저 탭·주소창까지 숨기는 진짜 전체화면 (다시 누르면 창 모드 · Esc 로도 나오기)": "True fullscreen that hides browser tabs and address bar (press again for windowed · Esc also exits)",
+"↕ 스크롤": "↕ Scroll",
+"왼쪽 파란 [▲ 위 / ▼ 아래 / ↓ 끝] 스크롤 버튼을 다시 보이게 합니다 (기본 숨김 · 마우스 휠이 되는 분은 그대로 두세요)": "Show the blue [▲ Up / ▼ Down / ↓ End] scroll buttons on the left again (hidden by default · leave off if mouse wheel works)",
+"🧰 공구": "🧰 Tools",
+"❓ 사용법": "❓ Help",
+"도면 없음": "No drawing",
+"화면 전환": "Switch screen",
+"도면 수정": "Drawing",
+"전문 2D CAD · DXF · 재료(원소재) · 원점": "2D CAD · DXF · Stock · Origin",
+"가공": "CAM",
+"공정 · 공구 · 2D/3D 경로": "Operations · Tools · 2D/3D Toolpath",
+"데이터": "Data",
+"G코드 · 안전 확인 · 다운로드": "G-code · Safety Check · Download",
+"📂 도면 불러오기": "📂 Load Drawing",
+"DXF 도면을 여기로 끌어다 놓기": "Drop a DXF drawing here",
+"📂 DXF 파일 선택": "📂 Choose DXF File",
+"샘플1": "Sample 1",
+"사각 플레이트": "Rect Plate",
+"샘플2": "Sample 2",
+"포켓 · 중앙홀": "Pocket · Center Hole",
+"샘플3": "Sample 3",
+"L 브래킷": "L Bracket",
+"샘플4": "Sample 4",
+"하우징 · 섬2": "Housing · 2 Islands",
+"샘플5": "Sample 5",
+"PCD 플랜지": "PCD Flange",
+"샘플6": "Sample 6",
+"밸브 매니폴드": "Valve Manifold",
+"샘플을 누르면 도면이 원점에 붙은 상태로 바로 열립니다.": "Click a sample to open the drawing already placed on the origin.",
+"📄 새 도면 (빈 바탕)": "📄 New Drawing (blank)",
+"DXF·샘플을 모두 지우고 완전히 빈 바탕에서 원소재 크기 그대로 새로 그립니다": "Clear DXF/samples and draw from scratch on a blank sheet at the stock size",
+"🧱 재료(원소재) 넣기": "🧱 Stock (Raw Material)",
+"원소재 형태": "Stock shape",
+"▭ 사각 블록": "▭ Rectangular Block",
+"⭕ 원형 환봉": "⭕ Round Bar",
+"가로 W (mm)": "Width W (mm)",
+"세로 D (mm)": "Depth D (mm)",
+"외경 Ø (mm)": "Dia Ø (mm)",
+"높이 H (mm)": "Height H (mm)",
+"도면 기준 여유 자동 채우기": "Auto-fill margin from drawing",
+"+1mm 여유": "+1mm margin",
+"+2mm 여유": "+2mm margin",
+"+5mm 여유": "+5mm margin",
+"🎯 재료 중심에 도면 자동 맞추기": "🎯 Center Drawing on Stock",
+"재료 크기를 넣으면 2D 도면과 3D 입체에 그 크기 그대로 쇳덩어리로 그려지고, 외곽 가공의 안전 진입도 이 재료 바깥을 기준으로 잡습니다.": "Enter the stock size to draw it to scale in 2D and 3D; outer contour safe entry is also based on this stock boundary.",
+"🎯 원점 · 도면 정리": "🎯 Origin · Drawing Setup",
+"가공 원점 (0,0) 배치 — 화면 십자선은 고정": "Work origin (0,0) placement — crosshair stays fixed on screen",
+"좌하단": "Bottom-Left",
+"중앙": "Center",
+"우하단": "Bottom-Right",
+"좌상단": "Top-Left",
+"🎯 직접 클릭": "🎯 Pick on Screen",
+"✋ 도면 옮기기": "✋ Move Drawing",
+"🧹 치수·해치 지우기": "🧹 Strip Dims/Hatch",
+"🧩 블록 분해": "🧩 Explode Blocks",
+"🛠 전문 2D CAD 도면 도구함": "🛠 2D CAD Toolbox",
+"상단 입력 바 통일 · F8 직교 · OSNAP · Ctrl+Z": "One input bar · F8 Ortho · OSNAP · Ctrl+Z",
+"그리기": "Draw",
+"선택 — 클릭 = 닫힌 윤곽 선택 · 빈 곳 = 해제 · 드래그 = 화면 이동": "Select — click = pick closed contour · empty = clear · drag = pan",
+"✏️ 선 LINE": "✏️ Line LINE",
+"선 LINE — 첫 점 → 끝점 (길이·좌표 입력 Enter · 연속선)": "Line LINE — start → end (type length/coords + Enter · continuous)",
+"⭕ 원 CIRCLE Ø": "⭕ Circle CIRCLE Ø",
+"원 CIRCLE — 중심 클릭 → 지름 Ø 입력 Enter": "Circle CIRCLE — click center → type dia Ø + Enter",
+"▭ 사각 RECT": "▭ Rect RECT",
+"사각 RECT — 가로 W × 세로 H 입력 Enter 또는 두 모서리 클릭": "Rect RECT — type W × H + Enter or click two corners",
+"⌒ 호 ARC": "⌒ Arc ARC",
+"호 ARC — 시작점 → 끝점 → 호 위의 점 (3점 호)": "Arc ARC — start → end → point on arc (3-point arc)",
+"수정 · 편집": "Modify · Edit",
+"⇥ 간격 OFFSET": "⇥ Offset OFFSET",
+"간격 OFFSET — 설정 거리만큼 평행 복사 (클릭 → 띄울 쪽 클릭)": "Offset OFFSET — parallel copy at the set distance (click → click the side)",
+"✂ 자르기 TRIM": "✂ Trim TRIM",
+"자르기 TRIM — 교점 바깥으로 튀어나온 구간만 잘라 냅니다": "Trim TRIM — cut away the part sticking past the intersection",
+"↗ 연장 EXTEND": "↗ Extend EXTEND",
+"연장 EXTEND — 늘릴 끝 가까이 클릭하면 가까운 교차 경계까지 늘립니다": "Extend EXTEND — click near the end to extend to the nearest boundary",
+"◜ 필렛 FILLET R": "◜ Fillet FILLET R",
+"필렛 FILLET — 상단 입력 바에 반지름 R 입력 Enter → 두 선을 차례로 클릭 → 둥근 코너 R": "Fillet FILLET — type radius R in the top bar + Enter → click two lines → round corner R",
+"◿ 모따기 CHAMFER C": "◿ Chamfer CHAMFER C",
+"모따기 CHAMFER — 상단 입력 바에 거리 C 입력 Enter → 두 선을 차례로 클릭 → 사선 코너": "Chamfer CHAMFER — type distance C in the top bar + Enter → click two lines → bevel corner",
+"✥ 이동 MOVE": "✥ Move MOVE",
+"이동 MOVE — 객체 클릭 → 기준점 → 목적점 (좌표 입력 가능)": "Move MOVE — click object → base point → target point (coords allowed)",
+"⧉ 복사 COPY": "⧉ Copy COPY",
+"복사 COPY — 객체 클릭 → 기준점 → 목적점 (원본 유지)": "Copy COPY — click object → base point → target point (keeps original)",
+"⇋ 대칭 MIRROR": "⇋ Mirror MIRROR",
+"대칭 MIRROR — 객체 클릭 → 대칭축 두 점 클릭": "Mirror MIRROR — click object → click two points on the mirror axis",
+"⟳ 회전 ROTATE": "⟳ Rotate ROTATE",
+"회전 ROTATE — 객체 클릭 → 회전 중심점 → 각도(°) 입력 Enter": "Rotate ROTATE — click object → rotation center → type angle (°) + Enter",
+"🗑 지우기 ERASE": "🗑 Erase ERASE",
+"지우기 ERASE — 선·원·치수·해치·블록을 클릭해 삭제 (Ctrl+Z 복구)": "Erase ERASE — click a line·circle·dimension·hatch·block to delete (Ctrl+Z restores)",
+"배열 · 치수": "Array · Measure",
+"◎ 배열 PCD · 격자": "◎ Array PCD · Grid",
+"원형 배열(PCD)·격자 배열로 구멍을 한 번에 배치": "Place holes in one shot with a polar (PCD) or grid array",
+"📏 치수 MEASURE": "📏 Measure MEASURE",
+"치수 — 두 점 거리 · 선 길이/각도 · 두 선 사이 각도 · 원 지름/반지름": "Measure — distance between 2 points · line length/angle · angle between 2 lines · circle dia/radius",
+"보조": "Aid",
+"⊥ 직교 (F8)": "⊥ Ortho (F8)",
+"직교 모드 — 선을 수평/수직 90°로 고정 (F8 또는 그리는 중 Shift 누름)": "Ortho mode — lock lines to horizontal/vertical 90° (F8 or hold Shift while drawing)",
+"↩ 되돌리기": "↩ Undo",
+"되돌리기 (Ctrl+Z)": "Undo (Ctrl+Z)",
+"⤢ 맞춤": "⤢ Fit",
+"화면 맞춤": "Zoom to fit",
+"OFFSET 거리": "OFFSET distance",
+"선/원 클릭 → 띄울 쪽 클릭": "Click line/circle → click the side to offset",
+"클릭 = 닫힌 윤곽 선택 · 선/원/사각/호 = 상단 입력 바에 길이·지름·좌표 입력 Enter · FILLET/CHAMFER/EXTEND/MOVE/COPY/MIRROR/ROTATE · Ctrl+Z 되돌리기": "Click = pick closed contour · line/circle/rect/arc = type length·dia·coords in top bar + Enter · FILLET/CHAMFER/EXTEND/MOVE/COPY/MIRROR/ROTATE · Ctrl+Z undo",
+"원형·격자 배열": "Polar · Grid Array",
+"◎ 배열 (PCD · 격자)": "◎ Array (PCD · Grid)",
+"구멍 한 번에 배치": "Batch hole placement",
+"배열 패널 닫기": "Close array panel",
+"배열 종류": "Array type",
+"◎ 원형 배열 (PCD)": "◎ Polar Array (PCD)",
+"▦ 격자 배열": "▦ Grid Array",
+"중심 X (원점 기준)": "Center X (from origin)",
+"중심 Y (원점 기준)": "Center Y (from origin)",
+"PCD 지름 (mm)": "PCD diameter (mm)",
+"구멍 지름 Ø (mm)": "Hole dia Ø (mm)",
+"개수 N": "Count N",
+"시작 각도 (°)": "Start angle (°)",
+"🎯 선택/소재 중심": "🎯 Selected / Stock Center",
+"선택한 원/윤곽 또는 원소재 중심을 기준으로 채웁니다": "Fill around the center of the selected circle/contour or the stock",
+"◎ PCD 구멍 생성": "◎ Create PCD Holes",
+"시작 X (원점 기준)": "Start X (from origin)",
+"시작 Y (원점 기준)": "Start Y (from origin)",
+"가로 간격 (mm)": "X spacing (mm)",
+"가로 개수": "Columns",
+"세로 간격 (mm)": "Y spacing (mm)",
+"세로 개수": "Rows",
+"▦ 격자 구멍 생성": "▦ Create Grid Holes",
+"왼쪽 설정 창 스크롤": "Scroll left settings panel",
+"위로 200px 부드럽게 이동": "Scroll up 200px smoothly",
+"아래": "Down",
+"아래로 200px 부드럽게 이동": "Scroll down 200px smoothly",
+"맨 아래 ↔ 맨 위": "Bottom ↔ Top",
+"📐 도면 · 원소재": "📐 Drawing · Stock",
+"선택 윤곽 없음": "No contour selected",
+"치수": "Dims",
+"해치": "Hatch",
+"문자": "Text",
+"블록": "Block",
+"보조선": "Helper",
+"축소": "Zoom out",
+"확대": "Zoom in",
+"도면": "Drawing",
+"원소재": "Stock",
+"선택 윤곽": "Selected contour",
+"원점 (0,0)": "Origin (0,0)",
+"바이스 참고선": "Vise reference line",
+"도면을 끌어 원점 가까이 가져가면 꼭짓점·원 중심에 탁 붙습니다 · 클릭해서 놓기 (Esc = 자동 배치)": "Drag the drawing near the origin — it snaps to vertices and circle centers · click to place (Esc = auto place)",
+"좌표 · 정확한 치수 입력": "Coordinates · exact dimension input",
+"길이": "Length",
+"좌표 또는 치수 입력": "Enter coordinates or dimension",
+"사각 가로 × 세로 입력": "Rect width × height input",
+"가로": "Width",
+"사각 가로 W (mm)": "Rect width W (mm)",
+"세로": "Height",
+"사각 세로 H (mm)": "Rect height H (mm)",
+"확인 (Enter)": "OK (Enter)",
+"도면 수정을 마쳤으면 누르세요 — 가공 공정·공정 트리·2D/3D 화면은 그대로 보존됩니다": "Click when done editing the drawing — CAM operations, operation tree and 2D/3D view are preserved",
+"✓ 수정 완료 → 가공으로 넘어가기": "✓ Done Editing → Go to CAM",
+"수정한 도면을 [⚙️ 가공] 2D·3D에 즉시 반영하고 가공 화면으로 돌아갑니다 (기존 공정 트리·상태 보존)": "Apply the edited drawing to the [⚙️ CAM] 2D/3D view immediately and return to the CAM screen (operation tree and state are kept)",
+"0 페이스": "0 Face",
+"1 외곽": "1 Contour",
+"2 포켓": "2 Pocket",
+"3 헬리컬": "3 Helical",
+"헬리컬(C/B) — 카운터보어(C/B)·단차 구멍·큰 구멍을 엔드밀로 돌려 깎기(G02/G03 Z)": "Helical (C/Bore) — circular-mill counterbores (C/B), stepped and large holes with an end mill (G02/G03 Z)",
+"4 센터": "4 Center",
+"5 드릴": "5 Drill",
+"6 탭": "6 Tap",
+"7 스레드": "7 Thread",
+"8 홈": "8 Groove",
+"9 모따기": "9 Chamfer",
+"📐 도면 수정": "📐 Edit Drawing",
+"도면 수정 화면으로 즉시 이동합니다 — 고친 뒤 아래 [✓ 수정 완료 → 가공으로 넘어가기] 버튼으로 바로 가공 화면에 돌아옵니다": "Jump straight to the drawing edit screen — afterwards use [✓ Done Editing → Go to CAM] below to return to CAM",
+"🧰 공구 설정": "🧰 Tool Setup",
+"↺ 기본값 리셋": "↺ Reset Defaults",
+"현재 공정의 깊이·절입·여유·S/E 를 안전 기본값으로 되돌립니다 (한 번 더 누르면 확인)": "Restore depth, stepdown, allowance and S/E of the current operation to safe defaults (press again to confirm)",
+"T01 · 라핑 엔드밀": "T01 · Rougher End Mill",
+"🔄 공구 변경": "🔄 Change Tool",
+"⚙ 경로 생성": "⚙ Generate Toolpath",
+"같은 공정이 이미 있으면 중복 추가하지 않고 최신 설정으로 갱신합니다": "If the same operation already exists, update it with the latest settings instead of duplicating",
+"＋ 새 공정 추가 (같은 공정 하나 더)": "＋ Add New Operation (one more like this)",
+"방금 완료한 공정과 설정이 같으면 한 번 더 눌러야 추가됩니다 — 같은 공정을 별도 패스(황삭/정삭·다른 공구)로 하나 더 추가할 때만 사용": "If settings match the operation just completed, press once more to add — use only for an extra pass (rough/finish · different tool)",
+"✓ 이 공정 완료": "✓ Complete Operation",
+"현재 공정을 확정 저장하고 다음 공정으로 깔끔하게 넘어갑니다": "Confirm and save the current operation, then move cleanly to the next one",
+"생성된 경로 0개": "0 toolpaths generated",
+"✎ 공정 수정 중": "✎ Editing Operation",
+"↻ 이 공정 수정 반영": "↻ Apply Changes to Operation",
+"취소": "Cancel",
+"✓ 공정 완료": "✓ Complete Operation",
+"완료됨 — 다음 공정 탭을 선택하세요. 같은 공정을 하나 더 넣으려면 [＋ 새 공정 추가 (같은 공정 하나 더)]를 한 번 더 누릅니다.": "Completed — pick the next operation tab. To add another one like it, press [＋ Add New Operation (one more like this)] once more.",
+"다음 공정 — 가공할 윤곽을 도면에서 클릭하세요": "Next Operation — click the contour to machine on the drawing",
+"↻ 방금 윤곽 계속": "↻ Keep Last Contour",
+"지금 선택된 윤곽을 그대로 다음 공정에 씁니다": "Use the currently selected contour for the next operation",
+"🎯 다른 윤곽 클릭": "🎯 Pick Another Contour",
+"선택을 비우고 2D 도면에서 다른 윤곽을 클릭하게 합니다": "Clear the selection so you can click another contour on the 2D drawing",
+"초기점 안전 높이 Z50 · 구멍 접근 R5 — 급송(G00) XY 이동은 항상 안전 높이 위에서만 일어납니다. 접힌 패널에 숨기지 않고 항상 보이게 둡니다": "Initial-point safe height Z50 · hole approach R5 — G00 rapid XY moves always stay above the safe height. Kept always visible, never hidden in a collapsed panel",
+"🦺 이동 안전 높이 R (mm)": "🦺 Rapid Safe Height R (mm)",
+"초기점 안전 높이 Z (mm)": "Initial-Point Safe Height Z (mm)",
+"초기점 안전 높이 Z50 · 구멍 접근 R5 — 급송 XY 는 이 높이 위에서만 (Z50 안전 이동) · 급속(G00)이 내려와 멈추는 높이 = 이동 안전 높이 R(기본 5mm) / '깎기 시작 높이'(보통 0)는 재료 윗면 높이": "Initial-point safe height Z50 · hole approach R5 — rapid XY moves stay above this height (Z50 safe travel) · height where G00 rapid descends and stops = Rapid Safe Height R (default 5mm) / 'Cut Start Height' (normally 0) is the top of stock",
+"가공 강도": "Roughing Level",
+"황삭(라핑·많이)": "Roughing (rougher · heavy)",
+"중삭": "Semi",
+"정삭(살짝만)": "Finishing (light cut)",
+"한 번에 먹이는 양 (깊이 ap)": "Depth of Cut per Pass (ap)",
+"한 번에": "One Pass",
+"🛠 소재 · 주축 · 기계 설정": "🛠 Stock · Spindle · Machine",
+"소재": "Material",
+"S45C (탄소강)": "S45C (Carbon Steel)",
+"SM45C (기계구조용)": "SM45C (Machine Steel)",
+"SS400 (일반강)": "SS400 (Mild Steel)",
+"SCM440 (합금강)": "SCM440 (Alloy Steel)",
+"SUS304 (스테인리스)": "SUS304 (Stainless)",
+"SUS316 (내식 스텐)": "SUS316 (Stainless, Corrosion)",
+"SKD11 (금형강)": "SKD11 (Tool Steel)",
+"AL6061 (알루미늄)": "AL6061 (Aluminum)",
+"AL7075 (두랄루민)": "AL7075 (Duralumin)",
+"C3604 (황동)": "C3604 (Brass)",
+"POM / MC나일론": "POM / MC Nylon",
+"FC250 (회주철)": "FC250 (Gray Cast Iron)",
+"주축 회전": "Spindle Direction",
+"M03 오른회전 (CW)": "M03 CW (Right)",
+"M04 왼회전 (CCW)": "M04 CCW (Left)",
+"기계 최대 RPM": "Max Machine RPM",
+"절삭유": "Coolant",
+"M07 미스트": "M07 Mist",
+"M09 없음": "M09 Off",
+"프로그램 번호 O": "Program Number O",
+"워크좌표": "Work Coordinate",
+"권장 Vc / fz": "Recommended Vc / fz",
+"페이스 끝 Z 자동 반영": "Auto-Apply Face End Z",
+"페이스 공정 끝 Z(예: -1)를 다음 공정들의 시작 기준면에 자동 반영합니다. 끄면 기존처럼 Z0 기준": "Automatically apply the face-op end Z (e.g. -1) as the start datum for following operations. When off, datum stays Z0 as before",
+"라핑 엔드밀(황삭)": "Rougher End Mill (Rough)",
+"평 엔드밀": "Flat End Mill",
+"볼 엔드밀": "Ball End Mill",
+"센터드릴": "Center Drill",
+"드릴": "Drill",
+"스레드밀": "Thread Mill",
+"홈/T-슬롯 커터": "Groove / T-Slot Cutter",
+"모따기/면치": "Chamfer / Spot Mill",
+"페이스밀": "Face Mill",
+"⓪ 페이스밀": "⓪ Face Mill",
+"윗면 평면 가공 · Face Mill": "Face the top surface flat · Face Mill",
+"소재 밖 진입/퇴출": "Entry/exit outside stock",
+"⚠ G54 Z 옵셋 이중 적용 주의!": "⚠ G54 Z double-offset warning!",
+"원자재 윗면 Z0 기준: 프로그램이 이미": "With Z0 at the raw stock top, the program already",
+"페이스 끝 Z(여유)": "Face end Z (allowance)",
+"만큼 내려가 깎으므로, 컨트롤러": "cuts down by that much, so lowering the",
+"G54 Z 를 또 내리면 두 배 깎입니다(이중 옵셋)": "controller G54 Z as well cuts twice (double offset)",
+"가공 패턴": "Face Pattern",
+"페이스 가공 패턴": "Face milling pattern",
+"지그재그": "Zigzag",
+"왕복 · 빠른 황삭": "Back & forth · fast roughing",
+"한 방향": "One Way",
+"단방향 · R 후퇴 G00 복귀": "Uni-directional · retract to R, return G00",
+"외곽→안쪽 나선": "Outside → In Spiral",
+"직사각 나선 · 원형 동심원": "Rectangular spiral · concentric circles",
+"지그재그(왕복) — 한 줄씩 왔다 갔다 하며 윗면 전체를 평면 가공합니다.": "Zigzag (back & forth) — works the whole top surface line by line, going back and forth.",
+"줄 방향 · 시작 방향": "Line Direction · Start Side",
+"페이스 줄 방향": "Face line direction",
+"X 가로": "X Width",
+"Y 세로": "Y Depth",
+"시작 방향": "Start Side",
+"아래→위": "Bottom → Top",
+"위→아래": "Top → Bottom",
+"페이스 경로 미리보기": "Face toolpath preview",
+"깎기 시작 높이 (재료 윗면·보통 0)": "Cut Start Height (stock top · normally 0)",
+"재료 윗면(Top of Stock) 높이 — 보통 0. 급속 이동으로 내려와 멈추는 높이는 맨 위 주황색 [이동 안전 높이 R](기본 5mm)입니다.": "Top of Stock height — normally 0. The height where rapid moves descend and stop is the orange [Rapid Safe Height R] at the top (default 5mm).",
+"총 가공 깊이 (끝 Z)": "Total Depth (End Z)",
+"한 번에 옆으로 깎는 폭 (ae · %Ø)": "Radial Width of Cut per Pass (ae · %Ø)",
+"페이스밀 직경": "Face Mill Diameter",
+"Ø50 (4~5날)": "Ø50 (4–5 flutes)",
+"Ø63 (5날)": "Ø63 (5 flutes)",
+"Ø80 (6날)": "Ø80 (6 flutes)",
+"Ø100 (7날)": "Ø100 (7 flutes)",
+"소재 밖 진입/퇴출 여유": "Entry/Exit Margin Outside Stock",
+"지그재그(왕복)": "Zigzag (back & forth)",
+"은 한 줄씩 왔다 갔다 빠르게,": " cuts back and forth line by line, fast;",
+"한 방향(단방향)": "One Way (uni-directional)",
+"은 줄 끝마다": " retracts by",
+"R 로 후퇴 → G00 로 시작 가장자리 복귀": "R at each line end → returns to the start edge with G00",
+"매 줄 절삭 방향이 같아": "keeps the same cut direction on every line",
+"윗면 품질이 고릅니다,": " for a better top-surface finish,",
+"은 소재 외곽부터 안쪽으로 말려 들어갑니다. 첫 Z 하강과 줄바꿈은 모두": " spirals inward from the stock edge. First Z plunge and every step-over are",
+"소재 가장자리 밖(공구 반경 + 여유)": "outside the stock edge (tool radius + margin)",
+"입니다. 직경을 바꾸면": ". Changing the diameter changes",
+"T00 페이스밀": "T00 Face Mill",
+"이 그 직경으로 바뀝니다.": " to that diameter.",
+"① 외곽 윤곽": "① Outer Contour",
+"소재 바깥 안전 진입/퇴출 자동": "Auto safe entry/exit outside stock",
+"가공 방향 · 깎는 쪽": "Cut Direction · Side",
+"2D 화살표로 표시": "Shown as 2D arrows",
+"외곽 가공 방향 — 시계 CW / 반시계 CCW": "Contour direction — CW / CCW",
+"↻ 시계 CW": "↻ CW",
+"시계 방향 CW (G02) — 정방향 · 외곽 하향(Climb)": "Clockwise CW (G02) — forward · outer climb milling",
+"↺ 반시계 CCW": "↺ CCW",
+"반시계 방향 CCW (G03) — 역방향 · 외곽 상향(Conv.)": "Counter-clockwise CCW (G03) — reverse · outer conventional milling",
+"깎는 쪽 외경/내경": "Cut Side: OD / ID",
+"자동": "Auto",
+"외경(바깥)": "OD (Outside)",
+"내경(안쪽)": "ID (Inside)",
+"🎯 체인(윤곽) 선택": "🎯 Select Chain (Contour)",
+"2D 도면을 보여 주며 가공할 윤곽(외경 또는 내경)을 클릭해 고릅니다 — 치수는 그대로 둔 채 체인만 다시 걸고 공정 설정으로 돌아옵니다 (Esc 취소)": "Shows the 2D drawing so you can click the contour (OD or ID) to machine — dimensions stay as they are, only the chain is re-picked, then you return to the operation settings (Esc cancels)",
+"윤곽을 클릭하면 방향 화살표가 나타납니다": "Click a contour to show the direction arrows",
+"열린 선(오픈 체인) 가공": "Open Chain Machining",
+"v0.6.17 · 중심선/좌/우 오프셋 · 방향": "v0.6.17 · Centerline / Left / Right offset · Direction",
+"열린 선 오프셋 방향": "Open chain offset side",
+"중심선": "Centerline",
+"선 그대로 중심선 위로 공구 중심을 맞춰 가공": "Center the tool on the line as drawn",
+"좌측 오프셋": "Left Offset",
+"진행 방향 왼쪽으로 공구 반지름만큼 띄워 가공": "Offset to the left of travel by the tool radius",
+"우측 오프셋": "Right Offset",
+"진행 방향 오른쪽으로 공구 반지름만큼 띄워 가공": "Offset to the right of travel by the tool radius",
+"열린 선 진행 방향": "Open chain direction",
+"→ 정방향": "→ Forward",
+"그린 순서대로 진행": "Follow the drawn order",
+"← 역방향": "← Reverse",
+"그린 반대 순서로 진행": "Follow the reverse drawn order",
+"열린 선 — 중심선 또는 좌/우 오프셋 · 리드 인/아웃 · Z 다단": "Open chain — centerline or left/right offset · lead-in/out · multi-depth Z",
+"한 번에 옆으로 깎는 폭 (ae)": "Radial Width of Cut (ae)",
+"정삭용 남길 살": "Stock to Leave for Finishing",
+"다단 방식 (깊이 여러 단일 때)": "Stepdown Mode (multi-depth)",
+"외곽 다단 진입 방식": "Contour multi-depth entry mode",
+"① 매 단 들어서 진입": "① Plunge at each step",
+"② 연속 나선(램프)": "② Continuous Ramp (Helix)",
+"① 매 단 들어서 진입 — 한 단 깎고 R 로 후퇴 → 다음 단 리드 인/아웃(날 수명·칩 배출 유리 · 기본).": "① Plunge at each step — cut one depth, retract to R → lead in/out at the next depth (better tool life and chip evacuation · default).",
+"절삭 방향": "Cut Direction",
+"하향 (Climb)": "Climb",
+"상향 (Conv.)": "Conventional",
+"진입(S) 거리": "Lead-in (S) Length",
+"퇴출(E) 거리": "Lead-out (E) Length",
+"겹침 거리 (오버랩, mm)": "Overlap (mm)",
+"시작점과 끝점이 만나는 자리에 단·이음 자국이 생기지 않도록 한 바퀴 더 돌고 겹침만큼 계속 절삭합니다 (0 = 끔)": "At the point where start and end meet, go one more turn and keep cutting by the overlap so no step/mark is left (0 = off)",
+"🎯 시작점 S 찍기": "🎯 Pick Start Point S",
+"🎯 끝점 E 찍기": "🎯 Pick End Point E",
+"외곽 윤곽 미니 단면": "Contour mini cross-section",
+"선택한": "The selected",
+"닫힌 윤곽": "closed contour",
+"바깥으로 공구 반경만큼 띄운 경로입니다. 첫": "toolpath offset outward by the tool radius. The first",
+"Z 하강 지점은 원소재 바깥": "Z plunge point is outside the stock",
+"(소재 외곽 + 공구 반경 + 3mm 이상)이고, 호·직선": "(stock edge + tool radius + 3mm or more), enters with an arc/line",
+"진입": "lead-in",
+"으로 들어와": "and",
+"퇴출": "lead-out",
+"로 재료 밖까지 빠져나온 뒤 Z를 올립니다. 위 입력칸에 커서를 올리면 아래": "exits past the material edge before Z lifts. Hover over an input above and the matching",
+"단면 그림의 해당 치수": "dimension in the diagram below",
+"가 노랗게 빛납니다.": "lights up in yellow.",
+"▸ 고급 설정 — 측면 여유 · 주회/보정 · 멀티패스 순서": "▸ Advanced — Wall Allowance · Loop/Compensation · Multi-pass Order",
+"측면 총 여유 stock": "Total Side Allowance (stock)",
+"주회 방향": "Loop Direction",
+"자동 (외경 CW · 내경 CCW)": "Auto (OD CW · ID CCW)",
+"시계 CW (G02) 고정": "Fixed CW (G02)",
+"반시계 CCW (G03) 고정": "Fixed CCW (G03)",
+"공구경 보정": "Cutter Compensation",
+"경로계산 G40": "Path G40 (Off)",
+"G41 좌측": "G41 Left",
+"G42 우측": "G42 Right",
+"멀티패스 순서": "Multi-pass Order",
+"Z 단별 반복": "Repeat per Z Depth",
+"측면별 반복": "Repeat per Side",
+"↻ 시작점 이동": "↻ Move Start Point",
+"황삭만 (정삭 분리)": "Rough Only (separate finish)",
+"② 포켓": "② Pocket",
+"Pocket · 구멍 통과 / 남길 섬": "Pocket · Through Holes / Island Avoidance",
+"진입 방식": "Entry Mode",
+"헬리컬 (Helix)": "Helical",
+"경사 램프": "Ramp",
+"선행 홀 진입": "Pre-drilled Hole",
+"수직 플런지": "Plunge",
+"포켓 가공 패턴": "Pocket Pattern",
+"지그재그 X": "Zigzag X",
+"지그재그 Y": "Zigzag Y",
+"안→밖 오프셋": "Inside → Out Offset",
+"연속·점프 최소": "Continuous · few jumps",
+"밖→안 오프셋": "Outside → In Offset",
+"지그재그 X — 가로 줄 왕복 (줄 사이 링크 최소)": "Zigzag X — back-and-forth across X (minimal links between lines)",
+"포켓 가공 방향 — 정방향/역방향": "Pocket cut direction — forward / reverse",
+"↻ 정방향 (하향)": "↻ Forward (Climb)",
+"정방향 — 하향(Climb) 절삭": "Forward — climb milling",
+"↺ 역방향 (상향)": "↺ Reverse (Conventional)",
+"역방향 — 상향(Conv.) 절삭": "Reverse — conventional milling",
+"2D 도면을 보여 주며 가공할 윤곽(닫힌 루프)을 클릭해 고릅니다 — 치수는 그대로 둔 채 체인만 다시 걸고 공정 설정으로 돌아옵니다 (Esc 취소)": "Shows the 2D drawing so you can click the contour (closed loop) to pocket — dimensions stay as they are, only the chain is re-picked, then you return to the operation settings (Esc cancels)",
+"안쪽 닫힌 윤곽 —": "Inner closed contours —",
+"개 ·": " pcs ·",
+"🕳 구멍 통과 = 한 번에 밀기": "🕳 Through Hole = clear in one pass",
+"🏝 남길 섬 = 보스 회피": "🏝 Keep Island = avoid bosses",
+"선택한 포켓 안에 완전히 들어 있는 닫힌 윤곽(원·사각·R사각)을 자동으로 찾습니다.": "Automatically finds closed contours (circle, rectangle, rounded rectangle) fully inside the selected pocket.",
+"🕳 구멍 통과": "🕳 Through Hole",
+"= 이미 뚫거나 꺾어 낼 구멍 — 빈틈없이 한 번에 밀고 점프하지 않습니다.": "= A hole to drill through or mill out — cleared in one sweep with no jumps.",
+"🏝 남길 섬": "🏝 Keep Island",
+"= 보스로 남길 곳 — 섬 경계 + 공구 반경 + 0.02mm 여유로 피해 깎습니다.": "= Leave as a boss — cuts around the island boundary + tool radius + 0.02mm clearance.",
+"포켓 미니 단면": "Pocket mini cross-section",
+"닫힌 영역 안쪽": "The toolpath cuts inside the closed area,",
+"을 공구 반경만큼 띄워 파는 경로입니다. 입력칸에 커서를 올리면 아래": "offset by the tool radius. Hover over an input and the diagram below",
+"가 노랗게 빛납니다. 위": "lights up in yellow. Use the",
+"패턴 카드 4종": "4 pattern cards",
+"으로 지그재그 X/Y · 안→밖/밖→안 오프셋을 고릅니다.": "above to choose Zigzag X/Y · Inside→Out / Outside→In offset.",
+"▸ 고급 설정 — 패턴 세부 · 진행 방향 · 벽면 정삭 · 멀티패스": "▸ Advanced — Pattern Detail · Cut Direction · Wall Finish · Multi-pass",
+"패턴(세부)": "Pattern (detail)",
+"진행 방향": "Cut Direction",
+"벽면 정삭": "Wall Finish",
+"넣음(권장)": "On (recommended)",
+"⑤ 드릴": "⑤ Drill",
+"드릴 깊이 Z": "Drill Depth Z",
+"R 이동 높이 (띄우기)": "R Plane Height (retract)",
+"사이클": "Cycle",
+"G83 펙 드릴": "G83 Peck Drill",
+"G81 단순": "G81 Simple",
+"펙량 Q (mm)": "Peck Q (mm)",
+"드릴 이송 F": "Drill Feed F",
+"복귀 평면": "Return Plane",
+"G98 초기점": "G98 Initial Point",
+"G99 R점": "G99 R Point",
+"원 그룹": "Circle Group",
+"모든 원": "All Circles",
+"구멍 찍기 방식": "Hole Picking Mode",
+"구멍 선택 방식": "Hole Selection Mode",
+"수동형": "Manual",
+"자동형": "Auto",
+"수동형 — 내가 찍은 구멍만 그대로 경로 생성 (자동 추가·교체 없음)": "Manual — generate toolpaths only for the holes I picked (no auto add/replace)",
+"찍은 구멍": "Picked holes",
+"안 찍은 구멍": "Unpicked holes",
+"2D 화면에서 초록 링·번호 = 찍음 / 회색 점선 = 안 찍음": "On the 2D view, green ring·number = picked / gray dashed = not picked",
+"🎯 도면에서 구멍 찍기": "🎯 Pick Holes on Drawing",
+"도면(2D)에서 구멍 위치를 직접 클릭해 새로 찍습니다 — 새 구멍을 찍을 때": "Click hole positions directly on the 2D drawing to pick new ones — when picking new holes",
+"◎ 원 중심 자동 불러오기": "◎ Auto-Load Circle Centers",
+"📥 이전 공정 구멍 복사": "📥 Copy Holes from Previous Op",
+"이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 복사해 이 공정에 넣습니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)": "Copy the hole coordinates saved in the previous center/drill/tap operation into this one (original op unchanged · not a new pick on the drawing)",
+"🗑 선택 비우기": "🗑 Clear Selection",
+"선택된 원": "Selected Circles",
+"도면의 원이 직경별·": "Circles on the drawing are grouped automatically by diameter and",
+"PCD(원형 배치)": "PCD (pitch circle)",
+"별로 자동 그룹화됩니다. 원을 클릭하면 넣고 뺄 수 있고, 순서는": ". Click circles to add or remove them; order is",
+"Y 기준 줄마다 X 오름차순": "X ascending within each Y row",
+"자동 정렬.": "by auto-sort.",
+"⑥ 탭": "⑥ Tap",
+"밑구멍 드릴 직경 자동 안내": "Auto Tap Drill Size Guide",
+"탭 깊이 Z": "Tap Depth Z",
+"피치 P": "Pitch P",
+"나사 규격 찾기": "Thread Size Finder",
+"— 규격 표에서 고르기 —": "— choose from the size table —",
+"🕳 밑구멍 드릴 직경 — M6 × 1.0 → Ø5.0 mm": "🕳 Tap Drill Dia — M6 × 1.0 → Ø5.0 mm",
+"이송 F(=P×S)": "Feed F (=P×S)",
+"🧩 센터드릴 → 밑구멍 드릴 → 탭(G84) 한 묶음으로 자동 생성 (같은 구멍 좌표 · 원할 때만 체크!)": "🧩 Auto-create Center Drill → Tap Drill → Tap (G84) as one set (same hole coordinates · check only when wanted!)",
+"🧩 센터→드릴→탭 한 묶음 (체크할 때만)": "🧩 Center→Drill→Tap as one set (only if checked)",
+"🧩 센터→드릴→탭 한 번에 생성": "🧩 Create Center→Drill→Tap at once",
+"선택한 원 위치에": "At the selected circles →",
+"G84 리지드 탭": "G84 rigid tapping",
+". F = 피치 × 회전수 자동. 주축이": " · F = pitch × spindle RPM auto. If the spindle is",
+"M04(왼회전)": "M04 (CCW)",
+"이면": "then it",
+"로 자동 전환.": "switches automatically.",
+"나사 규격": "Thread Size",
+"을 고르면 피치·호칭이 맞춰지고": ": choosing one sets pitch and nominal size, and immediately shows the",
+"밑구멍 드릴 직경": "tap drill diameter",
+"(M2~M48 굵은 나사 · PT/PF 1/8~1)을 바로 보여 줍니다.": "(M2–M48 coarse · PT/PF 1/8–1).",
+"④ 센터드릴 선행": "④ Center Drill",
+"G82 스팟": "G82 Spot",
+"센터 깊이 Z (mm · 음수·양수 모두 입력 가능)": "Center Depth Z (mm · negative or positive)",
+"센터드릴 깊이 — -1 이나 1 을 넣으면 둘 다 Z-1.000 으로 팝니다 (기본 2.0 → Z-2.000)": "Center drill depth — entering -1 or 1 both output Z-1.000 (default 2.0 → Z-2.000)",
+"G82 스팟+드웰": "G82 Spot + Dwell",
+"이송 F": "Feed F",
+"드웰 P (ms)": "Dwell P (ms)",
+"대상 원": "Target Circles",
+"◎ 센터드릴 선행 생성 (드릴 원)": "◎ Create Center Drill (Drill Circles)",
+"◎ 센터드릴 선행 생성 (탭 원)": "◎ Create Center Drill (Tap Circles)",
+"⑨ 면치": "⑨ Chamfer",
+"외경 · 내경 · 홀 3버튼": "OD · ID · Hole 3 buttons",
+"기본 C1.0 · 45°(90°)": "Default C1.0 · 45° (90°)",
+"면치 종류 — 큰 버튼 1클릭": "Chamfer Type — one click on the big button",
+"v0.6.14 3D 면 선택 열림": "v0.6.14 3D Face Select",
+"면치 종류": "Chamfer Type",
+"외경 면치": "OD Chamfer",
+"바깥 모서리 · 공구 바깥에서": "Outer edge · from outside the tool",
+"내경 면치": "ID Chamfer",
+"안쪽 벽·보어 · 구멍 안에서": "Inner wall·bore · from inside the hole",
+"홀 면치": "Hole Chamfer",
+"작은 구멍 입구 · Ø별 일괄": "Small hole entry · batch by Ø",
+"🎯 3D 면 선택 — 입체에서 윗모서리 클릭": "🎯 3D Face Select — click a top edge in 3D",
+"3D 입체 화면에서 모따기할 윗모서리(외곽 · 내경 · 구멍 입구)를 클릭하면 면치 종류와 선택 윤곽이 자동으로 잡히고 C 값에 맞춰 깊이 Z·XY 옵셋이 자동 계산됩니다": "Click a top edge to chamfer (outer · inner · hole entry) in the 3D view: chamfer type and contour are picked automatically, depth Z·XY offset calculated from C",
+"체크박스 한 방에 면치": "Batch Chamfer by Checkbox",
+"⚡ 한 방에 면치": "⚡ Batch Chamfer",
+"☑ 외경": "☑ OD",
+"바깥 윤곽(외경) 윗모서리": "Outer contour (OD) top edge",
+"☑ 내경": "☑ ID",
+"안쪽 윤곽(내경·보어·홈 아닌 안쪽 면) 윗모서리": "Inner contour (ID·bore, not groove) top edge",
+"☑ 홈(장공)": "☑ Groove (Slot)",
+"양단 R 장공(홈) 테두리 모서리": "Both-ends R slot (groove) rim edge",
+"☑ 드릴·탭 홀": "☑ Drill·Tap Holes",
+"도면의 원형 구멍(드릴·탭 홀) 입구 — 공구 Ø 보다 작은 구멍은 자동 제외": "Circular hole entries on the drawing (drill·tap holes) — holes smaller than tool Ø are skipped automatically",
+"⚡ 선택한 모서리 한 방에 면치": "⚡ Chamfer Selected Edges at Once",
+"체크한 모서리만 현재 공구 1개·현재 C 값으로 한 번에 연속 면치합니다 (불가능한 구멍은 자동 제외 + N개 제외됨 안내 · 값은 강제로 바꾸지 않음)": "Chains chamfers on all checked edges in one pass with the current single tool and C value (impossible holes auto-skipped + \"N skipped\" notice · values are never forced)",
+"외경 0 · 내경 0 · 홈 0 · 홀 0": "OD 0 · ID 0 · Groove 0 · Hole 0",
+"공구 각도 (포함각)": "Tool Included Angle",
+"60° (뾰족)": "60° (pointed)",
+"90° (45° 면치)": "90° (45° chamfer)",
+"120° (넓적)": "120° (flat)",
+"🔑 키홈이 붙은 내경 윤곽 감지 —": "🔑 Keyway inner contour detected —",
+"주 원호": "Main arc",
+"키홈 포함 여부": "Include keyway",
+"전체 윤곽 (키홈 포함)": "Full Contour (with keyway)",
+"선택한 전체 윤곽(직선 키홈 포함)을 그대로 따라 면치합니다": "Chamfers along the entire selected contour including the straight keyway",
+"원형(Ø)만 (키홈 제외)": "Circle (Ø) Only (no keyway)",
+"키홈 직선은 빼고 주 원호(ARC)만 따라 깔끔한 원(Ø) 면치를 만듭니다": "Skips the straight keyway and chamfers only along the main arc (ARC) for a clean round Ø chamfer",
+"키홈 직선은 빼고 주 원호(ARC)만 따라 깔끔한 원형 45° 면치를 만듭니다 — 도면을 새로 그리지 않아도 됩니다.": "Skips the straight keyway and chamfers a clean circular 45° along the main arc (ARC) only — no need to redraw the drawing.",
+"③ 면치 C (mm) — 깎을 모서리 폭": "③ Chamfer C (mm) — Edge Width",
+"깎을 베벨의 폭 (C1 = 1mm)": "Bevel width to cut (C1 = 1mm)",
+"② 깊이 Z (음수)": "② Depth Z (negative)",
+"① 옵셋 거리 (공구 중심↔벽 mm)": "① Offset Distance (tool center ↔ wall, mm)",
+"계산 깊이 Z": "Computed Depth Z",
+"XY 오프셋 (외곽 + / 내경 −)": "XY Offset (OD + / ID −)",
+"가공 방향": "Cut Direction",
+"시계 CW (G02)": "CW (G02)",
+"반시계 CCW (G03)": "CCW (G03)",
+"면치 단면도 (실시간)": "Chamfer Section (live)",
+"외경 면치 · 공구 바깥→벽": "OD chamfer · tool outside → wall",
+"면치 단면 계산도": "Chamfer section calculator",
+"⤢ 단면도 크게 보기": "⤢ Enlarge Section View",
+"면치 단면도를 큰 창으로 열어 치수·라벨을 크고 선명하게 봅니다": "Open the chamfer section in a big window for large, clear dimensions and labels",
+"🛡 안전 값으로 자동 맞춤": "🛡 Auto-Set Safe Values",
+"공구 뾰족 끝이 바닥을 뚫거나 자루·몸통이 소재에 닿지 않도록 C·옵셋·Z를 안전 값으로 자동 조정합니다": "Adjusts C·offset·Z to safe values so the tool tip never pierces the floor and the shank/body never hits the stock",
+"③ 면치 C · ② 깊이 Z · ① 옵셋 거리": "③ Chamfer C · ② Depth Z · ① Offset",
+"중 둘을 넣으면 나머지가 자동 계산됩니다.": "— enter any two and the rest is calculated automatically.",
+"Z = 시작 − (C + 여백) ÷ tan(각도/2)": "Z = start − (C + margin) ÷ tan(angle/2)",
+"XY 옵셋 = ±(여백 + 팁/2)": "XY offset = ±(margin + tip/2)",
+"· 외경/내경에 따라 그림이 좌우 반전됩니다. 숫자가 작아 보이면": "· The diagram mirrors for OD/ID. If the numbers look small, press",
+"[⤢ 단면도 크게 보기]": "[⤢ Enlarge Section View]",
+"를 누르세요.": ".",
+"🕳 홀 면치": "🕳 Hole Chamfer",
+"구멍 입구 · Ø별 자동 선별 일괄 G82": "Hole entries · auto-select by Ø, batch G82",
+"이전 센터/드릴/탭 공정에 저장된 구멍 좌표를 그대로 불러옵니다 (원래 공정은 그대로 · 도면에서 새로 찍는 게 아님)": "Loads the hole coordinates saved in the previous center/drill/tap operation as-is (original op unchanged · not a new pick on the drawing)",
+"단면도 볼 구멍 Ø (mm)": "Hole Ø in Section (mm)",
+"③ 면치 C (mm)": "③ Chamfer C (mm)",
+"② 깊이 Z (공구 끝, 음수)": "② Depth Z (tool tip, negative)",
+"공식 (각도 반영)": "Formula (with angle)",
+"홀 면치 단면도 (구멍 + 뾰족 공구)": "Hole chamfer section (hole + pointed tool)",
+"Ø별 자동 선별 —": "Auto-select by Ø —",
+"한 번 입력으로 구멍 전체 면치 G코드": "one entry → chamfer G-code for all holes",
+"구멍을 찍거나 [📥 기존 센터/드릴 구멍 불러오기]를 누르면 방식·Z 가 여기 표시됩니다.": "Pick holes or press [📥 Load Existing Center/Drill Holes] and the mode·Z appear here.",
+"🕳 Ø별 일괄 면치 생성 (G82 스팟)": "🕳 Batch Chamfer by Ø (G82 Spot)",
+"선택한 구멍 전체를 Ø별로 선별해 스팟 면치 G82(작은 구멍)와 내경 원호 면치(큰 구멍)를 한 번에 생성합니다": "Selects all picked holes by Ø and creates spot chamfer G82 (small holes) and ID arc chamfer (large holes) at once",
+"⑥ 슬롯": "⑥ Slot",
+"장공 Slot": "Slot",
+"장공 인식": "Slot Recognition",
+"양단": "Select",
+"반원(R) 장공": "both-ends semicircle (R) slot",
+"을 선택하면 중심선·폭·길이를 자동으로 읽어": "and centerline, width and length are read automatically and machined with",
+"중심선 왕복 + 폭 방향 스텝": "centerline back-and-forth + width-direction step-over",
+"으로 깎습니다.": ".",
+"③ 헬리컬(C/B)": "③ Helical (C/Bore)",
+"카운터보어(C/B)·단차 구멍·큰 구멍": "Counterbore (C/B) · Stepped Hole · Large Hole",
+"구멍 Ø (mm)": "Hole Ø (mm)",
+"한 바퀴에 내려갈 깊이": "Depth per Turn",
+"원호 방향": "Arc Direction",
+"CCW (G03) 하향": "CCW (G03) Down",
+"CW (G02) 상향": "CW (G02) Up",
+"대상 구멍": "Target Holes",
+"헬리컬(C/B)": "Helical (C/B)",
+"— 카운터보어(C/B)·단차 구멍·큰 구멍을": "— circular-mills counterbores (C/B), stepped holes and large holes",
+"엔드밀로 돌려 깎기(G02/G03 Z)": "with an end mill (G02/G03 Z)",
+"입니다. 보링 헤드 내경 정삭(G76/G86)과 다릅니다. 공구 중심 반경 = (구멍 Ø − 공구 Ø)÷2.": ". Different from boring-head ID finishing (G76/G86). Tool center radius = (hole Ø − tool Ø)÷2.",
+"⑦ 스레드밀": "⑦ Thread Mill",
+"호칭 Ø (M)": "Nominal Ø (M)",
+"깊이 Z (mm)": "Depth Z (mm)",
+"🕳 밑구멍 드릴 직경 — M36 × 4.0 → Ø32.0 mm": "🕳 Tap Drill Dia — M36 × 4.0 → Ø32.0 mm",
+"내경 / 외경": "ID / OD",
+"내경 (암)": "ID (Female)",
+"외경 (수)": "OD (Male)",
+"나사 방향": "Thread Hand",
+"오른나사 RH": "Right-hand RH",
+"왼나사 LH": "Left-hand LH",
+"상승/하강": "Climb / Conventional",
+"상승 (G03)": "Up (G03)",
+"하강": "Down",
+"스레드밀 헬리컬 보간": "Thread mill helical interpolation",
+": 공구 중심 반경 = 내경 (호칭Ø÷2 − 공구 r) / 외경 (호칭Ø÷2 + 공구 r).": ": tool center radius = ID (nominal Ø÷2 − tool r) / OD (nominal Ø÷2 + tool r).",
+"⑧ 홈 가공": "⑧ Groove",
+"홈 종류": "Groove Type",
+"장공 홈": "Slot Groove",
+"페이스 홈": "Face Groove",
+"내경 홈": "ID Groove",
+"홈 깊이 Z": "Groove Depth Z",
+"원형홈 Ø (mm)": "Circular Groove Ø (mm)",
+"홈 폭 W": "Groove Width W",
+"내경홈 Z": "ID Groove Z",
+"장공/직선 홈": "Slot / Straight Groove",
+": 선택한 양단 R 장공을 다단 절입(ap).": ": multi-depth plunge (ap) along the selected both-ends R slot.",
+": 선택한 원 중심에 오링 홈.": ": O-ring groove at the selected circle center.",
+": 보어 원 안쪽 벽에 홈.": ": groove on the inner wall of the bore.",
+"🔍 외곽 자동 찾기": "🔍 Auto-Find Outer Contour",
+"🗑 경로 지우기": "🗑 Clear Toolpaths",
+"📄 G코드 보기": "📄 View G-code",
+"공정 고르고 누르세요": "Pick an operation and press",
+"현재 공정을 확정 저장하고 이전 공정 경로를 자동 숨김 · 다음 공정으로 전환": "Confirm and save the current operation, auto-hide the previous toolpath, then switch to the next operation",
+"🛠 샘플6 T01~T08 풀코스 일괄 생성": "🛠 Sample 6 T01–T08 Full-Course Batch",
+"샘플6 T01~T08 풀코스 일괄 생성 (라핑→정삭→보링→홈→센터→드릴→탭→스레드밀→면치)": "Sample 6 T01–T08 full-course batch (rough→finish→bore→groove→center→drill→tap→thread mill→chamfer)",
+"2D/3D 전환": "2D/3D Toggle",
+"2D 평면": "2D Plan",
+"3D 입체": "3D Model",
+"경로선 ON": "Toolpath Lines ON",
+"화살표 ON": "Arrows ON",
+"경로 표시 범위": "Toolpath Display Scope",
+"전체 보기": "Show All",
+"선택 공정만": "Selected Op Only",
+"경로 선명도": "Toolpath Line Weight",
+"경로": "Toolpath",
+"연하게": "Thin",
+"보통": "Normal",
+"진하게": "Bold",
+"등각": "Isometric",
+"정면": "Front",
+"측면": "Side",
+"상면": "Top",
+"🎯 3D 면 선택": "🎯 3D Face Select",
+"3D 입체에서 모따기할 윗모서리(외곽 / 내경 / 구멍 입구)를 클릭해 면치를 선택합니다": "Click a top edge to chamfer (outer / inner / hole entry) in the 3D view to pick the chamfer",
+"🔍 선택 공정 확대": "🔍 Zoom to Selected Op",
+"선택한 공정의 가공 범위만 화면에 꽉 차게 확대합니다 (2D·3D 모두)": "Fits only the selected operation's cutting area to the screen (both 2D and 3D)",
+"도면 변경됨 — 경로 다시 계산": "Drawing Changed — Recalculate Toolpaths",
+"↻ 경로 다시 계산": "↻ Recalculate Toolpaths",
+"바뀐 도면으로 기존 공정 경로를 모두 다시 계산합니다": "Recalculate all existing operation toolpaths for the changed drawing",
+"가공 선택 · 뒤돌아가기": "CAM Selection · Undo",
+"선택": "Selection",
+"선택 없음 — 2D에서 윤곽을 클릭하세요": "No selection — click a contour in 2D",
+"↩ 뒤돌아가기": "↩ Undo",
+"방금 한 선택을 한 단계 되돌립니다 (Ctrl+Z · Backspace)": "Undo the last selection step (Ctrl+Z · Backspace)",
+"선택 초기화": "Clear Selection",
+"선택한 윤곽·구멍·찍기 모드를 한 번에 모두 비웁니다": "Clear selected contour·holes·picking mode all at once",
+"체인 가공 방향 — 클릭 1번에 시계/반시계 반대로": "Chain cut direction — one click flips CW/CCW",
+"시계 방향 CW (G02) — 지금 경로·화살표·G코드를 즉시 시계로 뒤집습니다": "Clockwise CW (G02) — flip current toolpath·arrows·G-code to CW immediately",
+"반시계 방향 CCW (G03) — 지금 경로·화살표·G코드를 즉시 반시계로 뒤집습니다": "Counter-clockwise CCW (G03) — flip current toolpath·arrows·G-code to CCW immediately",
+"절삭 G01/02/03": "Cutting G01/02/03",
+"급송 G00(점선)": "Rapid G00 (dashed)",
+"리드 인/아웃": "Lead-in / Lead-out",
+"선택 공정 하이라이트": "Selected op highlight",
+"S 진입(초록 원)": "S Lead-in (green circle)",
+"E 퇴출(주황 사각)": "E Lead-out (orange square)",
+"도면을 끌어 원점 가까이 가져가면 꼭짓점·원 중심에 탁 붙습니다 · 클릭해서 놓기": "Drag the drawing near the origin — it snaps to vertices and circle centers · click to place",
+"🎯 2D 화면에서 윤곽(포켓) 가까이를 클릭하세요 — 시작점(S) / 끝점(E)을 그 자리로 옮깁니다 (Esc 취소)": "🎯 Click near the contour (pocket) in 2D — moves the Start (S) / End (E) point there (Esc cancels)",
+"🎯 2D에서 가공할 윤곽(외경 또는 내경)을 클릭하세요 — 선택한 뒤 다시 돌아옵니다 (Esc 취소)": "🎯 Click the contour to machine (OD or ID) in 2D — returns after selecting (Esc cancels)",
+"🎯 2D 화면에서 구멍 위치를 클릭하세요 — 원에 가까이 누르면 정확한 원 중심에 스냅합니다 (Esc 취소)": "🎯 Click the hole position in the 2D view — snaps to the exact circle center when clicked near a circle (Esc cancels)",
+"🎯 3D 입체에서 모따기할 윗모서리(외곽 / 내경 / 구멍 입구)를 클릭하세요 — C 값에 맞춰 깊이 Z·XY 옵셋 자동 계산 · Esc 취소": "🎯 Click a top edge to chamfer (outer / inner / hole entry) in 3D — depth Z·XY offset auto-calculated from C · Esc cancels",
+"공정 없음 — 경로를 생성하세요": "No operations — generate a toolpath",
+"공정 트리": "Operation Tree",
+"🌳 공정 트리": "🌳 Operation Tree",
+"총 0개 공정": "0 operations",
+"총 0개 공정 · 공구 교체 0회": "0 operations · 0 tool changes",
+"공정 트리 표시 순서": "Operation tree sort order",
+"↑ 최신 위로": "↑ Newest on top",
+"방금 추가한 최신 공정을 맨 위에 표시합니다 (실제 가공·G코드 순서는 1→N 그대로)": "Shows the newest operation at the top (actual machining and G-code order stays 1→N)",
+"↓ 1→N 순서": "↓ 1→N Order",
+"실제 가공·G코드 순서와 같은 1→N 순서로 표시합니다": "Shows the same 1→N order as actual machining and G-code",
+"완료 공정 접기": "Collapse Completed",
+"완료 접기": "Collapse Done",
+"완료된 공정을 한 줄로 접어 현재 작업 중인 공정이 위로 올라오게 합니다": "Collapse completed operations into one line so the active operation rises to the top",
+"전체": "All",
+"완료된 공정도 모두 표시합니다": "Show completed operations too",
+"빠른 편집": "Quick Edit",
+"클릭 = 선택·설정 불러오기 · 👁 표시 · ▲▼ 순서 · ▶ 그 공정만 재생": "Click = select & load settings · 👁 visibility · ▲▼ order · ▶ play this op only",
+"공정 트리 스크롤": "Operation tree scroll",
+"▲ 위": "▲ Up",
+"공정 트리 위로 200px 부드럽게 이동": "Scroll operation tree up 200px smoothly",
+"▼ 아래": "▼ Down",
+"공정 트리 아래로 200px 부드럽게 이동": "Scroll operation tree down 200px smoothly",
+"⤓ 끝": "⤓ End",
+"자동 저장 + 최신 G코드(안전 점검) 생성 → [데이터] 탭": "Auto-save + build latest G-code (safety check) → [Data] tab",
+"✓ 가공 완료 → 데이터(G코드)로 넘어가기 ▶": "✓ Machining Done → Go to Data (G-code) ▶",
+"지금 작업을 즉시 자동 저장하고, 최신 G코드(안전 점검 포함)를 만들어 [데이터] 탭으로 넘어갑니다": "Auto-save now, build the latest G-code (with safety check) and switch to the [Data] tab",
+"▶ 재생": "▶ Play",
+"재생 범위": "Play Scope",
+"전체 재생": "Play All",
+"재생 배속": "Playback Speed",
+"공정 집중 모드": "Operation Focus Mode",
+"⚙ 공정 집중 모드": "⚙ Operation Focus Mode",
+"1 외곽 — 외곽 윤곽": "1 Contour — Outer Contour",
+"지금 고른 이 공정 설정만 큼직하게 — 다른 패널은 숨김": "Big-format settings for only the selected operation — other panels hidden",
+"지금 선택된 윤곽 · 깎는 쪽(외경/내경)": "Currently selected contour · cut side (OD/ID)",
+"도면 수정 화면으로 즉시 이동합니다": "Jump to the drawing edit screen",
+"✕ 닫기 (Esc)": "✕ Close (Esc)",
+"저장하지 않고 처음 화면(공정 트리 + 2D/3D)으로 돌아갑니다": "Return to the main screen (operation tree + 2D/3D) without saving",
+"✕ 취소 / 닫기": "✕ Cancel / Close",
+"✓ 확정": "✓ Confirm",
+"이 설정으로 확정하고 처음 화면(공정 트리 + 2D/3D 시뮬)으로 돌아갑니다": "Confirm with these settings and return to the main screen (operation tree + 2D/3D simulation)",
+"📋 공정 순서 요약": "📋 Operation Sequence Summary",
+"0개": "0 ops",
+"공구 교체 0회": "0 tool changes",
+"⚠️ 경고 체크": "⚠️ Warning Check",
+"경고 없음": "No warnings",
+"⚠ 실행 전 현장 안전 확인 (복사·다운로드 전 1회)": "⚠ Pre-run Shop Safety Check (once before copy·download)",
+"가공 원점(G54)·공구장(T01 H01)·바이스 물림 상태를 확인했습니다": "Work origin (G54)·tool length offset (T01 H01)·vise clamping checked",
+"첫 가공은 드라이런·싱글 블록·배율 하향으로 확인하겠습니다": "First cut will be verified with dry run·single block·reduced rapid override",
+"📋 복사": "📋 Copy",
+"⬇ .nc 다운로드": "⬇ Download .nc",
+"🖨 인쇄·PDF 보고서": "🖨 Print / PDF Report",
+"💾 작업 저장 (.json)": "💾 Save Job (.json)",
+"현재 도면·원소재·원점·공구·전체 공정을 .json 파일로 저장합니다": "Save the current drawing·stock·origin·tools·all operations to a .json file",
+"📂 작업 불러오기": "📂 Load Job",
+"저장한 .json 파일을 불러와 도면·공구·전체 공정을 그대로 복원합니다": "Load a saved .json file and restore drawing·tools·all operations as-is",
+"🧾 후공정·현장 작업보고서": "🧾 Post-Process · Job Report",
+"완료된 공정 목록으로 셋업 시트·일일 작업보고서를 만들고 로컬에 보관합니다 — 인쇄 · CSV 내보내기": "Build a setup sheet / daily job report from completed operations and keep it locally — print · CSV export",
+"※ 본 G코드는 참고용 1차 확인 자료입니다. 실제 가공 전 원점·공구장·드라이런/싱글 블록 확인 필수 — VIEWMAKE": "※ This G-code is for reference and first-level verification. Before machining, always verify work origin·tool length offset·dry run/single block — VIEWMAKE",
+"📱 휴대폰에서는 코드 창을": "📱 On a phone, long-press the code window to select all → copy",
+"길게 눌러 전체 선택 → 복사": "Long-press to select all → copy",
+"하세요 (복사 버튼이 막혀도 코드 선택은 항상 가능합니다).": " (code selection always works even if the copy button is blocked).",
+"📄 화낙(MCT) G코드": "📄 Fanuc (MCT) G-code",
+"0줄": "0 lines",
+"G코드 출력 범위 · 최신 G코드 새로고침": "G-code output scope · refresh latest G-code",
+"G코드에 출력할 공정": "Operations to output in G-code",
+"전체 공정 출력": "Output All Operations",
+"모든 공정을 G코드로 출력합니다 (테스트 중인 미완료·임시 공정 포함)": "Output all operations to G-code (including unfinished·temporary test ops)",
+"마무리(완료)된 공정만": "Completed Only",
+"[✓ 이 공정 완료] 로 마무리한 공정만 G코드로 출력합니다 — 미완료·임시 공정이 기계로 섞여 가지 않게": "Output only operations finished with [✓ Complete Operation] to G-code — keeps unfinished·temporary ops off the machine",
+"↻ 최신 G코드 새로고침": "↻ Refresh Latest G-code",
+"지금 설정(소재·프로그램 번호·워크좌표·절삭유·공정)으로 G코드를 즉시 다시 만듭니다": "Rebuild G-code now with current settings (material·program no.·work coordinate·coolant·operations)",
+"전체 공정 0개 출력": "Outputting all 0 operations",
+"고속 윤곽 옵션 (선택 시에만 G코드 삽입)": "High-Speed Contour Options (inserted only if checked)",
+"⚡ 고속 윤곽 옵션": "⚡ High-Speed Contour Options",
+"(기본 꺼짐 — 체크했을 때만 삽입)": "(default off — inserted only when checked)",
+"G64 연속 절삭": "G64 Continuous Cutting",
+"연속 절삭 모드 G64 — 코너를 감속 없이 이어 갑니다. 구형 화낙은 알람이 날 수 있으니 기계 매뉴얼을 확인하세요": "Continuous cutting G64 — joins corners without deceleration. Old Fanuc controls may alarm, check the machine manual",
+"G05.1 Q1 AI 선행 제어": "G05.1 Q1 AI Look-Ahead",
+"G05.1 Q1 AI 선행 제어 — 구형 화낙은 알람(옵션 미탑재)이 날 수 있습니다. 체크 시에만 삽입합니다": "G05.1 Q1 AI look-ahead — old Fanuc controls may alarm (option not installed). Inserted only if checked",
+"⚠ 구형 화낙은 G05.1 Q1 에서 알람이 날 수 있습니다 — 체크 전 기계 매뉴얼 확인": "⚠ Old Fanuc controls may alarm on G05.1 Q1 — check the machine manual before checking",
+"✅ 마무리(완료)된 공정이 아직 0개입니다": "✅ No completed operations yet",
+"공정 트리에서": "In the operation tree, press",
+"[✓ 이 공정 완료]": "[✓ Complete Operation]",
+"를 먼저 눌러 주세요 — 마무리(완료)한 공정만 G코드에 넣습니다. 테스트 중인 미완료·임시 공정이 기계로 섞여 가지 않게 막아 줍니다.": " first — only completed operations go into G-code. This keeps unfinished·temporary test ops from reaching the machine.",
+"전체 공정으로 보기": "Show All Operations",
+"아직 가공 경로가 없습니다 — [⚙ 가공] 탭에서 공정을 고르고 [⚙ 경로 생성]을 누르세요.": "No toolpath yet — pick an operation in the [⚙ CAM] tab and press [⚙ Generate Toolpath].",
+"생성된 공정 요약 · 공구별 묶기": "Generated Operation Summary · Group by Tool",
+"📋 생성된 공정 요약": "📋 Generated Operation Summary",
+"▾ 접기": "▾ Collapse",
+"공정 요약·공구별 묶기 접기/펼치기": "Collapse/expand operation summary·group by tool",
+"🧰 공구별 묶기 (교환 최소화)": "🧰 Group by Tool (fewer changes)",
+"같은 공구 공정을 연속으로 묶어 공구 교체를 최소화합니다": "Groups consecutive operations that use the same tool to minimize tool changes",
+"누르면 그 공정 경로를 하이라이트하고 왼쪽 설정으로 전환합니다 · 공구별 사용 칩으로 공구 교체를 최소화하세요": "Click to highlight that toolpath and load its settings on the left · use the tool usage chips to minimize tool changes",
+"공구 선택": "Tool Selection",
+"🔧 공구 선택 —": "🔧 Select Tool —",
+"외곽 윤곽": "Outer Contour",
+"건너뛰기 (현재 공구)": "Skip (keep current tool)",
+"공구 표시 범위": "Tool display scope",
+"추천 공구만": "Recommended tools only",
+"현장 표준 공구 빠른 선택": "Quick Pick — Standard Shop Tools",
+"일반 드릴 Ø1~13": "Jobber Drill Ø1–13",
+"괄호 = 대응 탭 규격(밑구멍) · 누르면 선택 → Ø 수정 후 [적용]": "Parentheses = matching tap size (tap drill) · click to select → edit Ø then [Apply]",
+"티드릴 / U-드릴(인서트) Ø14~50": "Tipped / U-Drill (insert) Ø14–50",
+"T-슬롯(T12)과 다른 드릴류": "Drills other than T-slot (T12)",
+"Ø 직접 입력": "Ø Direct Input",
+"예: 6.5": "e.g. 6.5",
+"✓ 이 Ø로 적용": "✓ Apply This Ø",
+"가공 유형": "Operation Type",
+"[외곽]": "[Contour]",
+"[포켓]": "[Pocket]",
+"[홈]": "[Groove]",
+"[홀·탭]": "[Hole·Tap]",
+"[면치]": "[Chamfer]",
+"가공 강도 (얼마나 먹일지)": "Cutting Level (how heavy)",
+"황삭(라핑 · 많이)": "Roughing (rougher · heavy)",
+"중삭(적당히)": "Semi-Finish (moderate)",
+"정삭(살짝만!)": "Finishing (light cut!)",
+"단 내림 (몇 mm씩 내려갈지)": "Stepdown (mm per pass)",
+"한 번에(전 깊이)": "One Pass (full depth)",
+"직접 입력 mm": "Type mm directly",
+"직접 바꿀 때만 띄우기 (탭을 눌러도 창 안 띄움)": "Show only when changed manually (tab clicks don't open the window)",
+"🧰 새 공구 추가 / 상세 수정": "🧰 Add New Tool / Edit Details",
+"공구 설정": "Tool Settings",
+"✕ 닫기": "✕ Close",
+"＋ 내 공구 추가": "＋ Add My Tool",
+"🗑 선택 공구 삭제": "🗑 Delete Selected Tool",
+"기본 13종": "13 built-in",
+"내 공구 매거진": "My Tool Magazine",
+"· 기본 T00~T12 + 추가한 공구": "· built-in T00–T12 + added tools",
+"🏭 공구 라이브러리 프리셋 — 누르면 내 매거진에 추가": "🏭 Tool Library Presets — click to add to my magazine",
+"연결된 핵심 공정 — 눌러서 바로 설정": "Linked Key Operations — click to configure directly",
+"공구 이름": "Tool Name",
+"종류": "Type",
+"라핑 엔드밀 (황삭)": "Rougher End Mill (Rough)",
+"센터드릴 (스팟)": "Center Drill (Spot)",
+"홈 / T-슬롯 커터": "Groove / T-Slot Cutter",
+"모따기 / 면치 (챔퍼밀)": "Chamfer / Spot Mill (Chamfer Mill)",
+"페이스밀 (윗면 평면 · 인서트)": "Face Mill (Top Face · Insert)",
+"직경 Ø (mm)": "Diameter Ø (mm)",
+"날장 Lc (mm)": "Flute Length Lc (mm)",
+"총장 L (mm)": "Overall Length L (mm)",
+"생크 ØDs (mm)": "Shank ØDs (mm)",
+"날수 Z": "Flutes Z",
+"돌출장 L_stick (mm)": "Stick-out L_stick (mm)",
+"각도 (°)": "Angle (°)",
+"코너 R (mm)": "Corner R (mm)",
+"주축 S (rpm)": "Spindle S (rpm)",
+"최대 RPM 제한": "Max RPM Limit",
+"✓ 권장 RPM/F 적용": "✓ Apply Recommended RPM/F",
+"이 공구를 현재 가공에 적용": "Apply This Tool to the Current Operation",
+"기본값 복원": "Restore Defaults",
+"※ 참고 출발값입니다 — 실제 인서트/엔드밀 메이커 조건표와 기계 강성 우선. S = 1000·Vc/(π·Ø), F = S·Z·fz (탭 F = S·P). S나 F를 직접 고치면 실제 Vc·fz를 역산해 보여 줍니다.": "※ Reference starting values — always prefer the insert/end mill maker's chart and machine rigidity. S = 1000·Vc/(π·Ø), F = S·Z·fz (tap F = S·P). If you edit S or F directly, the actual Vc·fz is back-calculated and shown.",
+"면치 단면도 크게 보기": "Enlarge Chamfer Section View",
+"📐 면치 단면도 크게 보기 —": "📐 Chamfer Section Enlarged —",
+"면치 단면 큰 계산도": "Chamfer section calculator (large)",
+"공구 콘 날 (챔퍼밀)": "Tool cone edge (chamfer mill)",
+"공작물 단면": "Workpiece section",
+"면치 C (베벨 폭)": "Chamfer C (bevel width)",
+"XY 옵셋 (공구 중심↔벽)": "XY offset (tool center ↔ wall)",
+"공구 끝 Z 기준선": "Tool tip Z datum line",
+"후공정 · 현장 작업보고서": "Post-Process · Job Report",
+"🧾 후공정 · 현장 작업보고서": "🧾 Post-Process · Job Report",
+"품명": "Part",
+"예: 브래킷 A": "e.g. Bracket A",
+"기계 호기": "Machine No.",
+"1호기": "Machine 1",
+"2호기": "Machine 2",
+"3호기": "Machine 3",
+"4호기": "Machine 4",
+"5호기": "Machine 5",
+"작업일": "Date",
+"작업자": "Operator",
+"예: 김": "e.g. Kim",
+"후공정 체크리스트": "Post-Process Checklist",
+"디버링": "Deburr",
+"면치 확인": "Chamfer Check",
+"열처리": "Heat Treat",
+"아노다이징": "Anodizing",
+"도금": "Plating",
+"치수 검사": "Dimensional Inspection",
+"후공정 메모 (예: 측면 디버링 0.2 · 아노다이징 10㎛ · 열처리 HRC58)": "Post-process memo (e.g. side deburr 0.2 · anodize 10㎛ · heat treat HRC58)",
+"🖨 셋업 시트 인쇄": "🖨 Print Setup Sheet",
+"💾 보고서 저장 (로컬 보관)": "💾 Save Report (local)",
+"📥 CSV 내보내기": "📥 Export CSV",
+"이번 보고서 입력 비우기": "Clear This Report's Input",
+"📚 저장된 작업보고서": "📚 Saved Job Reports",
+"0건": "0 records",
+"을 원점(좌하단)에 붙였습니다 · 축척 1:1 mm · 마우스로 옮기려면 [도면 옮기기]": "placed at the origin (bottom-left) · scale 1:1 mm · drag with [✋ Move Drawing]",
+"아직 공정이 없습니다.": "No operations yet.",
+"왼쪽에서 공정을 고르고 [⚙ 경로 생성]을 누르면 여기에 순서대로 쌓입니다.": "Pick an operation on the left and press [⚙ Generate Toolpath]; operations stack up here in order.",
+"✅ 치명 경고 없음 — 실제 가공 전 원점·공구장·드라이런은 아래 안전 확인 필수": "✅ No fatal warnings — still check work origin, tool length offset and dry run below before machining",
+"아직 공정이 없습니다 — [⚙ 가공] 탭에서 경로를 생성하세요.": "No operations yet — generate a toolpath in the [⚙ CAM] tab.",
+"공구 사용 횟수 — 공정을 만들면 공구별 물림·홀 수가 여기 표시됩니다": "Tool usage — runs and hole counts per tool appear here once you create operations",
+"공구": "Tool",
+"공정": "Operation",
+"내용": "Details",
+"이동": "Moves",
+"삭제": "Delete",
+"외경": "OD",
+"내경": "ID",
+"완료": "Done",
+"숨김": "Hidden",
+"황삭": "Rough",
+"정삭": "Finish",
+"수정": "Edit",
+"외곽": "Contour",
+"포켓": "Pocket",
+"탭": "Tap",
+"면치": "Chamfer",
+"공정 없음": "No operations",
+"⚠ 선택한 윤곽이 외곽(바깥)입니다 — 포켓은 안쪽 닫힌 윤곽(내경)을 고르세요. [🎯 체인(윤곽) 선택]으로 다시 고를 수 있습니다": "⚠ The selected contour is the outer boundary — pick a closed inner contour (ID) for pockets. Use [🎯 Select Chain (Contour)] to pick again",
+"도면에서 구멍 찍기": "Pick Holes on Drawing",
+"이전 공정 구멍 복사": "Copy Holes from Previous Op",
+"(시안색 큰 버튼) = 도면을 클릭해 새 구멍 · 📥": "(cyan big button) = click the drawing to pick a new hole · 📥",
+"(회색 점선 버튼) = 앞서 만든 센터/드릴 좌표를 그대로": "(gray dashed button) = reuse earlier center/drill hole coordinates",
+"자동형 — 원을 누르면 같은 지름 구멍을 한 번에 모두 선택 (다시 누르면 빼기)": "Auto — clicking a circle selects all holes of the same diameter (click again to remove)",
+" · 1회 물림 · 2공정": " · 1 run · 2 ops",
+"공구 0종 · 총 교체 0회 (최소 0회)": "0 tools · 0 total changes (min 0)",
+"호기": "Machine",
+"메모": "Memo",
+"적용": "Apply",
+"닫기": "Close",
+"저장": "Save",
+"추가": "Add",
+"리셋": "Reset",
+"복사됨": "Copied",
+"복사 Copy": "Copy",
+"실행 취소": "Undo",
+"알겠습니다": "Got it",
+"라핑(황삭) 엔드밀": "Rougher End Mill (Rough)",
+"센터드릴 (스팟) 90°": "Center Drill (spot) 90°",
+"모따기·면치 (챔퍼밀 90°)": "Chamfer·Spot (chamfer mill 90°)",
+"일반 드릴 (HSS/초경)": "Jobber Drill (HSS/Carbide)",
+"센터 / 스팟 드릴": "Center / Spot Drill",
+"티드릴 / 스텝 드릴": "T-Drill / Step Drill",
+"U-드릴 (인서트)": "U-Drill (Insert)",
+"엔드밀 다양성": "End Mills",
+"탭 · 스레드밀 · 홈": "Tap · Thread Mill · Groove",
+"지금 고른 이 공정 설정만 큼직하게 — [✓ 확정]으로 경로를 만들고 처음 화면(공정 트리 + 2D/3D)으로 복귀": "Selected operation only — [✓ Confirm] builds the toolpath and returns to the main screen",
+"공정 트리에서 고른 공정을 집중 모드에서 수정합니다 — [✓ 확정] = 제자리 수정 반영 후 처음 화면 복귀": "Edit the operation picked in the tree right here — [✓ Confirm] applies the edit in place and returns to the main screen",
+"깊이": "Depth",
+"화살표 OFF": "Arrows OFF",
+"경로선 OFF": "Toolpath Lines OFF",
+"스팟 플런지": "Spot plunge",
+"헬리컬": "Helical",
+"스레드": "Thread",
+"모따기": "Chamfer",
+"0번 페이스밀": "0 Face Mill",
+"1번 외곽 가공": "1 Contour",
+"2번 포켓": "2 Pocket",
+"3번 헬리컬(C/B)": "3 Helical (C/B)",
+"4번 센터드릴": "4 Center Drill",
+"5번 드릴": "5 Drill",
+"6번 탭": "6 Tap",
+"7번 스레드밀": "7 Thread Mill",
+"8번 홈 가공": "8 Groove",
+"9번 모따기/면치": "9 Chamfer",
+"권장": "Recommended",
+"지금 선택": "Current",
+"원점": "Origin"
+};
+
+  /* ===================== 규칙 (숫자·가변값 포함 문장) ===================== */
+  /* 각 항목: [RegExp(전역 플래그 없음), 치환 문자열 또는 함수] */
+  var KIND_EN = { '라핑': 'Rougher', '엔드밀': 'End Mill', '볼': 'Ball', '센터드릴': 'Center Drill', '드릴': 'Drill', '탭': 'Tap', '스레드밀': 'Thread Mill', '홈커터': 'Groove Mill', '모따기': 'Chamfer', '페이스밀': 'Face Mill' };
+  var RULES = [
+    /* 상태 칩 · 카운터 */
+    [/^경로 (\d+)개 · (\d+)줄$/, '$1 toolpaths · $2 lines'],
+    [/^도면 (\d+)개$/, '$1 entities'],
+    [/^(\d+)개 가공선$/, '$1 entities'],
+    [/^(\d+)줄 · (\d+)자$/, '$1 lines · $2 chars'],
+    [/^0줄 · 완료 공정 0개$/, '0 lines · 0 completed ops'],
+    [/^총 (\d+)개 공정 · 공구 교체 (\d+)회$/, '$1 operations · $2 tool changes'],
+    [/^총 (\d+)개 공정$/, '$1 operations'],
+    [/^(\d+)개$/, '$1 ops'],
+    [/^(\d+)줄$/, '$1 lines'],
+    [/^(\d+)건$/, '$1 records'],
+    [/^공구 교체 (\d+)회$/, '$1 tool changes'],
+    [/^(\d+)개 제외됨/, '$1 skipped'],
+    [/^(T\d+) · Ø([\d.]+) (라핑|엔드밀|볼|센터드릴|드릴|탭|스레드밀|홈커터|모따기|페스밀|페이스밀)$/, function (m, a, b, k) { return a + ' · Ø' + b + ' ' + (KIND_EN[k] || k); }],
+    [/^(T\d+) · Ø([\d.]+) (라핑) 엔드밀$/, '$1 · Ø$2 Rougher End Mill'],
+    [/^(T\d+) · Ø([\d.]+) (평) 엔드밀$/, '$1 · Ø$2 Flat End Mill'],
+    [/^(T\d+) · (라핑|평|볼) 엔드밀$/, function (m, a, k) { return a + ' · ' + (k === '라핑' ? 'Rougher End Mill' : k === '평' ? 'Flat End Mill' : 'Ball End Mill'); }],
+    [/^M08 절삭유$/, 'M08 Coolant'],
+    [/^M07 미스트$/, 'M07 Mist'],
+    /* ===== 동적(ui.js 가 만든) 문장 — 숫자·좌표는 그대로 보존 ===== */
+    [/^사각 블록 ([\d.]+)×([\d.]+)×H([\d.]+)$/, 'Rectangular Block $1×$2×H$3'],
+    [/^원형 환봉 Ø([\d.]+) × H([\d.]+)$/, 'Round Bar Ø$1 × H$2'],
+    [/^재료 중심 X (-?[\d.]+), Y (-?[\d.]+) · 도면 기준 여유 ([\d.]+)mm · 외곽 가공 안전 진입은 이 재료 바깥\(공구 반경\+3mm\)을 기준으로 계산합니다\.?$/, 'Stock center X $1, Y $2 · drawing margin $3mm · outer contour safe entry is based on this stock boundary (tool radius + 3mm).'],
+    [/^(선택|열린 선) ([\d.]+)×([\d.]+) mm · 둘레 ([\d.]+) mm$/, function (m, k, w, h, pe) { return (k === '선택' ? 'Selected ' : 'Open chain ') + w + '×' + h + ' mm · perimeter ' + pe + ' mm'; }],
+    [/^열린 선 ([\d.]+)×([\d.]+) mm · 둘레 ([\d.]+) mm · 중심선\/좌\/우 오프셋$/, 'Open chain $1×$2 mm · length $3 mm · center/left/right offset'],
+    [/^샘플(\d+) 로드 — 원점\(0,0\)이 좌하단에 있습니다$/, 'Sample $1 loaded — origin (0,0) is at the bottom-left'],
+    [/^경로를 만들었습니다 \((\d+) 이동\)$/, 'Toolpath created ($1 moves)'],
+    [/^생성된 경로 (\d+)개$/, '$1 toolpaths generated'],
+    [/^💾 자동 저장 ([\d:]+)$/, '💾 Auto-saved $1'],
+    [/^💾 저장 중…$/, '💾 Saving…'],
+    [/^⚠ 경량 저장 · 경로는 IDB$/, '⚠ Slim save · paths in IDB'],
+    [/^⚠ 저장 실패 — \.json 백업$/, '⚠ Save failed — back up .json'],
+    [/^💾 자동 저장 ([\d:]+) · 공정 (\d+)개 · (.+)$/, '💾 Auto-saved $1 · $2 ops · $3'],
+    [/^총 깊이 ([\d.]+)mm · 여유 측벽\/바닥 ([\d.]+)\/([\d.]+)mm · ap ([\d.]+) → (\d+)패스(?: · (\d+)단)?$/, function (m, d, a1, a2, ap, np, ns) { return 'Total depth ' + d + 'mm · allowance wall/floor ' + a1 + '/' + a2 + 'mm · ap ' + ap + ' → ' + np + ' passes' + (ns ? ' · ' + ns + ' steps' : ''); }],
+    [/^깊이 ([\d.]+)mm · 사이클 깊이 고정$/, 'Depth $1mm · cycle depth fixed'],
+    [/^깊이 ([\d.]+)mm · F = S×P 고정$/, 'Depth $1mm · F = S×P fixed'],
+    [/^(\d+)개 방향 화살표 · 깎는 쪽 (외경\(바깥\)|내경\(안쪽\)) · (CW 하향 G02|CCW 하향 G03)$/, function (m, n, side, dir) { return n + ' direction arrows · cut side ' + (side.indexOf('외경') === 0 ? 'OD (outside)' : 'ID (inside)') + ' · ' + dir.replace('하향', 'down'); }],
+    [/^총 (\d+)개 공정 · 공구 교체 (\d+)회 · 공구 (\d+)종 · 물림 (\d+)회 \(최소 (\d+)회 ✓ 최적\)$/, '$1 operations · $2 tool changes · $3 tools · $4 runs (min $5 ✓ optimal)'],
+    [/^총 (\d+)개 공정 · 공구 교체 (\d+)회 · 공구 (\d+)종 · 물림 (\d+)회 \(최소 (\d+)회\)$/, '$1 operations · $2 tool changes · $3 tools · $4 runs (min $5)'],
+    [/^공구 (\d+)종 · 총 교체 (\d+)회 \(최소 (\d+)회\)$/, '$1 tools · $2 total changes (min $3)'],
+    [/^공정 (\d+)개 · 자동 저장 \+ 최신 G코드\(안전 점검\) 생성 → \[데이터\] 탭$/, '$1 ops · auto-save + latest G-code (safety check) → [Data] tab'],
+    [/^아직 공정 0개 — 먼저 \[⚙ 경로 생성\]으로 공정을 만드세요.*$/, 'No operations yet — first create one with [⚙ Generate Toolpath] (still takes you to the Data tab)'],
+    [/^● (\d+)\/(\d+)번 · (T\d+) (.+?) \((.+?) · Z(-?[\d.]+) · (M\d+)\)$/, function (m, a, b, t, kind, tool, z, sp) { var k = trLabelToken(kind), tl = trLabelToken(tool); return '● ' + a + '/' + b + ' · ' + t + ' ' + (k || kind) + ' (' + (tl || tool) + ' · Z' + z + ' · ' + sp + ')'; }],
+    [/^(T\d+) (.+) · (\d+)회 물림 (\d+)\/(\d+) · (1형상|\d+홀)$/, function (m, t, kind, runs, a, b, feat) { var k = trLabelToken(kind) || kind; return t + ' ' + k + ' · ' + runs + ' runs (#' + a + '/' + b + ') · ' + (/^1형상$/.test(feat) ? '1 feature' : feat.replace(/^(\d+)홀$/, '$1 holes')); }],
+    [/^공구 교체 총 (\d+)회 · 순서 (.+)$/, function (m, n, rest) { return 'Total tool changes ' + n + ' · order ' + rest.replace(' (T번호가 바뀌면 M06 공구 교체)', ' (M06 whenever the T number changes)').replace('— (출력할 완료 공정 없음)', '— (no completed ops to output)'); }],
+    [/^\[마무리 공정만\] (.+)$/, '[Completed ops only] $1'],
+    [/^전체 공정 (\d+)개 출력$/, 'Outputting all $1 ops'],
+    [/^빌드 (\d+:\d+:\d+)$/, 'Built $1'],
+    [/^(\d+) 이동$/, '$1 moves'],
+    [/^(\d+)개 공정$/, '$1 ops'],
+    [/^⚠ 현재 설정\((.+?)\): (.+)$/, function (m, ty, msg) { var t = trLabelToken(ty) || ty; var r = tr(msg); return '⚠ Current settings (' + t + '): ' + (r !== null ? r : msg); }],
+    [/^🧩 체인 윤곽 ([\d.]+)×([\d.]+) mm( · 자동 판별)?$/, function (m, w, h, auto) { return '🧩 Chain ' + w + '×' + h + ' mm' + (auto ? ' · auto' : ''); }],
+    [/^T(\d+) · (라핑\(황삭\) 엔드밀|라핑 엔드밀|평 엔드밀|볼 엔드밀|센터드릴|드릴|탭|스레드밀|홈\/T-슬롯 커터|모따기\/면치|페이스밀)$/, function (m, no, k) { var map = { '라핑(황삭) 엔드밀': 'Rougher End Mill (Rough)', '라핑 엔드밀': 'Rougher End Mill', '평 엔드밀': 'Flat End Mill', '볼 엔드밀': 'Ball End Mill', '센터드릴': 'Center Drill', '드릴': 'Drill', '탭': 'Tap', '스레드밀': 'Thread Mill', '홈/T-슬롯 커터': 'Groove / T-Slot Cutter', '모따기/면치': 'Chamfer / Spot Mill', '페이스밀': 'Face Mill' }; return 'T' + no + ' · ' + (map[k] || k); }],
+    [/^Ø([\d.]+) · 날장 ([\d.]+)mm · 총장 ([\d.]+)mm · 생크 Ø([\d.]+) · Z(\d+)(.*)$/, 'Ø$1 · Lc $2mm · L $3mm · Shank Ø$4 · Z$5$6'],
+    [/^범위 (\d+)~(\d+)개$/, 'range $1–$2'],
+    [/^공구 사용 횟수 — .+$/, 'Tool usage — runs and hole counts per tool appear here once you create operations'],
+    [/^아직 생성된 경로가 없습니다 — .*$/, 'No toolpaths yet — pick an operation above and press [⚙ Generate Toolpath]'],
+    [/^전체 공정 (\d+)개$/ , '$1 ops total'],
+    [/^완료 (\d+)개 · 미완료 (\d+)개$/, '$1 done · $2 open'],
+    [/^마무리 공정 (\d+)개 출력$/, 'Outputting $1 completed ops'],
+    [/^(\d+)개 공정 중 (\d+)개 출력$/, '$2 of $1 ops output'],
+    [/^(\d+)\. (T\d+) (.+?)(?: Ø([\d.]+))?$/, function (m, n, t, kind) { var k = trLabelToken(kind); return k ? (n + '. ' + t + ' ' + k) : null; }],
+    [/^Ø([\d.]+) (.+)$/, function (m, dia, k) { var t = trLabelToken(k); return t ? ('Ø' + dia + ' ' + t) : null; }],
+    [/^· (\d+)회 물림 · (\d+)공정$/, '· $1 run · $2 ops'],
+    [/^· (\d+)회 물림 · (\d+)홀$/, '· $1 run · $2 holes'],
+    [/^· (\d+)회 물림 · (\d+)공정 ⚠ 교체 (\d+)회$/, '· $1 run · $2 ops ⚠ $3 change(s)'],
+    [/^(T\d+) (.+)$/, function (m, t, kind) { var k = trLabelToken(kind); return k ? (t + ' ' + k) : null; }],
+    [/^⚠ T(\d+) (.+?)\(Ø([\d.]+)\)은 이 공정\((.+?)\)과 다른 종류의 공구입니다 — 공구는 바꾸지 않았습니다\. \[🔄 공구 변경\]으로 맞는 공구를 고르세요$/, function (m, no, kind, dia, op) { var k = trLabelToken(kind) || kind, o = trLabelToken(op) || op; return '⚠ T' + no + ' ' + k + ' (Ø' + dia + ') is a different tool type for this operation (' + o + ') — the tool was NOT changed. Use [🔄 Change Tool] to pick the right tool'; }],
+    [/^전체 (\d+)종 · 기본 (\d+)종$/, 'All $1 · $2 built-in'],
+    [/^페이스밀 Ø([\d.]+) \((\d+)날 인서트\)$/, 'Face Mill Ø$1 ($2-insert)'],
+    [/^평 엔드밀 Ø([\d.]+) \(표준 날장\)$/, 'Flat End Mill Ø$1 (std Lc)'],
+    [/^헬리컬 보링·슬롯 엔드밀 Ø([\d.]+)$/, 'Helical Bore·Slot End Mill Ø$1'],
+    [/^드릴 Ø([\d.]+) \(M(\d+) 탭드릴\)$/, 'Drill Ø$1 (tap drill for M$2)'],
+    [/^탭 (M[\d.]+×[\d.]+)$/, 'Tap $1'],
+    [/^스레드밀 \(단일날\) (M[\d.]+×P[\d.]+)$/, 'Thread Mill (single flute) $1'],
+    [/^스레드밀 (M[\d.]+) 단일날$/, 'Thread Mill $1 single flute'],
+    [/^평 엔드밀 Ø([\d.]+) 롱날장 \(Lc(\d+)\)$/, 'Flat End Mill Ø$1 long Lc$2'],
+    [/^드릴 Ø([\d.]+) \(M(\d+)\/볼트홀\)$/, 'Drill Ø$1 (M$2 / bolt hole)'],
+    [/^홈 \/ T-슬롯·오링 커터 Ø([\d.]+)$/, 'Groove / T-Slot·O-Ring Cutter Ø$1'],
+    [/^홈 커터 Ø([\d.]+)$/, 'Groove Cutter Ø$1'],
+    [/^일반 드릴 (HSS|초경) Ø([\d.]+)(?: \(M(\d+) 밑구멍\))?$/, function (m, mat, d, mm) { return 'Jobber Drill ' + (mat === '초경' ? 'Carbide' : 'HSS') + ' Ø' + d + (mm ? ' (tap drill for M' + mm + ')' : ''); }],
+    [/^센터드릴 Ø([\d.]+)\/Ø([\d.]+) (\d+°)$/, 'Center Drill Ø$1/Ø$2 $3'],
+    [/^티드릴 T-Drill Ø([\d.]+)→Ø([\d.]+)$/, 'T-Drill Ø$1→Ø$2'],
+    [/^스텝드릴 Step Drill Ø([\d.]+)→Ø([\d.]+)$/, 'Step Drill Ø$1→Ø$2'],
+    [/^U-드릴 인서트 Ø([\d.]+)$/, 'U-Drill Insert Ø$1'],
+    [/^(\d+)날 (알루미늄|표준|롱) 엔드밀 Ø([\d.]+)( Lc(\d+))?$/, function (m, z, kind, d, lc) { return z + '-flute ' + (kind === '알루미늄' ? 'Aluminum' : kind === '표준' ? 'Standard' : 'Long') + ' End Mill Ø' + d + (lc ? ' Lc' + lc : ''); }],
+    [/^라핑 엔드밀 Ø([\d.]+) \(황삭\)$/, 'Rougher End Mill Ø$1 (rough)'],
+    [/^볼 엔드밀 Ø([\d.]+) R([\d.]+)$/, 'Ball End Mill Ø$1 R$2'],
+    [/^리머 Ø([\d.]+) \(정밀 구멍\)$/, 'Reamer Ø$1 (precision hole)'],
+    [/^보링헤드 Ø([\d.]+) \(미세 조정\)$/, 'Boring Head Ø$1 (fine adjust)'],
+    [/^(\d+) (페이스|외곽|포켓|헬리컬|센터|드릴|탭|스레드|홈|모따기)$/, function (m, n, k) { var map = { '페이스': 'Face', '외곽': 'Contour', '포켓': 'Pocket', '헬리컬': 'Helical', '센터': 'Center', '드릴': 'Drill', '탭': 'Tap', '스레드': 'Thread', '홈': 'Groove', '모따기': 'Chamfer' }; return n + ' ' + map[k]; }],
+    [/^(.+) — 새 공정 설정$/, function (m, nm) { var t = RULES_MINI(nm); return (t || nm) + ' — New Op Settings'; }],
+    [/^(.+) — (\d+)\. T(\d+) (.+?) Ø([\d.]+) 수정$/, function (m, nm, n, t, kind) { var k = trLabelToken(kind) || kind; return (RULES_MINI(nm) || nm) + ' — Edit ' + n + '. T' + t + ' ' + k + ' Ø' + m[5]; }],
+    [/^🎯 선택된 구멍 (\d+)개( · (.+))?( \(찍은 위치 (\d+)\))?$/, function (m, n, _a, g, p) { return '🎯 Selected holes: ' + n + (g ? ' · ' + g : '') + (p ? ' (picked ' + p + ')' : ''); }],
+    [/^\(0 → (-?\d+)\) · 공구 Ø([\d.]+)$/, '(0 → $1) · Tool Ø$2'],
+    [/^T(\d+)\((.+?)\)로 할 수 있는 핵심 공정: (.+)$/, function (m, no, kind, list) { var k = trLabelToken(kind) || kind; var parts = list.split(' · '), o = []; for (var i = 0; i < parts.length; i++) { var t = tr(parts[i]); o.push(t === null ? parts[i] : t.trim()); } return 'T' + no + ' (' + k + ') — key operations for this tool: ' + o.join(' · '); }],
+    [/^권장\(소재 (.+?)\):$/, 'Recommended (material $1):'],
+    [/^현재 S(\d+) F(\d+) → 역산 Vc$/, 'Current S$1 F$2 → back-calculated Vc'],
+    [/^mm\/min · fz$/, 'mm/min · fz'],
+    [/^탭 F=S×P=([\d.]+) 고정$/, 'tap F = S×P = $1 fixed'],
+    [/^mm\/z$/, 'mm/z'],
+    [/^권장 절입: ap$/, 'Recommended cut: ap'],
+    [/^mm \(Ø([\d.]+) 기준 · 참고 출발값\)(.*)$/, function (m, d, rest) { return 'mm (for Ø' + d + ' · reference starting values)' + rest.replace(' · 피치 ', ' · pitch '); }],
+    [/^· 피치 ([\d.]+)mm$/, '· pitch $1mm'],
+    [/^(?:⚠️? )?· 최대 RPM 초과 → 클램프$/, '· ⚠️ over max RPM → clamped'],
+    [/^· 최대 RPM 초과 → 클램프$/, '· over max RPM → clamped']
+  ];
+  function RULES_MINI(s) { var r = tr(s); return r === null ? null : r.trim(); }
+
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  var textStore = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  var attrStore = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  var lang = 'ko';
+  var observer = null;
+  var applying = false;
+
+  function hasKorean(s) { return typeof s === 'string' && /[\uac00-\ud7a3]/.test(s); }
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  var _lblCache = {};
+  function trLabelToken(tok, depth) {
+    if (!hasKorean(tok)) return tok;
+    if (_lblCache[tok] !== undefined) return _lblCache[tok];
+    var out = null, m;
+    if ((m = /^(외경|내경) (황삭|중삭|정삭)$/.exec(tok))) out = (m[1] === '외경' ? 'OD ' : 'ID ') + (m[2] === '황삭' ? 'Rough' : (m[2] === '중삭' ? 'Semi-Finish' : 'Finish'));
+    else if ((m = /^(외경|내경)(?: (자동|수동 고정))?$/.exec(tok))) out = (m[1] === '외경' ? 'OD' : 'ID') + (m[2] ? (m[2] === '자동' ? ' auto' : ' manual') : '');
+    else if ((m = /^(황삭|중삭|정삭)$/.exec(tok))) out = (m[1] === '황삭' ? 'Rough' : (m[1] === '중삭' ? 'Semi-Finish' : 'Finish'));
+    else if ((m = /^(\d+)단$/.exec(tok))) out = m[1] + ' steps';
+    else if ((m = /^(\d+)패스$/.exec(tok))) out = m[1] + ' passes';
+    else if ((m = /^(\d+)회전$/.exec(tok))) out = m[1] + ' turns';
+    else if ((m = /^(\d+)홀(.*)$/.exec(tok))) out = m[1] + ' holes' + m[2];
+    else if ((m = /^겹침 (-?[\d.]+)mm$/.exec(tok))) out = 'overlap ' + m[1] + 'mm';
+    else if ((m = /^스텝 ([\d.]+)$/.exec(tok))) out = 'step ' + m[1];
+    else if ((m = /^섬 ?(\d+) ?회피$/.exec(tok))) out = m[1] + ' islands avoided';
+    else if ((m = /^남길 살 ([\d.]+)(mm)?$/.exec(tok))) out = 'stock ' + m[1] + (m[2] || '');
+    else if ((m = /^여유 ([\d.]+)$/.exec(tok))) out = 'allowance ' + m[1];
+    else if ((m = /^옵셋 (-?[\d.]+)$/.exec(tok))) out = 'offset ' + m[1];
+    else if ((m = /^XY ([+-][\d.]+mm)$/.exec(tok))) out = 'XY ' + m[1];
+    else if ((m = /^드릴\((탭 밑구멍)\) (G8[13])$/.exec(tok))) out = 'Drill (tap size) ' + m[2];
+    else if ((m = /^드릴 (G8[13])(.*)$/.exec(tok))) out = 'Drill ' + m[1] + m[2];
+    else if ((m = /^드릴$/.exec(tok))) out = 'Drill';
+    else if ((m = /^탭 (G8[47])(\(좌나사\))?(.*)$/.exec(tok))) out = 'Tap ' + m[1] + (m[2] ? ' (LH)' : '') + m[3];
+    else if ((m = /^탭$/.exec(tok))) out = 'Tap';
+    else if ((m = /^센터드릴 (G8[12])(.*)$/.exec(tok))) out = 'Center Drill ' + m[1] + m[2];
+    else if ((m = /^스레드밀$/.exec(tok))) out = 'Thread Mill';
+    else if ((m = /^헬리컬\(C\/B\)$/.exec(tok))) out = 'Helical (C/B)';
+    else if ((m = /^헬리컬 보링 Ø([\d.]+)$/.exec(tok))) out = 'Helical Bore Ø' + m[1];
+    else if ((m = /^페이스밀 Ø([\d.]+)$/.exec(tok))) out = 'Face Mill Ø' + m[1];
+    else if ((m = /^윗면 (.+)$/.exec(tok))) { var inner = trLabelToken(m[1], 1); out = inner ? 'Top ' + inner : null; }
+    else if ((m = /^지그재그 ([XY])$/.exec(tok))) out = 'Zigzag ' + m[1];
+    else if (tok === '지그재그') out = 'Zigzag';
+    else if (tok === '한 방향 (단방향)' || tok === '한 방향') out = 'One Way';
+    else if (tok === '외곽→안쪽 나선') out = 'Outside→In Spiral';
+    else if ((m = /^(외경|내경) 포켓( 황삭| 중삭| 정삭)?$/.exec(tok))) out = (m[1] === '외경' ? 'OD Pocket' : 'ID Pocket') + (m[2] ? (m[2] === ' 황삭' ? ' Rough' : m[2] === ' 중삭' ? ' Semi-Finish' : ' Finish') : '');
+    else if ((m = /^(\d+) (페이스|외곽|포켓|헬리컬|센터|드릴|탭|스레드|홈|모따기)$/.exec(tok))) out = m[1] + ' ' + ({ '페이스': 'Face', '외곽': 'Contour', '포켓': 'Pocket', '헬리컬': 'Helical', '센터': 'Center', '드릴': 'Drill', '탭': 'Tap', '스레드': 'Thread', '홈': 'Groove', '모따기': 'Chamfer' }[m[2]]);
+    else if ((m = /^포켓 (지그재그 [XY]|안→밖 오프셋|밖→안 오프셋|나선)$/.exec(tok))) out = 'Pocket ' + (m[1] === '지그재그 X' ? 'Zigzag X' : m[1] === '지그재그 Y' ? 'Zigzag Y' : m[1] === '안→밖 오프셋' ? 'Inside→Out Offset' : m[1] === '밖→안 오프셋' ? 'Outside→In Offset' : m[1]);
+    else if ((m = /^Ø([\d.]+) (.+)$/.exec(tok))) { var kk = trLabelToken(m[2], 1); out = kk ? ('Ø' + m[1] + ' ' + kk) : null; }
+    else if ((m = /^(라핑|평|볼) 엔드밀$/.exec(tok))) out = (m[1] === '라핑' ? 'Rougher End Mill' : m[1] === '평' ? 'Flat End Mill' : 'Ball End Mill');
+    else if ((m = /^엔드밀$/.exec(tok))) out = 'End Mill';
+    else if ((m = /^라핑 엔드밀$/.exec(tok))) out = 'Rougher End Mill';
+    else if ((m = /^볼 엔드밀$/.exec(tok))) out = 'Ball End Mill';
+    else if ((m = /^평 엔드밀$/.exec(tok))) out = 'Flat End Mill';
+    else if ((m = /^홈커터$/.exec(tok))) out = 'Groove Mill';
+    else if ((m = /^모따기$/.exec(tok))) out = 'Chamfer';
+    else if ((m = /^페\s*이스밀$/.exec(tok))) out = 'Face Mill';
+    else if (tok === '안→밖 오프셋') out = 'Inside→Out Offset';
+    else if (tok === '밖→안 오프셋') out = 'Outside→In Offset';
+    else if (tok === '외곽 윤곽') out = 'Outer Contour';
+    else if (tok === '외곽 윤곽 (홀)') out = 'Outer Contour (Hole)';
+    else if (tok === '열린 선 윤곽') out = 'Open Chain Contour';
+    else if (tok === '포켓') out = 'Pocket';
+    else if (tok === '모따기/면치' || tok === '모떠기/면치') out = 'Chamfer';
+    else if ((m = /^모따기\/면치 (외곽|내경|홀)$/.exec(tok))) out = 'Chamfer ' + (m[1] === '외곽' ? 'OD' : (m[1] === '내경' ? 'ID' : 'Hole'));
+    else if ((m = /^외경 면치 C([\d.]+)$/.exec(tok))) out = 'OD Chamfer C' + m[1];
+    else if ((m = /^내경 면치 C([\d.]+)$/.exec(tok))) out = 'ID Chamfer C' + m[1];
+    else if ((m = /^구멍 면치\(스팟 플런지 G82\)$/.exec(tok))) out = 'Hole Chamfer (spot plunge G82)';
+    else if ((m = /^구멍 면치\(원호\)$/.exec(tok))) out = 'Hole Chamfer (arc)';
+    else if ((m = /^슬롯 ([\d.]+)×([\d.]+)$/.exec(tok))) out = 'Slot ' + m[1] + '×' + m[2];
+    else if ((m = /^홈\(장공\) ([\d.]+)×([\d.]+)$/.exec(tok))) out = 'Slot ' + m[1] + '×' + m[2];
+    else if ((m = /^홈\(장공\) (\d+)개$/.exec(tok))) out = m[1] + ' slots';
+    else if (tok === '홈(장공)' || tok === '홈') out = 'Groove';
+    else if (tok === '슬롯') out = 'Slot';
+    else if (tok === '역방향') out = 'Reverse';
+    else if (tok === '정방향') out = 'Forward';
+    else if ((m = /^([\d.]+)°$/.exec(tok))) out = tok;
+    else if ((m = /^\(T(\d+) Ø([\d.]+)\)$/.exec(tok))) out = '(T' + m[1] + ' Ø' + m[2] + ')';
+    else if ((m = /^([\d.]+)mm$/.exec(tok))) out = tok;
+    else if ((m = /^ΔZ ([\d.]+)\/rev$/.exec(tok))) out = 'ΔZ ' + m[1] + '/rev';
+    if (out === null || hasKorean(out)) out = null;
+    _lblCache[tok] = out;
+    return out;
+  }
+  /* 공정 라벨(‘ · ’ 구분 토큰) — 모든 토큰이 번역 가능할 때만 통째로 치환, 아니면 원문 유지 */
+  function trLabel(s) {
+    if (s.indexOf(' · ') < 0) return null;
+    var parts = s.split(' · '), out = [], any = false;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!hasKorean(p)) { out.push(p); continue; }
+      var t = trLabelToken(p);
+      if (t === null) return null;
+      any = true; out.push(t);
+    }
+    return any ? out.join(' · ') : null;
+  }
+
+  function tr(s) {
+    if (!hasKorean(s)) return null;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    var core = m[2];
+    if (!core) return null;
+    if (hasOwn(DICT, core)) return m[1] + DICT[core] + m[3];
+    if (core.indexOf(' · ') >= 0) {
+      var stripped = core.replace(/ · (\d+)이동$/, '');
+      var lbl = trLabel(stripped);
+      if (lbl !== null) {
+        var mv = / · (\d+)이동$/.exec(core);
+        return m[1] + lbl + (mv ? ' · ' + mv[1] + ' moves' : '') + m[3];
+      }
+    }
+    for (var i = 0; i < RULES.length; i++) {
+      var re = RULES[i][0];
+      if (re.test(core)) {
+        var out = core.replace(re, RULES[i][1]);
+        if (out !== core) return m[1] + out + m[3];
+      }
+    }
+    return null;
+  }
+
+  /* 치환 금지 영역: G코드·코드창·입력값·인쇄 보고서·번역 제외 표시 */
+  function skippedElement(el, forAttr) {
+    var n = el;
+    while (n && n.nodeType === 1) {
+      var tag = n.tagName;
+      if (!(forAttr && n === el)) {
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CANVAS' || tag === 'TEXTAREA') return true;
+        if (!forAttr && tag === 'INPUT') return true;
+      }
+      if (n.id === 'gcodeHost' || n.id === 'printReport') return true;
+      if (n.classList && (n.classList.contains('gcode-box') || n.classList.contains('i18n-skip'))) return true;
+      if (n.getAttribute) {
+        if (n.getAttribute('data-no-i18n') !== null) return true;
+        if (n.getAttribute('translate') === 'no') return true;
+        if (n.getAttribute('contenteditable') === 'true') return true;
+      }
+      n = n.parentElement;
+    }
+    return false;
+  }
+
+  function applyText(node) {
+    if (!node || node.nodeType !== 3) return;
+    if (skippedElement(node.parentElement, false)) return;
+    var cur = node.nodeValue;
+    var rec = textStore.get(node);
+    if (rec && cur === rec.t) return;           /* 이미 우리가 넣은 번역문 */
+    var out = tr(cur);
+    if (out === null) { if (rec) { rec.o = cur; rec.t = cur; } return; }
+    textStore.set(node, { o: cur, t: out });
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function applyAttr(el, name) {
+    if (!el || el.nodeType !== 1) return;
+    if (ATTRS.indexOf(name) < 0) return;
+    var cur = el.getAttribute(name);
+    if (cur == null) return;
+    if (skippedElement(el, true)) return;
+    var map = attrStore.get(el);
+    var rec = map && map[name];
+    if (rec && cur === rec.t) return;
+    var out = tr(cur);
+    if (out === null) { if (rec) { rec.o = cur; rec.t = cur; } return; }
+    if (!map) { map = {}; attrStore.set(el, map); }
+    map[name] = { o: cur, t: out };
+    if (cur !== out) el.setAttribute(name, out);
+  }
+
+  function applyElement(el) {
+    if (!el || el.nodeType !== 1) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      if (el.hasAttribute && el.hasAttribute(ATTRS[i])) applyAttr(el, ATTRS[i]);
+    }
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { applyText(root); return; }
+    if (root.nodeType === 1) applyElement(root);
+    if (!root.ownerDocument && root.nodeType === 9) { /* document */ }
+    var doc = root.nodeType === 9 ? root : root.ownerDocument;
+    if (!doc || !doc.createTreeWalker) return;
+    var tw = doc.createTreeWalker(root, 4 | 1 /* SHOW_TEXT|SHOW_ELEMENT */, null, false);
+    var n;
+    while ((n = tw.nextNode())) {
+      if (n.nodeType === 3) applyText(n);
+      else applyElement(n);
+    }
+  }
+
+  /* ko 복귀: 우리가 넣은 번역문만 원래 한국어로 되돌림 */
+  function restoreNode(node) {
+    if (node.nodeType === 3) {
+      var rec = textStore.get(node);
+      if (rec && node.nodeValue === rec.t) node.nodeValue = rec.o;
+      return;
+    }
+    if (node.nodeType === 1) {
+      var map = attrStore.get(node);
+      if (map) {
+        for (var a in map) {
+          if (!hasOwn(map, a)) continue;
+          if (node.getAttribute(a) === map[a].t) node.setAttribute(a, map[a].o);
+        }
+      }
+      var kids = node.childNodes;
+      for (var i = 0; i < kids.length; i++) restoreNode(kids[i]);
+    }
+  }
+
+  function setToggleUI() {
+    var ko = document.getElementById('btnLangKo'), en = document.getElementById('btnLangEn');
+    if (ko) { ko.classList.toggle('active', lang === 'ko'); ko.setAttribute('aria-pressed', lang === 'ko' ? 'true' : 'false'); }
+    if (en) { en.classList.toggle('active', lang === 'en'); en.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false'); }
+    var tg = document.getElementById('langToggle');
+    if (tg) tg.setAttribute('data-lang', lang);
+  }
+
+  function applyLang(next, silent) {
+    lang = (next === 'en') ? 'en' : 'ko';
+    var de = document.documentElement;
+    de.setAttribute('lang', lang === 'en' ? 'en' : 'ko');
+    de.classList.toggle('lang-en', lang === 'en');
+    de.classList.toggle('lang-ko', lang === 'ko');
+    document.title = (lang === 'en') ? TITLE_EN : TITLE_KO;
+    setToggleUI();
+    if (lang === 'en') {
+      applying = true;
+      walk(document.body);
+      applying = false;
+      if (observer) observer.takeRecords();
+      startObserver();
+    } else {
+      if (observer) { observer.disconnect(); observer = null; }
+      applying = true;
+      if (document.body) restoreNode(document.body);
+      applying = false;
+    }
+    try { localStorage.setItem(STORE_KEY, lang); } catch (e) { }
+    if (!silent) {
+      try { document.dispatchEvent(new CustomEvent('millcam:lang', { detail: { lang: lang } })); } catch (e) { }
+    }
+  }
+
+  function startObserver() {
+    if (observer || typeof MutationObserver === 'undefined' || !document.body) return;
+    observer = new MutationObserver(function (muts) {
+      if (applying || lang !== 'en') return;
+      applying = true;
+      try {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.type === 'childList') {
+            for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+          } else if (m.type === 'characterData') {
+            applyText(m.target);
+          } else if (m.type === 'attributes') {
+            applyAttr(m.target, m.attributeName);
+          }
+        }
+      } catch (e) { /* 번역 실패가 앱 동작을 막지 않는다 */ }
+      applying = false;
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(STORE_KEY);
+      if (saved === 'en' || saved === 'ko') return saved;
+    } catch (e) { }
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [[navigator.language || '']];
+    for (var i = 0; i < langs.length; i++) {
+      var L = String(langs[i] || '');
+      if (!L || L.indexOf('@') >= 0) continue;      /* C/POSIX 유사 로케일(@posix 등)은 사용자 언어 설정이 아님 → 건너뜀 */
+      var low = L.toLowerCase();
+      if (low.indexOf('ko') === 0) return 'ko';
+      return 'en';                                   /* 그 밖의 실제 브라우저 언어(영어·일본어·중국어 등) → 글로벌 EN */
+    }
+    return 'ko';
+  }
+
+  function i18nInit() {
+    var ko = document.getElementById('btnLangKo'), en = document.getElementById('btnLangEn');
+    if (ko) ko.addEventListener('click', function () { if (lang !== 'ko') applyLang('ko'); });
+    if (en) en.addEventListener('click', function () { if (lang !== 'en') applyLang('en'); });
+    /* 정적 면책 고지(EN) — 텍스트는 template 에 있고, 여기서는 최신 문구로 채워 둔다 */
+    var d1 = document.getElementById('i18nDisclaimerEn1'), d2 = document.getElementById('i18nDisclaimerEn2');
+    if (d1) d1.textContent = DISCLAIMER_EN_1;
+    if (d2) d2.textContent = DISCLAIMER_EN_2;
+    applyLang(detectLang(), true);
+    if (window.MILLCAM) {
+      window.MILLCAM.i18n = {
+        version: I18N_VERSION, getLang: function () { return lang; },
+        setLang: function (l) { applyLang(l); }, toggle: function () { applyLang(lang === 'en' ? 'ko' : 'en'); },
+        dictSize: Object.keys(DICT).length, ruleCount: RULES.length,
+        tr: function (s) { var o = tr(s); return o === null ? s : o; },
+        applyAll: function () { if (lang === 'en') { applying = true; walk(document.body); applying = false; if (observer) observer.takeRecords(); } },
+        disclaimer: [DISCLAIMER_EN_1, DISCLAIMER_EN_2], titleKo: TITLE_KO, titleEn: TITLE_EN
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', i18nInit);
+  else i18nInit();
+})();
 })();
 
 </script>
